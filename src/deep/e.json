@@ -1,0 +1,542 @@
+{
+ "C2b": {
+  "why": {
+   "en": [
+    "Almost every loop in a real program is a counter. Counting down to zero is the standard trick because the CPU's own flags answer the question “am I finished?” for free.",
+    "It also shows why instruction choice matters: the same output costs 97 cycles here and noticeably more when you add a CMP each round."
+   ],
+   "fa": [
+    "تقریباً هر حلقه در برنامه‌های واقعی یک شمارنده است. شمارش به سمت صفر ترفند استاندارد است چون خود پرچم‌های CPU جواب «تمام شد؟» را مجانی می‌دهند.",
+    "نشان می‌دهد چرا انتخاب دستور مهم است: همین خروجی اینجا ۹۷ چرخه می‌خورد و با CMP در هر دور به‌طور محسوسی بیشتر."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace N = 3",
+    "fa": "ردگیری N = 3"
+   },
+   "steps": {
+    "en": [
+     "IN R0 reads the input, 3, into register R0.",
+     "OUT R0 prints 3. DEC makes R0 = 2 (Z = 0), so JNZ jumps back.",
+     "OUT prints 2. DEC makes R0 = 1, JNZ jumps again.",
+     "OUT prints 1. DEC makes R0 = 0 and sets Z = 1, so JNZ does not jump.",
+     "HLT stops. Output: 3, 2, 1. ✓"
+    ],
+    "fa": [
+     "IN R0 مقدار ۳ را می‌خواند.",
+     "OUT R0 عدد ۳ را چاپ می‌کند. DEC مقدار R0 را ۲ می‌کند (Z=۰) پس JNZ برمی‌گردد.",
+     "OUT عدد ۲ را چاپ می‌کند. DEC مقدار R0 را ۱ می‌کند و JNZ دوباره می‌پرد.",
+     "OUT عدد ۱ را چاپ می‌کند. DEC مقدار R0 را ۰ و Z را ۱ می‌کند پس JNZ نمی‌پرد.",
+     "HLT می‌ایستد. خروجی: ۳، ۲، ۱. ✓"
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Decrementing before the OUT: you would print N−1 first and 0 last.",
+    "Using JNZ before DEC: the flags still describe the previous instruction.",
+    "Forgetting that N = 0 would loop 256 times: counting down from 0 wraps to 255."
+   ],
+   "fa": [
+    "کم‌کردن قبل از OUT: اول N−۱ و آخر ۰ چاپ می‌شود.",
+    "استفاده از JNZ قبل از DEC: پرچم‌ها هنوز مربوط به دستور قبلی‌اند.",
+    "فراموش‌کردن اینکه N = 0 حلقه را ۲۵۶ بار می‌چرخاند: شمارش از ۰ به ۲۵۵ می‌پیچد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Compare:</b> solve C2 again and count the cycles; the countdown is roughly half the work per number.",
+    "<b>Next:</b> the loop skeleton here (do the work, DEC, JNZ) is the base of C2c and C4b."
+   ],
+   "fa": [
+    "<b>مقایسه:</b> C2 را دوباره حل کن و چرخه‌ها را بشمار؛ شمارش معکوس تقریباً نصف کار برای هر عدد است.",
+    "<b>بعدی:</b> اسکلت حلقهٔ اینجا (کار را بکن، DEC، JNZ) پایهٔ C2c و C4b است."
+   ]
+  },
+  "try": {
+   "en": "Run it by hand for N = 4. How many times does the loop body execute?",
+   "fa": "برنامه را برای N = ۴ با دست اجرا کن. بدنهٔ حلقه چند بار اجرا می‌شود؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "For input 5, what is the last number printed?",
+     "fa": "برای ورودی ۵ آخرین عدد چاپ‌شده چیست؟"
+    },
+    "o": {
+     "en": [
+      "0",
+      "1",
+      "5"
+     ],
+     "fa": [
+      "۰",
+      "۱",
+      "۵"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The loop prints the counter before decrementing and stops after DEC reaches 0, so the last OUT is 1.",
+     "fa": "حلقه شمارنده را قبل از کم‌کردن چاپ می‌کند و بعد از رسیدن DEC به ۰ می‌ایستد، پس آخرین OUT برابر ۱ است."
+    }
+   },
+   {
+    "q": {
+     "en": "Why is counting down cheaper?",
+     "fa": "چرا شمارش معکوس ارزان‌تر است؟"
+    },
+    "o": {
+     "en": [
+      "DEC is faster than INC",
+      "No CMP is needed because DEC sets Z",
+      "It uses fewer registers"
+     ],
+     "fa": [
+      "DEC از INC سریع‌تر است",
+      "CMP لازم نیست چون DEC پرچم Z را می‌سازد",
+      "رجیستر کمتری می‌خواهد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The zero flag comes for free from DEC, saving one instruction per loop.",
+     "fa": "پرچم صفر مجانی از DEC می‌آید و در هر دور یک دستور صرفه‌جویی می‌شود."
+    }
+   }
+  ]
+ },
+ "C2c": {
+  "why": {
+   "en": [
+    "Sums, totals, averages and checksums all use an accumulator. A network card adds up bytes this way to build a checksum for every packet.",
+    "It also reminds you that 8-bit numbers wrap around: the answer for N = 20 is 210, but N = 25 would overflow past 255."
+   ],
+   "fa": [
+    "جمع‌ها، مجموع‌ها، میانگین‌ها و کدهای بررسی همه از انباره استفاده می‌کنند. کارت شبکه با همین روش بایت‌ها را برای ساخت کد بررسی هر بسته جمع می‌زند.",
+    "یادآوری هم می‌کند که عددهای ۸ بیتی می‌پیچند: جواب N = ۲۰ برابر ۲۱۰ است ولی N = ۲۵ از ۲۵۵ می‌گذرد و سرریز می‌کند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace N = 4",
+    "fa": "ردگیری N = 4"
+   },
+   "steps": {
+    "en": [
+     "IN R0 reads 4; R1 (the total) starts at 0.",
+     "Round 1: R1 = 0 + 4 = 4, then R0 = 3.",
+     "Round 2: R1 = 4 + 3 = 7, then R0 = 2.",
+     "Round 3: R1 = 7 + 2 = 9, then R0 = 1.",
+     "Round 4: R1 = 9 + 1 = 10, then R0 = 0, so JNZ falls through. OUT prints 10. ✓"
+    ],
+    "fa": [
+     "IN R0 مقدار ۴ را می‌خواند؛ R1 (مجموع) از ۰ شروع می‌شود.",
+     "دور ۱: R1 = 0 + 4 = 4 و بعد R0 = 3.",
+     "دور ۲: R1 = 4 + 3 = 7 و بعد R0 = 2.",
+     "دور ۳: R1 = 7 + 2 = 9 و بعد R0 = 1.",
+     "دور ۴: R1 = 9 + 1 = 10 و بعد R0 = 0 پس JNZ نمی‌پرد. OUT عدد ۱۰ را چاپ می‌کند. ✓"
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Starting the total at N instead of 0: the first number would be counted twice.",
+    "Printing inside the loop: the output would be a list of running totals, not the final sum.",
+    "Decrementing the counter before the ADD: you would add N−1 first and lose N."
+   ],
+   "fa": [
+    "شروع مجموع از N به‌جای ۰: اولین عدد دوبار حساب می‌شود.",
+    "چاپ داخل حلقه: خروجی فهرستی از مجموع‌های جاری می‌شود نه جمع نهایی.",
+    "کم‌کردن شمارنده قبل از ADD: اول N−۱ جمع می‌شود و N از دست می‌رود."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Formula:</b> the sum equals N(N+1)/2. Check it for N = 20: 20 × 21 / 2 = 210.",
+    "<b>Overflow:</b> try N = 25 in the simulator and watch the total wrap around."
+   ],
+   "fa": [
+    "<b>فرمول:</b> جمع برابر N(N+1)/2 است. برای N = ۲۰ بررسی کن: ۲۰ × ۲۱ / ۲ = ۲۱۰.",
+    "<b>سرریز:</b> N = ۲۵ را در شبیه‌ساز امتحان کن و پیچیدن مجموع را ببین."
+   ]
+  },
+  "try": {
+   "en": "Change the program so the sum is of the even numbers 2, 4, … up to 2N. What changes?",
+   "fa": "برنامه را طوری عوض کن که جمع عددهای زوج ۲ و ۴ و … تا ۲N باشد. چه چیزی تغییر می‌کند؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is the output for N = 10?",
+     "fa": "خروجی برای N = ۱۰ چیست؟"
+    },
+    "o": {
+     "en": [
+      "45",
+      "55",
+      "100"
+     ],
+     "fa": [
+      "۴۵",
+      "۵۵",
+      "۱۰۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "1 + 2 + … + 10 = 55.",
+     "fa": "۱ + ۲ + … + ۱۰ = ۵۵."
+    }
+   },
+   {
+    "q": {
+     "en": "Why does N = 25 give a wrong answer on an 8-bit CPU?",
+     "fa": "چرا N = ۲۵ روی CPU هشت‌بیتی جواب غلط می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "The loop is too long",
+      "The true sum 325 does not fit in 8 bits and wraps around",
+      "DEC stops working"
+     ],
+     "fa": [
+      "حلقه خیلی طولانی است",
+      "جمع درست ۳۲۵ در ۸ بیت جا نمی‌شود و می‌پیچد",
+      "DEC کار نمی‌کند"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "An 8-bit register holds at most 255; 325 wraps to 325 − 256 = 69.",
+     "fa": "رجیستر ۸ بیتی حداکثر ۲۵۵ نگه می‌دارد؛ ۳۲۵ به ۳۲۵ − ۲۵۶ = ۶۹ می‌پیچد."
+    }
+   }
+  ]
+ },
+ "C4b": {
+  "why": {
+   "en": [
+    "Population count is so useful that most modern CPUs have a single instruction for it (POPCNT). Your loop shows what that instruction does in hardware.",
+    "It is also your first program that works on the bits inside a number instead of on its value, the key idea behind flags, masks and compression."
+   ],
+   "fa": [
+    "شمارش جمعیت آن‌قدر مفید است که بیشتر CPUهای امروزی یک دستور واحد برایش دارند (POPCNT). حلقهٔ تو نشان می‌دهد آن دستور در سخت‌افزار چه می‌کند.",
+    "اولین برنامه‌ای هم هست که روی بیت‌های درون یک عدد کار می‌کند نه روی مقدارش، ایدهٔ کلیدی پشت پرچم‌ها و ماسک‌ها و فشرده‌سازی."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Count the bits of 13 (00001101)",
+    "fa": "شمردن بیت‌های ۱۳ (۰۰۰۰۱۱۰۱)"
+   },
+   "steps": {
+    "en": [
+     "R0 = 13, R1 = 0 (ones), R2 = 8 (rounds).",
+     "Round 1: SHR gives R0 = 6 and C = 1 (the low bit was 1), so R1 = 1.",
+     "Round 2: R0 = 3, C = 0, nothing counted. Round 3: R0 = 1, C = 1, R1 = 2.",
+     "Round 4: R0 = 0, C = 1, R1 = 3. Rounds 5 to 8: R0 stays 0 and C = 0.",
+     "R2 reaches 0 and the loop ends. OUT prints 3. ✓ (13 = 8 + 4 + 1)"
+    ],
+    "fa": [
+     "R0 = 13 و R1 = 0 (تعداد یک‌ها) و R2 = 8 (دورها).",
+     "دور ۱: SHR مقدار R0 = 6 و C = 1 می‌دهد (بیت پایین ۱ بود) پس R1 = 1.",
+     "دور ۲: R0 = 3 و C = 0 و چیزی شمرده نمی‌شود. دور ۳: R0 = 1 و C = 1 و R1 = 2.",
+     "دور ۴: R0 = 0 و C = 1 و R1 = 3. دورهای ۵ تا ۸: R0 همان ۰ می‌ماند و C = 0.",
+     "R2 به ۰ می‌رسد و حلقه تمام می‌شود. OUT عدد ۳ را چاپ می‌کند. ✓ (۱۳ = ۸ + ۴ + ۱)"
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Stopping the loop when R0 reaches 0. That is a fine speed-up, but then you must handle n = 0 separately; counting exactly 8 rounds is simpler.",
+    "Testing the number with AND 1 but forgetting to shift it, so you look at the same bit forever.",
+    "Using JC instead of JNC without swapping the branch body: the count would be the number of zeros."
+   ],
+   "fa": [
+    "ایستادن حلقه وقتی R0 به ۰ برسد. تندتر می‌شود ولی باید n = ۰ را جدا بررسی کنی؛ شمردن دقیق ۸ دور ساده‌تر است.",
+    "آزمودن عدد با AND 1 ولی فراموش‌کردن شیفت، که باعث می‌شود همیشه به یک بیت نگاه کنی.",
+    "استفاده از JC به‌جای JNC بدون جابه‌جا کردن بدنه: تعداد صفرها شمرده می‌شود."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Trick:</b> n AND (n − 1) clears the lowest 1 bit, so repeating it until n = 0 counts the ones in as many rounds as there are ones.",
+    "<b>Contests:</b> the Contest tab problem about counting ones (P2) is this one, written for your own CPU."
+   ],
+   "fa": [
+    "<b>ترفند:</b> n AND (n − 1) پایین‌ترین بیت ۱ را پاک می‌کند، پس تکرارش تا n = ۰ در همان تعداد دور که یک‌ها هستند می‌شمارد.",
+    "<b>مسابقه:</b> مسئلهٔ شمارش یک‌ها (P2) در تب مسابقه همین است که برای CPU خودت نوشته شده."
+   ]
+  },
+  "try": {
+   "en": "Predict the output for 255 and for 128 before you run them.",
+   "fa": "خروجی ۲۵۵ و ۱۲۸ را قبل از اجرا پیش‌بینی کن."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How many 1 bits does 170 (10101010) have?",
+     "fa": "عدد ۱۷۰ (۱۰۱۰۱۰۱۰) چند بیت ۱ دارد؟"
+    },
+    "o": {
+     "en": [
+      "4",
+      "5",
+      "8"
+     ],
+     "fa": [
+      "۴",
+      "۵",
+      "۸"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "The pattern 1010 1010 has four ones.",
+     "fa": "الگوی ۱۰۱۰ ۱۰۱۰ چهار یک دارد."
+    }
+   },
+   {
+    "q": {
+     "en": "Why does the loop run exactly 8 times?",
+     "fa": "چرا حلقه دقیقاً ۸ بار اجرا می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "The number has 8 bits to examine",
+      "8 is the maximum value",
+      "SHR needs 8 cycles"
+     ],
+     "fa": [
+      "عدد ۸ بیت برای بررسی دارد",
+      "۸ بیشترین مقدار است",
+      "SHR هشت چرخه می‌خواهد"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "One round per bit, regardless of the value.",
+     "fa": "برای هر بیت یک دور، مستقل از مقدار."
+    }
+   }
+  ]
+ },
+ "C5b": {
+  "why": {
+   "en": [
+    "Most data-processing code is “walk an array and combine the elements”: totals, averages, maximums, checksums. Once the walk is automatic the rest is a one-line change.",
+    "A sum is also the first step toward an average: divide by n at the end, which you can do with repeated subtraction."
+   ],
+   "fa": [
+    "بیشتر کدهای پردازش داده «آرایه را بپیما و عنصرها را ترکیب کن» هستند: مجموع، میانگین، بیشینه، کد بررسی. وقتی گشت خودکار شد بقیه تغییری یک‌خطی است.",
+    "جمع اولین قدم به‌سوی میانگین هم هست: آخر کار بر n تقسیم کن که با تفریق تکراری ممکن است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Sum 100, 50, 25, 10",
+    "fa": "جمع ۱۰۰ و ۵۰ و ۲۵ و ۱۰"
+   },
+   "steps": {
+    "en": [
+     "R0 = n = 4, R1 = 1 (pointer), R2 = 0 (total).",
+     "Round 1: R3 = RAM[1] = 100, total 100, pointer 2, left 3.",
+     "Round 2: add 50, total 150. Round 3: add 25, total 175.",
+     "Round 4: add 10, total 185, left 0, so JNZ falls through.",
+     "OUT prints the total, 185. ✓"
+    ],
+    "fa": [
+     "R0 = n = 4 و R1 = 1 (اشاره‌گر) و R2 = 0 (مجموع).",
+     "دور ۱: R3 = RAM[1] = 100 و مجموع ۱۰۰ و اشاره‌گر ۲ و باقی‌مانده ۳.",
+     "دور ۲: ۵۰ اضافه می‌شود و مجموع ۱۵۰. دور ۳: ۲۵ اضافه می‌شود و مجموع ۱۷۵.",
+     "دور ۴: ۱۰ اضافه می‌شود و مجموع ۱۸۵ و باقی‌مانده ۰ پس JNZ نمی‌پرد.",
+     "OUT عدد ۱۸۵ را چاپ می‌کند. ✓"
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Starting the pointer at 0: RAM[0] is the length n, not an element, so you would add n to the sum.",
+    "Reading the length again each round instead of counting it down.",
+    "Forgetting INC on the pointer: you would add the first element n times."
+   ],
+   "fa": [
+    "شروع اشاره‌گر از ۰: RAM[0] طول n است نه عنصر، پس n را هم به مجموع اضافه می‌کنی.",
+    "خواندن دوبارهٔ طول در هر دور به‌جای کم‌کردن آن.",
+    "فراموش‌کردن INC روی اشاره‌گر: اولین عنصر n بار جمع می‌شود."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Average:</b> after the loop divide the total by n with repeated subtraction; think about what to do with the remainder.",
+    "<b>Overflow:</b> a total above 255 wraps around on 8 bits; real code uses a wider accumulator."
+   ],
+   "fa": [
+    "<b>میانگین:</b> بعد از حلقه جمع را با تفریق تکراری بر n تقسیم کن؛ فکر کن با باقی‌مانده چه می‌کنی.",
+    "<b>سرریز:</b> مجموع بالای ۲۵۵ روی ۸ بیت می‌پیچد؛ کد واقعی انبارهٔ پهن‌تری می‌گیرد."
+   ]
+  },
+  "try": {
+   "en": "Edit your C5 solution into this one. Which instructions did you change?",
+   "fa": "جواب C5 را به این مأموریت تبدیل کن. کدام دستورها را عوض کردی؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is the output for the array 3, 9, 2?",
+     "fa": "خروجی آرایهٔ ۳ و ۹ و ۲ چیست؟"
+    },
+    "o": {
+     "en": [
+      "9",
+      "14",
+      "5"
+     ],
+     "fa": [
+      "۹",
+      "۱۴",
+      "۵"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "3 + 9 + 2 = 14.",
+     "fa": "۳ + ۹ + ۲ = ۱۴."
+    }
+   },
+   {
+    "q": {
+     "en": "Why must the pointer start at 1 and not 0?",
+     "fa": "چرا اشاره‌گر باید از ۱ شروع شود نه ۰؟"
+    },
+    "o": {
+     "en": [
+      "RAM[0] holds the length, not an element",
+      "Address 0 is broken",
+      "The first element is skipped on purpose"
+     ],
+     "fa": [
+      "RAM[0] طول را دارد نه عنصر",
+      "آدرس ۰ خراب است",
+      "عمداً اولین عنصر رد می‌شود"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "The numbers start at RAM[1].",
+     "fa": "عددها از RAM[1] شروع می‌شوند."
+    }
+   }
+  ]
+ },
+ "C7b": {
+  "why": {
+   "en": [
+    "Fractions, ratios, gear teeth, tile layouts and public-key cryptography all rest on common divisors. Euclid’s method finds them without factoring anything.",
+    "It is also a first taste of an algorithm whose running time depends on the input: gcd(255, 1) takes 254 rounds, while gcd(100, 75) takes two."
+   ],
+   "fa": [
+    "کسرها، نسبت‌ها، دندانهٔ چرخ‌دنده‌ها، چیدمان کاشی و رمزنگاری کلید عمومی همه بر مقسوم‌علیه مشترک تکیه دارند. روش اقلیدس بدون تجزیه‌کردن چیزی آن را پیدا می‌کند.",
+    "طعمی هم از الگوریتمی است که زمان اجرایش به ورودی بستگی دارد: gcd(255, 1) به ۲۵۴ دور نیاز دارد ولی gcd(100, 75) فقط دو دور."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace gcd(12, 18)",
+    "fa": "ردگیری gcd(12, 18)"
+   },
+   "steps": {
+    "en": [
+     "R0 = 12, R1 = 18. CMP 12, 18: not equal, and 12 < 18 so C = 1: jump to “less”.",
+     "R1 = 18 − 12 = 6, back to the loop.",
+     "CMP 12, 6: not equal, 12 > 6 so C = 0: R0 = 12 − 6 = 6.",
+     "CMP 6, 6: equal, so JZ jumps to “done”.",
+     "OUT prints the answer, 6. ✓"
+    ],
+    "fa": [
+     "R0 = 12 و R1 = 18. CMP 12, 18: برابر نیستند و ۱۲ < ۱۸ پس C = 1: به «less» می‌پرد.",
+     "R1 = 18 − 12 = 6 و برگشت به حلقه.",
+     "CMP 12, 6: برابر نیستند و ۱۲ > ۶ پس C = 0: R0 = 12 − 6 = 6.",
+     "CMP 6, 6: برابرند پس JZ به «done» می‌پرد.",
+     "OUT عدد ۶ را چاپ می‌کند. ✓"
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Testing C before Z: when the numbers are equal CMP makes Z = 1 and C = 0, but check Z first so you never subtract them to 0 (the loop would never end).",
+    "Subtracting the larger from the smaller, which wraps to a huge number on unsigned 8-bit.",
+    "Printing R1 when the numbers were already equal at the start: after the loop both hold the answer, either is fine, but never print a half-reduced value."
+   ],
+   "fa": [
+    "آزمودن C پیش از Z: وقتی عددها برابرند CMP مقدار Z = 1 و C = 0 می‌سازد، ولی اول Z را بررسی کن تا هیچ‌وقت آن‌ها را تا ۰ کم نکنی (حلقه تمام نمی‌شود).",
+    "کم‌کردن بزرگ‌تر از کوچک‌تر که روی ۸ بیت بدون علامت به عدد بزرگ می‌پیچد.",
+    "چاپ R1 وقتی عددها از اول برابر بودند: بعد از حلقه هر دو جواب را دارند و هرکدام درست است، ولی هیچ‌وقت مقدار نیمه‌کاره را چاپ نکن."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Faster:</b> real implementations use the remainder instead of the difference, which is why gcd(255, 1) would take one step; try to build that with repeated subtraction.",
+    "<b>Use it:</b> divide the numerator and denominator by the gcd to reduce a fraction."
+   ],
+   "fa": [
+    "<b>سریع‌تر:</b> پیاده‌سازی‌های واقعی به‌جای تفاضل از باقی‌مانده استفاده می‌کنند و برای همین gcd(255, 1) یک گام می‌شود؛ بکوش آن را با تفریق تکراری بسازی.",
+    "<b>کاربرد:</b> صورت و مخرج را بر gcd تقسیم کن تا کسر ساده شود."
+   ]
+  },
+  "try": {
+   "en": "Try (255, 1) and (1, 200) and compare the cycle counts. Which is slower and why?",
+   "fa": "(255, 1) و (1, 200) را امتحان کن و تعداد چرخه‌ها را مقایسه کن. کدام کندتر است و چرا؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is gcd(100, 75)?",
+     "fa": "مقدار gcd(100, 75) چیست؟"
+    },
+    "o": {
+     "en": [
+      "5",
+      "25",
+      "75"
+     ],
+     "fa": [
+      "۵",
+      "۲۵",
+      "۷۵"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "100 − 75 = 25, then 75 − 25 = 50, 50 − 25 = 25: both 25.",
+     "fa": "۱۰۰ − ۷۵ = ۲۵ و بعد ۷۵ − ۲۵ = ۵۰ و ۵۰ − ۲۵ = ۲۵: هر دو ۲۵."
+    }
+   },
+   {
+    "q": {
+     "en": "Why check Z (equal) before subtracting?",
+     "fa": "چرا پیش از تفریق Z (برابر) را بررسی می‌کنیم؟"
+    },
+    "o": {
+     "en": [
+      "To save a register",
+      "Subtracting equal numbers gives 0 and the loop would never end",
+      "JZ is faster than JC"
+     ],
+     "fa": [
+      "برای صرفه‌جویی یک رجیستر",
+      "تفریق عددهای برابر ۰ می‌دهد و حلقه هرگز تمام نمی‌شود",
+      "JZ از JC سریع‌تر است"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "With a number at 0 the subtraction keeps giving the same values forever.",
+     "fa": "وقتی یک عدد ۰ شود تفریق همان مقدارها را تا ابد می‌دهد."
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 1100 } })).newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('.mlist');
+  await p.click('.mlist .mitem >> nth=0'); await p.waitForSelector('[data-synth]');
+  await p.click('[data-sy-open]'); await p.click('[data-sy-preset="maj"]');
+  const ex = (await p.locator('[data-sy-expr]').textContent()).replace(/\s+/g, ' ');
+  must(/F = /.test(ex) && ex.split('+').length === 3, 'majority has three products: ' + ex);
+  await p.click('[data-sy-cell="0,0"]'); must((await p.locator('[data-sy-cell="0,0"]').textContent()) === '1', 'cell cycles 0→1');
+  await p.click('[data-sy-cell="0,0"]'); must((await p.locator('[data-sy-cell="0,0"]').textContent()) === 'x', 'cell cycles 1→x');
+  await p.click('[data-sy-cell="0,0"]');
+  await p.selectOption('[data-sy-style]', 'nand'); await p.click('[data-sy-build]'); await p.waitForTimeout(300);
+  must(await p.locator('svg.cv g, svg.cv rect').count() > 8, 'circuit drawn on the board');
+  const rows = await p.locator('table.tbl').last().locator('tr').count(); 
+  const txt = await p.locator('table.tbl').last().innerText(); must(rows >= 9, 'live truth table has 8 rows (+header): ' + rows);
+  await p.waitForTimeout(400); await p.reload(); await p.waitForSelector('.mlist'); await p.click('.mlist .mitem >> nth=0'); await p.waitForTimeout(300);
+  must(await p.locator('svg.cv g, svg.cv rect').count() > 8, 'built circuit persists');
+  await p.click('[data-sy-open]'); await p.click('[data-sy-preset="seg"]'); must(/g = /.test(await p.locator('[data-sy-expr]').textContent()), 'seven outputs shown');
+  const cost = +await p.locator('[data-sy-cost]').getAttribute('data-sy-cost'); must(cost > 0, 'cost shown');
+  await p.click('[data-sy-build]'); await p.waitForTimeout(300);
+  console.log(errs.length ? errs.join('\n') : 'synth ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

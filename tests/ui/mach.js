@@ -1,0 +1,24 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await p.waitForSelector('[data-mc-code]');
+  must(await p.locator('[data-mc-task] option').count() === 6, 'six missions');
+  must(await p.locator('[data-mc-cmp] tr').count() >= 3, 'comparison table has rows');
+  const avr = '  in r16, PINB\n  clr r17\nloop:\n  tst r16\n  breq done\n  add r17, r16\n  dec r16\n  rjmp loop\ndone:\n  out PORTB, r17\n  sleep\n';
+  await p.fill('[data-mc-code]', '  foo r1\n'); await p.click('[data-mc-asm]'); must(await p.locator('[data-mc-err]').count() === 1, 'assembly error shown');
+  await p.fill('[data-mc-code]', avr); await p.click('[data-mc-asm]'); must(await p.locator('[data-mc-err]').count() === 0, 'assembles');
+  const c0 = +await p.locator('[data-mc-cycles]').getAttribute('data-mc-cycles'); await p.click('[data-mc-step]');
+  must(+await p.locator('[data-mc-cycles]').getAttribute('data-mc-cycles') > c0, 'step advances cycles');
+  await p.click('[data-mc-back]'); must(+await p.locator('[data-mc-cycles]').getAttribute('data-mc-cycles') === c0, 'back restores');
+  await p.click('[data-mc-run]'); must(await p.locator('[data-mc-out]').getAttribute('data-mc-out') === '210', 'sum 1..20 = 210');
+  await p.click('[data-mc-judge]'); must((await p.locator('[data-mc-stars]').getAttribute('data-mc-stars')) === '111', 'AVR reference-like solution earns 3 stars');
+  await p.selectOption('[data-mc-arch]', 'arm'); await p.waitForSelector('[data-mc-code]');
+  await p.fill('[data-mc-code]', '  swi 2\n  mov r1, #0\nl:\n  cmp r0, #0\n  beq d\n  add r1, r1, r0\n  sub r0, r0, #1\n  b l\nd:\n  mov r0, r1\n  swi 1\n  swi 0\n'); await p.click('[data-mc-judge]');
+  must((await p.locator('[data-mc-stars]').getAttribute('data-mc-stars'))[0] === '1', 'ARM solution correct');
+  await p.fill('[data-mc-code]', '  mov r0, #1\n  swi 1\n  swi 0\n'); await p.waitForTimeout(400); await p.reload(); await p.waitForSelector('[data-mc-code]');
+  must((await p.inputValue('[data-mc-code]')).includes('mov r0, #1'), 'source persists');
+  console.log(errs.length ? errs.join('\n') : 'mach ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

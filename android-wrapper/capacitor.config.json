@@ -1,0 +1,7 @@
+{
+  "appId": "app.cpuforge.game",
+  "appName": "CPU Forge",
+  "webDir": "www",
+  "backgroundColor": "#0d1117",
+  "android": { "allowMixedContent": false }
+}

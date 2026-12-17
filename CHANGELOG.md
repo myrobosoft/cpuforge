@@ -1,0 +1,58 @@
+# Changelog
+
+Generated from the git history; newest first.
+
+- World accent colors and short fade-in transitions
+- Logic lab: board above the lesson; nicer robot rendering
+- Contrast: dark text on lit LED pill
+- Compact roadmap hub on phones
+- Richer hints for B1-B6 (blocks, register, counter, ALU, RAM)
+- Richer hints and annotated recipes for L8, L9, S1-S5
+- Richer hints and annotated recipes for L5-L7
+- Richer hints and annotated recipes for L3 and L4
+- Docs: world map in README, CHANGELOG, version 2.24.0
+- G6: daily challenge and streak
+- G5: profile, titles and achievements
+- Better L2 hint and annotated recipe
+- G7: warm-up mission L1b (NOT from NAND)
+- G4: tabs grouped into four worlds, mobile bottom bar
+- G3: demo reel on the roadmap hub
+- G1/G2: Continue button and honest era cards; sound, particles, star banner, mute; G-roadmap
+- PLC ST: integers, analog I/O, mission P8 (level control with a valve)
+- PLC: Structured Text (IEC 61131-3 subset) on the same scan machine
+- Robot PWM missions R6 (speed limit) and R7 (the cup) with AVR/ARM references
+- Mini on the VM8 console: language select, Mini reference interpreter
+- a11y: labels for pixel/maze cells and code box
+- R4.6: My Computer builder (parts, budget, scorecard)
+- R4.5: Cluster tab — multi-core machine with blocking ports, missions C1-C3
+- R4.4: console sound (BEEP) and timer (TIME), jingle bonus, game missions G6/G7
+- R4.3: gate-level ALU (mission B6) seated in the player's 4-bit CPU
+- A5: two-pass assembler problem (forward jumps)
+- R4.2: write-your-own-assembler track (A1-A4); Mini mem[] arrays and ADDI
+- R3.2: challenge packs (JSON export/import) with sample pack
+- R2.3: test bench language and bug-hunt missions in logic sandbox
+- R2.2: state machine editor and synthesis in logic sandbox
+- R4.1: Mini language compiler to the player's own CPU, in the Contest tab
+- R3.1: custom contest problems with share codes
+- R2.1: truth table to circuit (Quine-McCluskey) in logic sandbox
+- R1.3: personal records and share codes in Contest tab
+- R1.2: CPU waveform viewer with VCD export
+- Roadmap v2 from competitor analysis; R1.1 printable CPU datasheet
+- VM8 game-writing missions with frame-by-frame judging
+- My Console: VM8 bytecode console whose interpreter the player writes for their own CPU
+- Fix RTL star counters in Machines, PLC and Robot tabs
+- Robot tab: line-following robot driven by AVR/ARM programs, five tracks with hidden mirrored variants
+- PLC closed-loop missions: simulated tank with leak and three-floor elevator
+- PLC tab: ladder logic simulator with scan cycle, timers, counters and five industrial missions
+- AVR and ARM engines, Machines tab with six missions and cross-architecture comparison
+- Graphics lab (display chip missions), Maze Bot challenges A1-A3, docs
+- CHIP-8 tab: VM, assembler, three original ROMs, frame stepping and rewind
+- Arcade tab: Maze Bot on the player's own CPU, frame stepping, rewind, character and maze editor
+- Deep-dive layer for all 30 lessons
+- Contest tab (G2): original olympiad-style problems judged on the player's CPU, plus archive of real contests
+- Challenges tab (G1): 4 attack + 2 defence CTF-style puzzles on the simulated CPU; GPU stage in roadmap
+- Roadmap: competition readiness track (G1-G5)
+- Era 1.5: five block-based missions (4-bit adder, register, counter, ALU, RAM 4x1)
+- Block packaging: save a circuit as a reusable block (multi-output, sequential, cost-transparent)
+- Tutorial mission T0 with self-ticking checklist
+- CPU Forge v0.5: lessons, mobile layout, PWA, CI workflows

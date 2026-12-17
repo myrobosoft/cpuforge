@@ -1,0 +1,8 @@
+node_modules/
+dist/
+android-wrapper/node_modules/
+android-wrapper/www/
+android-wrapper/android/
+*.apk
+*.aab
+*.keystore

@@ -1,0 +1,42 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  const frames = async () => +await p.locator('[data-cn-frames]').getAttribute('data-cn-frames');
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=console'); await p.waitForSelector('[data-cn-interp]');
+  await p.click('[data-cn-step]'); must(await p.locator('[data-cn-msg]').count() === 1, 'the stub interpreter produces no frame: a hint is shown');
+  await p.click('[data-cn-ref]'); await p.click('[data-cn-step]'); must(await frames() === 1, 'reference interpreter produces a frame');
+  await p.click('[data-cn-run]'); await p.waitForTimeout(700); await p.click('[data-cn-run]'); must(await frames() > 4, 'power on keeps producing frames');
+  await p.click('[data-cn-judge]'); must(await p.locator('[data-cn-stars]').getAttribute('data-cn-stars') === '111', 'reference interpreter earns 3 stars');
+  await p.fill('[data-cn-interp]', 'JMP 999\n'); await p.click('[data-cn-judge]'); must(await p.locator('[data-cn-jerr]').count() === 1, 'assembler error in judge');
+  await p.fill('[data-cn-game]', 'foo v1\n'); await p.click('[data-cn-ref]'); await p.click('[data-cn-step]'); must(await p.locator('[data-cn-err]').count() === 1, 'VM8 assembler error shown');
+  await p.selectOption('[data-cn-rom]', '1'); await p.click('[data-cn-load]'); await p.click('[data-cn-step]'); must(await p.locator('[data-cn-err]').count() === 0, 'paddle game loads and runs');
+  await p.selectOption('[data-cn-gsel]', 'G2'); await p.waitForSelector('[data-cn-gcode]');
+  await p.fill('[data-cn-gcode]', 'foo\n'); await p.click('[data-cn-gprev]'); must(await p.locator('[data-cn-gerr]').count() === 1, 'game assembler error');
+  const ref = await p.evaluate(() => window.Vm8.GAMES.find((g) => g.id === 'G2').ref);
+  await p.fill('[data-cn-gcode]', ref); await p.click('[data-cn-gprev]'); must(+await p.locator('[data-cn-gframes]').getAttribute('data-cn-gframes') === 40, 'preview produces 40 frames');
+  await p.click('[data-cn-gjudge]'); must(await p.locator('[data-cn-gstars]').getAttribute('data-cn-gstars') === '111', 'reference game earns 3 stars');
+  await p.click('[data-cn-gsend]'); must((await p.inputValue('[data-cn-game]')).includes('plot v0, v1'), 'game sent to console');
+  // ---- R4.4: sound + timer ----
+  await p.click('[data-cn-ref]'); await p.click('[data-cn-judge]');
+  must(await p.locator('[data-cn-bonus]').getAttribute('data-cn-bonus') === '1', 'reference interpreter passes the sound/timer bonus');
+  await p.selectOption('[data-cn-rom]', '3'); await p.click('[data-cn-load]'); must((await p.inputValue('[data-cn-game]')).includes('beep v2'), 'the jingle ROM is offered and loaded');
+  let tones = []; for (let i = 0; i < 4; i++) { await p.click('[data-cn-step]'); tones.push(+await p.locator('[data-cn-tone]').getAttribute('data-cn-tone')); }
+  must(tones.every((x) => x === 12 + 2 * tones.indexOf(x) || x > 0) && tones[0] === 12 && tones[1] === 14 && tones[3] === 18, 'the jingle sounds a rising scale (tones ' + tones + ')');
+  must((await p.locator('[data-cn-tone]').innerText()).includes('Hz'), 'the tone panel shows the frequency');
+  await p.click('[data-cn-sound]'); must(await p.locator('[data-cn-sound]').getAttribute('data-cn-sound') === '0', 'mute toggle');
+  await p.click('[data-cn-sound]'); must(await p.locator('[data-cn-sound]').getAttribute('data-cn-sound') === '1', 'unmute toggle');
+  await p.selectOption('[data-cn-gsel]', 'G6'); await p.waitForSelector('[data-cn-gcode]');
+  const g6 = await p.evaluate(() => window.Vm8.GAMES.find((g) => g.id === 'G6').ref);
+  await p.fill('[data-cn-gcode]', g6.replace('  beep v3\n', '')); await p.click('[data-cn-gjudge]');
+  must((await p.locator('[data-cn-gstars]').getAttribute('data-cn-gstars'))[0] !== '1' || (await p.locator('[data-cn-gstars]').getAttribute('data-cn-gstars')) === '000' , 'a muted G6 does not pass');
+  await p.fill('[data-cn-gcode]', g6); await p.click('[data-cn-gjudge]'); must(await p.locator('[data-cn-gstars]').getAttribute('data-cn-gstars') === '111', 'reference G6 earns 3 stars');
+  await p.click('[data-cn-gprev]'); await p.waitForTimeout(1500); must(await p.locator('[data-cn-gtone]').count() === 1, 'game preview reports tones');
+  await p.selectOption('[data-cn-gsel]', 'G7'); await p.waitForSelector('[data-cn-gcode]');
+  const g7 = await p.evaluate(() => window.Vm8.GAMES.find((g) => g.id === 'G7').ref);
+  await p.fill('[data-cn-gcode]', g7); await p.click('[data-cn-gjudge]'); must(await p.locator('[data-cn-gstars]').getAttribute('data-cn-gstars') === '111', 'reference G7 earns 3 stars');
+  await p.waitForTimeout(400); await p.reload(); await p.waitForSelector('[data-cn-interp]'); must((await p.inputValue('[data-cn-interp]')).includes('op_plot'), 'interpreter persists');
+  console.log(errs.length ? errs.join('\n') : 'console ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

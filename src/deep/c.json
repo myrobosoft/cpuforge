@@ -1,0 +1,1102 @@
+{
+ "C1": {
+  "why": {
+   "en": [
+    "Every program, from a game to a web browser, is a long sequence of tiny steps like this one: fetch two values, combine them, put the result somewhere. The CPU does not know what a 'score' or a 'price' is; it only moves numbers between registers and the ALU.",
+    "Registers are the fastest storage a CPU has, so real compilers work hard to keep values in them. Reading from RAM is many times slower than using a register, which is why even this 5-instruction program never touches memory."
+   ],
+   "fa": [
+    "هر برنامه، از یک بازی تا مرورگر وب، دنباله‌ای بلند از قدم‌های ریزی مثل همین است: دو مقدار را بگیر، ترکیب کن، نتیجه را جایی بگذار. CPU نمی‌داند «امتیاز» یا «قیمت» چیست؛ فقط عددها را بین ثبات‌ها و ALU جابه‌جا می‌کند.",
+    "ثبات‌ها سریع‌ترین حافظهٔ CPU هستند و برای همین کامپایلرهای واقعی تلاش می‌کنند مقدارها را در آن‌ها نگه دارند. خواندن از RAM چندین برابر کندتر از ثبات است و برای همین حتی این برنامهٔ پنج‌دستوری هم به حافظه دست نمی‌زند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Add 200 + 100 on an 8-bit CPU",
+    "fa": "جمع ۲۰۰ + ۱۰۰ روی CPU هشت‌بیتی"
+   },
+   "steps": {
+    "en": [
+     "IN R0 reads 200 and IN R1 reads 100. Registers hold 8 bits, so they can only represent 0 to 255.",
+     "ADD R0, R1 computes 200 + 100 = 300. In binary 300 needs 9 bits (100101100), but only the low 8 bits fit.",
+     "R0 becomes 300 − 256 = 44 and the <b>carry flag</b> C is set to 1: the CPU keeps the lost ninth bit there.",
+     "OUT R0 prints 44, not 300. The program is not wrong; the machine is narrow. Verified on Classic-8: 5 instructions, 18 clock cycles.",
+     "To handle bigger sums you would add the high parts in a second step using the carry (that is what 'add with carry' does in real CPUs)."
+    ],
+    "fa": [
+     "IN R0 عدد ۲۰۰ و IN R1 عدد ۱۰۰ را می‌خواند. ثبات‌ها ۸ بیت دارند و فقط ۰ تا ۲۵۵ را نشان می‌دهند.",
+     "ADD R0, R1 حاصل ۲۰۰ + ۱۰۰ = ۳۰۰ را حساب می‌کند. ۳۰۰ در دودویی ۹ بیت می‌خواهد (۱۰۰۱۰۱۱۰۰) ولی فقط ۸ بیت پایین جا می‌شود.",
+     "R0 می‌شود ۳۰۰ − ۲۵۶ = ۴۴ و <b>پرچم نقلی</b> C برابر ۱ می‌شود: CPU بیت نهم گم‌شده را همان‌جا نگه می‌دارد.",
+     "OUT R0 عدد ۴۴ را چاپ می‌کند، نه ۳۰۰. برنامه غلط نیست؛ ماشین باریک است. روی Classic-8 راستی‌آزمایی شد: ۵ دستور و ۱۸ کلاک.",
+     "برای جمع‌های بزرگ‌تر باید بخش بالایی را در قدم دوم با کمک رقم نقلی جمع کنی (کاری که «جمع با رقم نقلی» در CPUهای واقعی می‌کند)."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using a register before loading it: registers do not start with the value you expect.",
+    "Forgetting HLT, so the CPU keeps executing whatever bytes come next.",
+    "Reading the inputs in the wrong order. With ADD it does not matter, but with SUB it does.",
+    "Assuming 8-bit sums never overflow. They do, silently."
+   ],
+   "fa": [
+    "استفاده از ثبات پیش از مقداردهی: ثبات‌ها با مقداری که انتظار داری شروع نمی‌کنند.",
+    "فراموش‌کردن HLT؛ CPU هر چه بعدش در حافظه باشد اجرا می‌کند.",
+    "خواندن ورودی‌ها به ترتیب اشتباه. در ADD فرقی نمی‌کند ولی در SUB می‌کند.",
+    "فرض اینکه جمع هشت‌بیتی سرریز نمی‌کند. چرا، بی‌صدا سرریز می‌کند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Security:</b> silent integer overflow is a classic source of real vulnerabilities (a size check passes because the sum wrapped around). Keep this in mind for the Challenges tab.",
+    "<b>Contests:</b> problems often say 'the answer fits in 32 bits' for a reason: the judge expects wrap-around behaviour you must anticipate."
+   ],
+   "fa": [
+    "<b>امنیت:</b> سرریز بی‌صدای عدد صحیح یکی از منبع‌های کلاسیک آسیب‌پذیری‌های واقعی است (بررسی اندازه رد می‌شود چون جمع دور زده است). این را برای تب چالش‌ها به یاد داشته باش.",
+    "<b>مسابقه‌ها:</b> مسائل اغلب می‌گویند «جواب در ۳۲ بیت جا می‌شود» و دلیلش این است که داور رفتار دور‌زدن را انتظار دارد و باید آن را پیش‌بینی کنی."
+   ]
+  },
+  "try": {
+   "en": "Feed 255 and 1. Predict the output and the carry flag, then check.",
+   "fa": "ورودی ۲۵۵ و ۱ بده. خروجی و پرچم نقلی را پیش‌بینی کن، بعد بررسی کن."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What does ADD give for 200 + 100 on an 8-bit register?",
+     "fa": "ADD برای ۲۰۰ + ۱۰۰ در ثبات هشت‌بیتی چه می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "300",
+      "44 with carry set",
+      "0"
+     ],
+     "fa": [
+      "۳۰۰",
+      "۴۴ و پرچم نقلی ۱",
+      "۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "300 mod 256 = 44, and the lost ninth bit is kept in the carry flag.",
+     "fa": "۳۰۰ باقی‌ماندهٔ ۲۵۶ می‌شود ۴۴ و بیت نهم گم‌شده در پرچم نقلی می‌ماند."
+    }
+   },
+   {
+    "q": {
+     "en": "Why is a register faster than RAM?",
+     "fa": "چرا ثبات از RAM سریع‌تر است؟"
+    },
+    "o": {
+     "en": [
+      "It sits inside the CPU next to the ALU",
+      "It is made of bigger gates",
+      "It stores fewer bits so it is simpler to read"
+     ],
+     "fa": [
+      "داخل CPU و کنار ALU است",
+      "از گیت‌های بزرگ‌تر ساخته شده",
+      "بیت کمتری دارد پس خواندنش ساده‌تر است"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "No address decoding or bus trip is needed: the value is already next to the ALU.",
+     "fa": "نیازی به رمزگشایی آدرس یا رفت‌وآمد روی گذرگاه نیست: مقدار همان کنار ALU است."
+    }
+   }
+  ]
+ },
+ "C2": {
+  "why": {
+   "en": [
+    "A loop is the single most important idea in programming: do something, check a condition, go back. Almost all of a CPU's time is spent in loops, so loop design decides performance.",
+    "The condition is not a special instruction. A compare sets the flags (zero, carry, negative) and a conditional jump looks at one flag. The whole 'if' and 'while' of high-level languages is this pair."
+   ],
+   "fa": [
+    "حلقه مهم‌ترین ایدهٔ برنامه‌نویسی است: کاری بکن، شرطی را بسنج، برگرد. تقریباً همهٔ وقت CPU در حلقه‌ها می‌گذرد و پس طراحی حلقه سرعت را تعیین می‌کند.",
+    "شرط دستور ویژه‌ای نیست. مقایسه پرچم‌ها (صفر، نقلی، منفی) را می‌نویسد و پرش شرطی یک پرچم را نگاه می‌کند. تمام «if» و «while» زبان‌های سطح بالا همین جفت است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace the counter for N = 5",
+    "fa": "ردگیری شمارنده برای N = ۵"
+   },
+   "steps": {
+    "en": [
+     "Start: R0 = 5 (the limit), R1 = 0 (the counter).",
+     "Round 1: INC R1 → 1, OUT prints 1, CMP R1, R0 computes 1 − 5 ≠ 0 so Z = 0 and JNZ jumps back.",
+     "Rounds 2 to 4 do the same and print 2, 3, 4.",
+     "Round 5: R1 becomes 5, OUT prints 5, CMP gives 5 − 5 = 0 so Z = 1 and JNZ does <i>not</i> jump: execution falls through to HLT.",
+     "Verified on Classic-8: output 1,2,3,4,5 in 23 instructions and 75 cycles. For N = 50 it takes 203 instructions: cost grows linearly with N."
+    ],
+    "fa": [
+     "شروع: R0 = ۵ (حد) و R1 = ۰ (شمارنده).",
+     "دور ۱: INC R1 ← ۱، OUT عدد ۱ را می‌نویسد، CMP R1, R0 حاصل ۱ − ۵ ≠ ۰ می‌دهد پس Z = ۰ و JNZ به عقب می‌پرد.",
+     "دورهای ۲ تا ۴ همین کار را می‌کنند و ۲، ۳، ۴ چاپ می‌شود.",
+     "دور ۵: R1 می‌شود ۵، OUT عدد ۵ را می‌نویسد، CMP حاصل ۵ − ۵ = ۰ می‌دهد پس Z = ۱ و JNZ <i>نمی‌پرد</i>: اجرا به HLT می‌رسد.",
+     "روی Classic-8 راستی‌آزمایی شد: خروجی ۱ تا ۵ با ۲۳ دستور و ۷۵ کلاک. برای N = ۵۰ می‌شود ۲۰۳ دستور: هزینه خطی با N رشد می‌کند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Off-by-one: incrementing after the print instead of before prints 0..N−1.",
+    "Putting the counter initialisation (LDI R1, 0) <i>inside</i> the loop, so it resets forever.",
+    "Using JNZ with a stale flag: the jump must come right after the instruction that sets the flag you want.",
+    "N = 0: this program would loop 256 times because the counter must wrap around first. Decide what the edge case should do."
+   ],
+   "fa": [
+    "خطای یکی‌کم‌یکی‌زیاد: افزایش پس از چاپ به‌جای قبل از آن، ۰ تا N−۱ را چاپ می‌کند.",
+    "گذاشتن مقداردهی شمارنده (LDI R1, 0) <i>داخل</i> حلقه که همیشه ریست می‌شود.",
+    "استفاده از JNZ با پرچم کهنه: پرش باید بلافاصله بعد از دستوری بیاید که پرچم موردنظر را می‌نویسد.",
+    "N = ۰: این برنامه ۲۵۶ بار حلقه می‌زند چون شمارنده اول باید دور بزند. تصمیم بگیر حالت مرزی چه کند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Contests:</b> counting loops with a clear invariant ('R1 numbers printed so far') are how you prove a solution correct. Always test N = 0, 1 and the maximum.",
+    "<b>Complexity:</b> doubling N doubles the cycles. Later missions show loops inside loops, which multiply."
+   ],
+   "fa": [
+    "<b>مسابقه‌ها:</b> حلقه‌های شمارشی با یک پایا («R1 تعداد چاپ‌شده‌ها») راه اثبات درستی‌اند. همیشه N = ۰ و ۱ و بیشینه را آزمایش کن.",
+    "<b>پیچیدگی:</b> دو برابر شدن N کلاک را دو برابر می‌کند. مأموریت‌های بعدی حلقه در حلقه دارند که ضرب می‌شوند."
+   ]
+  },
+  "try": {
+   "en": "Change the loop so it prints only even numbers up to N. How many cycles does it save?",
+   "fa": "حلقه را طوری عوض کن که فقط عددهای زوج تا N را چاپ کند. چند کلاک صرفه‌جویی می‌شود؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Which flag does JNZ test?",
+     "fa": "JNZ کدام پرچم را می‌سنجد؟"
+    },
+    "o": {
+     "en": [
+      "Carry",
+      "Zero",
+      "Negative"
+     ],
+     "fa": [
+      "نقلی",
+      "صفر",
+      "منفی"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "JNZ means 'jump if not zero': it jumps while the zero flag is 0.",
+     "fa": "JNZ یعنی «اگر صفر نیست بپر»: تا وقتی پرچم صفر ۰ است می‌پرد."
+    }
+   },
+   {
+    "q": {
+     "en": "The loop runs N times and each round costs about 3 instructions. How does total time change when N doubles?",
+     "fa": "حلقه N بار اجرا می‌شود و هر دور حدود ۳ دستور است. با دو برابر شدن N زمان کل چه می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "It stays the same",
+      "It doubles",
+      "It quadruples"
+     ],
+     "fa": [
+      "ثابت می‌ماند",
+      "دو برابر می‌شود",
+      "چهار برابر می‌شود"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Cost is proportional to N (linear).",
+     "fa": "هزینه با N متناسب است (خطی)."
+    }
+   }
+  ]
+ },
+ "C3": {
+  "why": {
+   "en": [
+    "Early CPUs had no multiply instruction; programmers (and today's tiny microcontrollers) multiply with loops or with shifts and adds. Hardware multipliers exist because this loop is slow, but they cost many gates: that is exactly the speed-against-area trade-off you control in the CPU tab.",
+    "The idea 'repeat an operation b times' is multiplication as repeated addition. A smarter version halves b each step (shift-and-add), turning b rounds into about 8 for any 8-bit number."
+   ],
+   "fa": [
+    "CPUهای اولیه دستور ضرب نداشتند؛ برنامه‌نویس‌ها (و ریزکنترلرهای کوچک امروز) با حلقه یا شیفت و جمع ضرب می‌کنند. ضرب‌کنندهٔ سخت‌افزاری برای این هست که این حلقه کند است، ولی گیت زیادی می‌خورد: دقیقاً همان مبادلهٔ سرعت در برابر مساحت که در تب پردازنده کنترل می‌کنی.",
+    "ایدهٔ «عملی را b بار تکرار کن» همان ضرب به‌صورت جمع تکراری است. نسخهٔ هوشمندتر در هر قدم b را نصف می‌کند (شیفت و جمع) و b دور را برای هر عدد هشت‌بیتی به حدود ۸ دور می‌رساند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "3 × 4 and the importance of operand order",
+    "fa": "۳ × ۴ و اهمیت ترتیب عملوندها"
+   },
+   "steps": {
+    "en": [
+     "R0 = 3 (a), R1 = 4 (b), R2 = 0 (sum). The loop adds a to the sum while b is not zero.",
+     "Round 1: R2 = 3, b = 3. Round 2: R2 = 6, b = 2. Round 3: R2 = 9, b = 1. Round 4: R2 = 12, b = 0 → CMPI sets Z and JZ exits.",
+     "OUT prints 12. Verified on Classic-8: 27 instructions, 84 cycles.",
+     "Now swap the roles for 7 × 100. Looping over b = 100 takes 507 instructions (1524 cycles). Giving the small number as the loop counter (100 × 7) takes only 42 instructions (129 cycles). Same answer 188 (700 mod 256), 12 times faster.",
+     "Lesson: when the work is proportional to one input, choose the smaller one as the counter."
+    ],
+    "fa": [
+     "R0 = ۳ (a)، R1 = ۴ (b)، R2 = ۰ (حاصل‌جمع). حلقه تا وقتی b صفر نیست a را به جمع اضافه می‌کند.",
+     "دور ۱: R2 = ۳ و b = ۳. دور ۲: R2 = ۶ و b = ۲. دور ۳: R2 = ۹ و b = ۱. دور ۴: R2 = ۱۲ و b = ۰ ← CMPI پرچم Z را می‌نویسد و JZ خارج می‌شود.",
+     "OUT عدد ۱۲ را چاپ می‌کند. روی Classic-8 راستی‌آزمایی شد: ۲۷ دستور و ۸۴ کلاک.",
+     "حالا برای ۷ × ۱۰۰ نقش‌ها را عوض کن. حلقه روی b = ۱۰۰ می‌شود ۵۰۷ دستور (۱۵۲۴ کلاک). اگر عدد کوچک شمارنده باشد (۱۰۰ × ۷) فقط ۴۲ دستور (۱۲۹ کلاک). جواب یکسان ۱۸۸ (۷۰۰ به پیمانهٔ ۲۵۶) و ۱۲ برابر سریع‌تر.",
+     "درس: وقتی کار با یکی از ورودی‌ها متناسب است، کوچک‌تر را شمارنده کن."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Testing the counter after decrementing instead of before: with b = 0 the counter wraps to 255 and the loop runs 256 times.",
+    "Using the same register for the sum and an input, destroying a.",
+    "Forgetting the result wraps modulo 256 and being surprised by 188 instead of 700.",
+    "Skipping the b = 0 case: 5 × 0 must print 0."
+   ],
+   "fa": [
+    "آزمودن شمارنده بعد از کاهش به‌جای پیش از آن: با b = ۰ شمارنده به ۲۵۵ دور می‌زند و حلقه ۲۵۶ بار می‌چرخد.",
+    "استفاده از یک ثبات برای حاصل‌جمع و ورودی که a را خراب می‌کند.",
+    "فراموش‌کردن اینکه نتیجه به پیمانهٔ ۲۵۶ است و تعجب از ۱۸۸ به‌جای ۷۰۰.",
+    "نادیده‌گرفتن حالت b = ۰: ۵ × ۰ باید ۰ چاپ کند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Contests:</b> 'iterate over the smaller one' and 'halve the problem each step' (binary exponentiation, fast multiplication) are staple olympiad ideas.",
+    "<b>Hardware:</b> try adding the MUL op to your CPU: watch gates and power go up while cycles per product drop. Which design would you ship in a cheap toy? In a phone?"
+   ],
+   "fa": [
+    "<b>مسابقه‌ها:</b> «روی کوچک‌تر حلقه بزن» و «مسئله را در هر قدم نصف کن» (توان‌رسانی دودویی، ضرب سریع) ایده‌های ثابت المپیادند.",
+    "<b>سخت‌افزار:</b> دستور MUL را به پردازنده‌ات اضافه کن: گیت و توان بالا می‌روند و کلاک هر ضرب پایین می‌آید. در یک اسباب‌بازی ارزان کدام را می‌فروشی؟ در گوشی؟"
+   ]
+  },
+  "try": {
+   "en": "Write a version that loops at most 8 times for any inputs, using SHL and SHR (shift-and-add).",
+   "fa": "نسخه‌ای بنویس که برای هر ورودی حداکثر ۸ دور بزند و از SHL و SHR استفاده کند (شیفت و جمع)."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Why is 100 × 7 faster than 7 × 100 in this loop?",
+     "fa": "چرا در این حلقه ۱۰۰ × ۷ سریع‌تر از ۷ × ۱۰۰ است؟"
+    },
+    "o": {
+     "en": [
+      "Addition is commutative so the CPU skips work",
+      "The loop runs 7 times instead of 100",
+      "Smaller numbers use fewer bits"
+     ],
+     "fa": [
+      "جمع جابه‌جایی‌پذیر است پس CPU کار را رد می‌کند",
+      "حلقه ۷ بار می‌چرخد نه ۱۰۰ بار",
+      "عددهای کوچک بیت کمتری دارند"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The counter register decides how many rounds: choose the smaller operand.",
+     "fa": "ثبات شمارنده تعداد دور را تعیین می‌کند: عملوند کوچک‌تر را انتخاب کن."
+    }
+   },
+   {
+    "q": {
+     "en": "700 mod 256 is:",
+     "fa": "۷۰۰ به پیمانهٔ ۲۵۶ برابر است با:"
+    },
+    "o": {
+     "en": [
+      "188",
+      "44",
+      "700"
+     ],
+     "fa": [
+      "۱۸۸",
+      "۴۴",
+      "۷۰۰"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "700 − 2 × 256 = 188, which is what an 8-bit register keeps.",
+     "fa": "۷۰۰ − ۲ × ۲۵۶ = ۱۸۸ که ثبات هشت‌بیتی نگه می‌دارد."
+    }
+   }
+  ]
+ },
+ "C4": {
+  "why": {
+   "en": [
+    "Fibonacci shows the key trick of iterative programs: keep just enough <b>state</b> to compute the next step. Here that is the last two numbers, so memory use stays constant however long the sequence is.",
+    "The same idea (a small state updated each tick) runs everything from a pseudo-random number generator to a robot's balance controller."
+   ],
+   "fa": [
+    "فیبوناچی ترفند اصلی برنامه‌های تکراری را نشان می‌دهد: فقط به‌اندازهٔ کافی <b>حالت</b> نگه دار تا قدم بعد حساب شود. این‌جا همان دو عدد آخر است و پس مصرف حافظه هر قدر دنباله بلند شود ثابت می‌ماند.",
+    "همین ایده (حالتی کوچک که در هر تیک به‌روز می‌شود) همه‌چیز را از مولد عدد شبه‌تصادفی تا کنترل‌کنندهٔ تعادل یک ربات می‌راند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "The first eight terms, register by register",
+    "fa": "هشت جملهٔ اول، ثبات به ثبات"
+   },
+   "steps": {
+    "en": [
+     "R1 = 1 (current), R2 = 1 (next), R0 = 8 (how many terms).",
+     "Each round prints R1, computes R3 = R1 + R2, then slides the window: R1 ← R2, R2 ← R3.",
+     "Values of (R1, R2) at each print: (1,1) (1,2) (2,3) (3,5) (5,8) (8,13) (13,21) (21,34): the output is 1, 1, 2, 3, 5, 8, 13, 21. Verified on Classic-8: 60 instructions, 189 cycles.",
+     "The temporary R3 is essential: writing R1 ← R2 first would destroy the old R1 before it is added.",
+     "Ask for 14 terms and the 14th value (377) no longer fits in 8 bits: it wraps to 121."
+    ],
+    "fa": [
+     "R1 = ۱ (جملهٔ فعلی)، R2 = ۱ (جملهٔ بعدی)، R0 = ۸ (تعداد جمله‌ها).",
+     "هر دور R1 را چاپ می‌کند، R3 = R1 + R2 را حساب می‌کند و پنجره را می‌لغزاند: R1 ← R2 و R2 ← R3.",
+     "مقدار (R1, R2) در هر چاپ: (۱,۱) (۱,۲) (۲,۳) (۳,۵) (۵,۸) (۸,۱۳) (۱۳,۲۱) (۲۱,۳۴): خروجی ۱، ۱، ۲، ۳، ۵، ۸، ۱۳، ۲۱ است. روی Classic-8 راستی‌آزمایی شد: ۶۰ دستور و ۱۸۹ کلاک.",
+     "ثبات موقت R3 ضروری است: اگر اول R1 ← R2 را بنویسی، R1 قدیمی پیش از جمع شدن نابود می‌شود.",
+     "اگر ۱۴ جمله بخواهی، جملهٔ چهاردهم (۳۷۷) در ۸ بیت جا نمی‌شود و به ۱۲۱ دور می‌زند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Overwriting a value before its last use (the missing temporary).",
+    "Printing after the update instead of before, shifting the sequence by one term.",
+    "Counting terms with the wrong register so the loop never stops.",
+    "Forgetting the 8-bit wrap for long sequences."
+   ],
+   "fa": [
+    "بازنویسی مقداری پیش از آخرین استفاده‌اش (نبود ثبات موقت).",
+    "چاپ بعد از به‌روزرسانی به‌جای قبل از آن که دنباله را یک جمله جابه‌جا می‌کند.",
+    "شمردن جمله‌ها با ثبات اشتباه که حلقه هرگز تمام نمی‌شود.",
+    "فراموش‌کردن دورزدن هشت‌بیتی در دنباله‌های بلند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Contests:</b> this is 'dynamic programming with a rolling window': keep only the last states instead of the whole table. A classic memory optimisation.",
+    "<b>Reverse engineering:</b> in CTF binaries, short loops with a swap of two or three registers often hide a hash or a key schedule. Recognising the shape helps."
+   ],
+   "fa": [
+    "<b>مسابقه‌ها:</b> این «برنامه‌ریزی پویا با پنجرهٔ لغزان» است: به‌جای کل جدول فقط چند حالت آخر را نگه دار. بهینه‌سازی کلاسیک حافظه.",
+    "<b>مهندسی معکوس:</b> در فایل‌های اجرایی CTF حلقه‌های کوتاه با جابه‌جایی دو یا سه ثبات اغلب هش یا برنامهٔ کلید را پنهان می‌کنند. شناختن این شکل کمک می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Remove the temporary register using only ADD and SUB tricks. Does it still work?",
+   "fa": "ثبات موقت را فقط با ترفندهای ADD و SUB حذف کن. باز هم کار می‌کند؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Why is R3 needed in the Fibonacci loop?",
+     "fa": "چرا در حلقهٔ فیبوناچی R3 لازم است؟"
+    },
+    "o": {
+     "en": [
+      "It holds the output",
+      "It keeps the old value alive until it is used",
+      "The CPU requires three registers"
+     ],
+     "fa": [
+      "خروجی را نگه می‌دارد",
+      "مقدار قدیمی را تا لحظهٔ استفاده زنده نگه می‌دارد",
+      "CPU سه ثبات می‌خواهد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Without a temporary, one assignment overwrites a value that the next assignment still needs.",
+     "fa": "بدون ثبات موقت، یک انتساب مقداری را خراب می‌کند که انتساب بعدی هنوز لازم دارد."
+    }
+   },
+   {
+    "q": {
+     "en": "How much memory does the loop need for a sequence of 1000 terms?",
+     "fa": "این حلقه برای دنبالهٔ ۱۰۰۰ جمله‌ای چقدر حافظه می‌خواهد؟"
+    },
+    "o": {
+     "en": [
+      "1000 words",
+      "Just a few registers",
+      "Two words per term"
+     ],
+     "fa": [
+      "۱۰۰۰ خانه",
+      "فقط چند ثبات",
+      "دو خانه برای هر جمله"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Only the last two terms are stored: constant memory.",
+     "fa": "فقط دو جملهٔ آخر ذخیره می‌شود: حافظهٔ ثابت."
+    }
+   }
+  ]
+ },
+ "C5": {
+  "why": {
+   "en": [
+    "Arrays turn one name into many values: the program computes an <i>address</i> and the CPU loads whatever lives there. Searching, sorting, images, audio and text are all arrays.",
+    "Finding a maximum is the simplest 'scan' algorithm: one pass, one running answer. Many contest problems are scans in disguise: minimum, count, running sum, longest streak."
+   ],
+   "fa": [
+    "آرایه‌ها یک نام را به چند مقدار تبدیل می‌کنند: برنامه یک <i>آدرس</i> حساب می‌کند و CPU هرچه آن‌جاست بار می‌کند. جست‌وجو، مرتب‌سازی، تصویر، صدا و متن همگی آرایه‌اند.",
+    "پیداکردن بیشینه ساده‌ترین الگوریتم «پیمایش» است: یک گذر و یک پاسخ در حال به‌روز شدن. بسیاری از مسائل مسابقه پیمایش‌هایی در لباس مبدل‌اند: کمینه، شمارش، مجموع تجمعی، بلندترین رشته."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Scan the array [3, 9, 2, 7]",
+    "fa": "پیمایش آرایهٔ [۳، ۹، ۲، ۷]"
+   },
+   "steps": {
+    "en": [
+     "Memory word 0 holds n = 4, followed by the data 3 9 2 7. R1 is the pointer (starts at 1), R2 the best so far (starts at 0).",
+     "LDX R3, [R1] loads the element the pointer points at. CMP R2, R3 sets C when best &lt; element; JNC skips the update when the element is not larger.",
+     "Best after each element: 3, 9, 9, 9. The pointer visits addresses 1 to 4.",
+     "OUT prints 9. Verified on Classic-8: 31 instructions, 99 cycles; every element is visited exactly once.",
+     "Because the starting maximum is 0, this works only for unsigned data. For signed data you would start from the first element."
+    ],
+    "fa": [
+     "خانهٔ ۰ حافظه n = ۴ را دارد و بعد داده‌ها ۳ ۹ ۲ ۷ می‌آیند. R1 اشاره‌گر (از ۱ شروع) و R2 بهترین مقدار تا اینجا (از ۰ شروع) است.",
+     "LDX R3, [R1] عنصری را که اشاره‌گر نشان می‌دهد بار می‌کند. CMP R2, R3 وقتی بهترین &lt; عنصر باشد C را ۱ می‌کند؛ JNC وقتی عنصر بزرگ‌تر نیست از به‌روزرسانی می‌پرد.",
+     "بهترین پس از هر عنصر: ۳، ۹، ۹، ۹. اشاره‌گر آدرس‌های ۱ تا ۴ را می‌بیند.",
+     "OUT عدد ۹ را چاپ می‌کند. روی Classic-8 راستی‌آزمایی شد: ۳۱ دستور و ۹۹ کلاک؛ هر عنصر دقیقاً یک بار دیده می‌شود.",
+     "چون بیشینهٔ اولیه ۰ است، این فقط برای داده‌های بی‌علامت درست است. برای داده‌های علامت‌دار باید از عنصر اول شروع کنی."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Reading one element past the end (the classic off-by-one) or starting the pointer at 0 and treating n as data.",
+    "Comparing the operands in the wrong order, which finds the minimum instead.",
+    "Not advancing the pointer on the skipped path.",
+    "Assuming n ≥ 1: with n = 0 the loop decrements below zero and runs 256 times."
+   ],
+   "fa": [
+    "خواندن یک عنصر بعد از پایان (یکی‌کم‌یکی‌زیاد کلاسیک) یا شروع اشاره‌گر از ۰ و گرفتن n به‌جای داده.",
+    "مقایسهٔ عملوندها به ترتیب اشتباه که به‌جای بیشینه کمینه را پیدا می‌کند.",
+    "جلو نبردن اشاره‌گر در مسیر پرش‌شده.",
+    "فرض n ≥ ۱: با n = ۰ حلقه به زیر صفر می‌رود و ۲۵۶ بار می‌چرخد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Security:</b> reading or writing past the end of an array is the famous <i>buffer overflow</i>. Challenge X6 is exactly this bug: compare how your loop treats n.",
+    "<b>Contests:</b> 'one pass, constant memory' is a design goal: if you need two passes ask whether one running value can replace them."
+   ],
+   "fa": [
+    "<b>امنیت:</b> خواندن یا نوشتن بعد از پایان آرایه همان <i>سرریز بافر</i> مشهور است. چالش X6 دقیقاً همین اشکال است: ببین حلقه‌ات n را چگونه کنترل می‌کند.",
+    "<b>مسابقه‌ها:</b> «یک گذر و حافظهٔ ثابت» هدف طراحی است: اگر دو گذر لازم داری بپرس آیا یک مقدار جاری می‌تواند جایش را بگیرد."
+   ]
+  },
+  "try": {
+   "en": "Make it also print the position of the maximum. What extra state do you need?",
+   "fa": "برنامه را طوری کن که جای بیشینه را هم چاپ کند. چه حالت اضافه‌ای لازم داری؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What does LDX R3, [R1] do?",
+     "fa": "LDX R3, [R1] چه می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "Loads R1 into R3",
+      "Loads the memory word whose address is in R1",
+      "Stores R3 at address R1"
+     ],
+     "fa": [
+      "R1 را در R3 می‌ریزد",
+      "خانهٔ حافظه‌ای را بار می‌کند که آدرسش در R1 است",
+      "R3 را در آدرس R1 ذخیره می‌کند"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Indexed load: the address comes from a register, which is how loops walk through arrays.",
+     "fa": "بارگیری شاخص‌دار: آدرس از ثبات می‌آید و حلقه‌ها با آن روی آرایه راه می‌روند."
+    }
+   },
+   {
+    "q": {
+     "en": "Why start the maximum at 0 here?",
+     "fa": "چرا بیشینهٔ اولیه را ۰ می‌گیریم؟"
+    },
+    "o": {
+     "en": [
+      "Every unsigned value is at least 0",
+      "Zero is faster to load",
+      "The CPU requires it"
+     ],
+     "fa": [
+      "هر مقدار بی‌علامت دست‌کم ۰ است",
+      "بارگیری ۰ سریع‌تر است",
+      "CPU الزام می‌کند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "For unsigned data nothing can be below 0, so the first element always replaces it or ties it.",
+     "fa": "در داده‌های بی‌علامت چیزی کوچک‌تر از ۰ نیست و پس عنصر اول همیشه جایش می‌نشیند یا برابر است."
+    }
+   }
+  ]
+ },
+ "C6": {
+  "why": {
+   "en": [
+    "Sorting is the most studied problem in computing because sorted data makes everything else faster (searching, merging, finding duplicates). This mission uses <b>bubble sort</b>: repeatedly compare neighbours and swap the ones out of order.",
+    "It is simple and uses almost no memory, which is why it fits tiny CPUs, but its cost grows with the <i>square</i> of n. That cost difference is why real libraries use smarter algorithms."
+   ],
+   "fa": [
+    "مرتب‌سازی پرمطالعه‌ترین مسئلهٔ محاسبات است چون داده‌ٔ مرتب همه‌چیز را سریع می‌کند (جست‌وجو، ادغام، یافتن تکراری). این مأموریت از <b>مرتب‌سازی حبابی</b> استفاده می‌کند: همسایه‌ها را مقایسه کن و جفت‌های بی‌ترتیب را عوض کن.",
+    "ساده است و تقریباً حافظه نمی‌خواهد و برای همین به CPUهای کوچک می‌خورد، ولی هزینه‌اش با <i>مربع</i> n رشد می‌کند. همین تفاوت هزینه دلیل استفاده از الگوریتم‌های هوشمندتر در کتابخانه‌های واقعی است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Sort [3, 9, 2, 7] pass by pass",
+    "fa": "مرتب‌سازی [۳، ۹، ۲، ۷] دور به دور"
+   },
+   "steps": {
+    "en": [
+     "Memory word 0 holds n = 4, then the data 3 9 2 7. Pass 1 compares neighbours left to right: (3,9) ok; (9,2) swap → 3 2 9 7; (9,7) swap → 3 2 7 9. The largest value 9 has 'bubbled' to the end.",
+     "Pass 2: (3,2) swap → 2 3 7 9; (3,7) ok. Now 7 and 9 are in place.",
+     "Pass 3: (2,3) ok. Sorted, but the program does not know that: it simply runs n − 1 = 3 passes.",
+     "Verified on Classic-8: memory ends as 4 2 3 7 9 (word 0 is still the count; the data part is sorted) in 70 instructions, 229 cycles.",
+     "n elements need passes of n−1, n−2, … 1 compares: n(n−1)/2 in total. 4 elements: 6 compares; 50 elements: 1225."
+    ],
+    "fa": [
+     "خانهٔ ۰ حافظه n = ۴ و بعد داده‌ها ۳ ۹ ۲ ۷. دور ۱ همسایه‌ها را از چپ به راست مقایسه می‌کند: (۳,۹) درست؛ (۹,۲) عوض ← ۳ ۲ ۹ ۷؛ (۹,۷) عوض ← ۳ ۲ ۷ ۹. بزرگ‌ترین مقدار ۹ مثل حباب به آخر رسیده است.",
+     "دور ۲: (۳,۲) عوض ← ۲ ۳ ۷ ۹؛ (۳,۷) درست. حالا ۷ و ۹ سر جایشان‌اند.",
+     "دور ۳: (۲,۳) درست. مرتب است ولی برنامه این را نمی‌داند و فقط n − ۱ = ۳ دور را اجرا می‌کند.",
+     "روی Classic-8 راستی‌آزمایی شد: حافظه با ۴ ۲ ۳ ۷ ۹ تمام می‌شود (خانهٔ ۰ هنوز تعداد است و بخش داده مرتب شده) و ۷۰ دستور و ۲۲۹ کلاک طول می‌کشد.",
+     "n عنصر دورهایی با n−۱، n−۲، … ۱ مقایسه می‌خواهد: در مجموع n(n−۱)/۲. ۴ عنصر: ۶ مقایسه؛ ۵۰ عنصر: ۱۲۲۵."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Swapping with only two stores: the first store destroys a value the second needs, so both must be held in registers first.",
+    "Letting the inner loop read one element past the end.",
+    "Comparing in the wrong direction, which sorts descending.",
+    "Forgetting to restore the pointer after the swap, so the next compare uses the wrong pair."
+   ],
+   "fa": [
+    "جابه‌جایی با دو ذخیره بدون نگه‌داشتن: ذخیرهٔ اول مقداری را خراب می‌کند که دومی لازم دارد پس هر دو باید اول در ثبات باشند.",
+    "اجازه‌دادن به حلقهٔ داخلی که یک عنصر بعد از پایان بخواند.",
+    "مقایسه در جهت اشتباه که نزولی مرتب می‌کند.",
+    "فراموش‌کردن برگرداندن اشاره‌گر پس از جابه‌جایی که مقایسهٔ بعدی را روی جفت اشتباه می‌برد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Speed:</b> an early-exit flag ('no swap happened this pass') lets nearly-sorted input finish in one pass. Count the cycles you save.",
+    "<b>Contests:</b> sorting by hand teaches the idea of an <i>invariant</i> (after pass k the last k elements are final). Bigger problems use merge sort or counting sort, which exploit the small value range (0 to 255 here)."
+   ],
+   "fa": [
+    "<b>سرعت:</b> یک پرچم خروج زودهنگام («در این دور جابه‌جایی نشد») ورودی تقریباً مرتب را در یک دور تمام می‌کند. کلاک صرفه‌جویی‌شده را بشمار.",
+    "<b>مسابقه‌ها:</b> مرتب‌سازی دستی ایدهٔ <i>پایا</i> را یاد می‌دهد (پس از دور k، k عنصر آخر نهایی‌اند). مسائل بزرگ‌تر از ادغامی یا شمارشی استفاده می‌کنند که از بازهٔ کوچک مقدارها (۰ تا ۲۵۵) بهره می‌برد."
+   ]
+  },
+  "try": {
+   "en": "Count how many cycles a reverse-sorted array of 6 needs versus an already sorted one. Then add the early exit.",
+   "fa": "کلاک یک آرایهٔ ۶تایی که برعکس مرتب است را با آرایهٔ از قبل مرتب مقایسه کن. بعد خروج زودهنگام را اضافه کن."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "After the first full pass of bubble sort, what is guaranteed?",
+     "fa": "پس از اولین دور کامل مرتب‌سازی حبابی چه چیزی تضمین است؟"
+    },
+    "o": {
+     "en": [
+      "The array is sorted",
+      "The largest element is at the end",
+      "The smallest is at the start"
+     ],
+     "fa": [
+      "آرایه مرتب است",
+      "بزرگ‌ترین عنصر آخر است",
+      "کوچک‌ترین عنصر اول است"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The largest element is swapped forward at every comparison until it reaches the end.",
+     "fa": "بزرگ‌ترین عنصر در هر مقایسه جلو می‌رود تا به آخر برسد."
+    }
+   },
+   {
+    "q": {
+     "en": "Roughly how many compares does bubble sort need for 100 elements?",
+     "fa": "مرتب‌سازی حبابی برای ۱۰۰ عنصر تقریباً چند مقایسه می‌خواهد؟"
+    },
+    "o": {
+     "en": [
+      "100",
+      "about 5000",
+      "about 1000000"
+     ],
+     "fa": [
+      "۱۰۰",
+      "حدود ۵۰۰۰",
+      "حدود ۱۰۰۰۰۰۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "n(n−1)/2 = 4950 compares: quadratic growth.",
+     "fa": "n(n−1)/2 = ۴۹۵۰ مقایسه: رشد درجه دو."
+    }
+   }
+  ]
+ },
+ "C7": {
+  "why": {
+   "en": [
+    "Primality testing protects your bank card: public-key cryptography (RSA) needs huge prime numbers. Real systems use clever probabilistic tests, but the idea 'try divisors' is where everyone starts.",
+    "This mission has no divide instruction, so division is repeated subtraction: the remainder is what is left when you cannot subtract any more. The same trick implements modulo on tiny CPUs."
+   ],
+   "fa": [
+    "آزمون اول‌بودن از کارت بانکی تو محافظت می‌کند: رمزنگاری کلید عمومی (RSA) به عددهای اول بسیار بزرگ نیاز دارد. سامانه‌های واقعی از آزمون‌های احتمالاتی هوشمند استفاده می‌کنند ولی ایدهٔ «مقسوم‌علیه‌ها را امتحان کن» نقطهٔ شروع همه است.",
+    "این مأموریت دستور تقسیم ندارد پس تقسیم همان تفریق تکراری است: باقی‌مانده چیزی است که دیگر نمی‌توان کم کرد. همین ترفند پیمانه را روی CPUهای کوچک می‌سازد."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Is 7 prime? Is 91?",
+    "fa": "آیا ۷ اول است؟ ۹۱ چطور؟"
+   },
+   "steps": {
+    "en": [
+     "For 7: try divisors d = 2, 3, 4, 5, 6. For each d the program subtracts d from a copy of 7 until the copy is smaller than d, and checks if the remainder is 0: remainders are 1, 1, 3, 2, 1: never zero. When d reaches 7 (equal to n) it answers 1. Verified: 86 instructions, 260 cycles.",
+     "For 91 = 7 × 13: the first divisor that leaves remainder 0 is d = 7, so the program stops there and answers 0 after 631 instructions.",
+     "For 97 (prime) the program tries every divisor up to 97 and needs 2316 instructions (6950 cycles), 27 times more than for 7.",
+     "The slow part: testing divisors above √n is useless, since any factor pair has one member ≤ √n (for 97, √97 ≈ 9.8). Stopping at 10 would cut work by roughly 90%.",
+     "The game's stars reward exactly this kind of optimisation (fast ★)."
+    ],
+    "fa": [
+     "برای ۷: مقسوم‌علیه‌های d = ۲، ۳، ۴، ۵، ۶ را امتحان کن. برنامه برای هر d از یک نسخهٔ ۷ آن‌قدر d کم می‌کند تا نسخه از d کوچک‌تر شود و باقی‌مانده را می‌سنجد: باقی‌مانده‌ها ۱، ۱، ۳، ۲، ۱ هرگز صفر نیست. وقتی d به ۷ (برابر n) برسد جواب ۱ می‌دهد. راستی‌آزمایی شد: ۸۶ دستور و ۲۶۰ کلاک.",
+     "برای ۹۱ = ۷ × ۱۳: اولین مقسوم‌علیه با باقی‌مانده ۰ همان d = ۷ است و برنامه همان‌جا می‌ایستد و پس از ۶۳۱ دستور ۰ می‌دهد.",
+     "برای ۹۷ (اول) برنامه همهٔ مقسوم‌علیه‌ها تا ۹۷ را امتحان می‌کند و ۲۳۱۶ دستور (۶۹۵۰ کلاک) می‌خواهد، یعنی ۲۷ برابر ۷.",
+     "بخش کند: امتحان مقسوم‌علیه‌های بالای √n بی‌فایده است چون در هر جفت‌عامل یکی ≤ √n است (برای ۹۷، √۹۷ ≈ ۹٫۸). توقف در ۱۰ کار را حدود ۹۰٪ کم می‌کند.",
+     "ستاره‌های بازی دقیقاً به همین نوع بهینه‌سازی پاداش می‌دهند (ستارهٔ سرعت)."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Treating 1 (and 0) as prime: both are not.",
+    "Treating 2 as non-prime because the loop starts too late.",
+    "Comparing with CMP then using the wrong flag, so remainder 0 is mistaken for non-zero.",
+    "Subtracting without checking for the smaller-than-divisor case, which wraps and never ends."
+   ],
+   "fa": [
+    "اول‌حساب‌کردن ۱ (و ۰): هیچ‌کدام اول نیستند.",
+    "غیراول‌حساب‌کردن ۲ چون حلقه دیر شروع می‌شود.",
+    "استفاده از CMP و بعد پرچم اشتباه که باقی‌مانده ۰ را ناصفر می‌گیرد.",
+    "تفریق بدون بررسی حالت کوچک‌تر از مقسوم‌علیه که دور می‌زند و تمام نمی‌شود."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Contests:</b> 'only test up to √n' and the Sieve of Eratosthenes (mark multiples of each prime) are the standard primality tools; both fit in 8-bit memory for small ranges.",
+    "<b>Security:</b> factoring a large number is hard, which is why RSA works. Your 8-bit loops factor 8-bit numbers instantly, but each extra bit roughly doubles the trial-division work."
+   ],
+   "fa": [
+    "<b>مسابقه‌ها:</b> «فقط تا √n آزمون کن» و غربال اراتستن (مضرب‌های هر عدد اول را علامت بزن) ابزارهای استاندارد اول‌بودن‌اند؛ هر دو برای بازه‌های کوچک در حافظهٔ هشت‌بیتی جا می‌شوند.",
+    "<b>امنیت:</b> تجزیهٔ عدد بزرگ سخت است و RSA برای همین کار می‌کند. حلقه‌های هشت‌بیتی تو عددهای ۸ بیتی را فوری تجزیه می‌کنند ولی هر بیت اضافه کار آزمون تقسیم را تقریباً دو برابر می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Stop the divisor loop at 16 (since 16 × 16 = 256 > any 8-bit number). Measure the cycles for 251.",
+   "fa": "حلقهٔ مقسوم‌علیه را در ۱۶ قطع کن (چون ۱۶ × ۱۶ = ۲۵۶ از هر عدد هشت‌بیتی بزرگ‌تر است). کلاک ۲۵۱ را اندازه بگیر."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Which number is NOT prime?",
+     "fa": "کدام عدد اول نیست؟"
+    },
+    "o": {
+     "en": [
+      "2",
+      "91",
+      "97"
+     ],
+     "fa": [
+      "۲",
+      "۹۱",
+      "۹۷"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "91 = 7 × 13.",
+     "fa": "۹۱ = ۷ × ۱۳."
+    }
+   },
+   {
+    "q": {
+     "en": "Why is it enough to test divisors up to √n?",
+     "fa": "چرا آزمودن مقسوم‌علیه‌ها تا √n کافی است؟"
+    },
+    "o": {
+     "en": [
+      "Larger divisors are always even",
+      "Every factor pair has one member not above √n",
+      "The CPU cannot count higher"
+     ],
+     "fa": [
+      "مقسوم‌علیه‌های بزرگ‌تر همیشه زوج‌اند",
+      "در هر جفت‌عامل یکی از دو عدد از √n بزرگ‌تر نیست",
+      "CPU بالاتر نمی‌شمارد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "If n = a × b and both exceeded √n, the product would exceed n.",
+     "fa": "اگر n = a × b و هر دو از √n بزرگ‌تر بودند حاصل‌ضرب از n بیشتر می‌شد."
+    }
+   }
+  ]
+ },
+ "C8": {
+  "why": {
+   "en": [
+    "A traffic light, a washing machine, an elevator and a vending machine are all <b>state machines</b>: they sit in one state, wait for time or an event, then move to the next. Embedded programmers draw the states on paper before writing a line of code.",
+    "Real devices have no clock in the program: the delay is a counting loop (here) or a hardware timer that interrupts the CPU. Counting loops waste power, which is why battery devices sleep and wake on timers."
+   ],
+   "fa": [
+    "چراغ راهنما، لباسشویی، آسانسور و دستگاه فروش خودکار همگی <b>ماشین حالت</b> هستند: در یک حالت می‌مانند، منتظر زمان یا رویداد می‌شوند و به حالت بعد می‌روند. برنامه‌نویس‌های نهفته پیش از نوشتن کد حالت‌ها را روی کاغذ می‌کشند.",
+    "دستگاه‌های واقعی در برنامه ساعت ندارند: تأخیر یا حلقهٔ شمارشی است (مثل این‌جا) یا تایمر سخت‌افزاری که CPU را قطع می‌کند. حلقهٔ شمارشی انرژی هدر می‌دهد و برای همین دستگاه‌های باتری‌دار می‌خوابند و با تایمر بیدار می‌شوند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "One cycle of the light, with the timing budget",
+    "fa": "یک چرخهٔ چراغ و بودجهٔ زمانی"
+   },
+   "steps": {
+    "en": [
+     "The three states output 1 (green), 2 (yellow), 4 (red): one bit per lamp, so the output pins can drive the lamps directly.",
+     "Each wait is a countdown loop: DEC then JNZ costs 2 instructions per round. Green uses 10 rounds, yellow 3 rounds, red 10 rounds.",
+     "Mission rule: gaps between OUT changes must be at least 30, 10 and 30 cycles. A DEC/JNZ round costs about 6 cycles on Classic-8 (2 instructions of about 3 cycles each), so 10 rounds ≈ 60 cycles for green and red and 3 rounds ≈ 18 cycles for yellow: all above the minimum.",
+     "Verified on Classic-8: one cycle (N = 1) prints 1, 2, 4 and uses 59 instructions, 181 cycles. A faster CPU would break the timing, because delays count instructions, not seconds!",
+     "Fix for portability: calibrate loop counts from the CPU clock, exactly as embedded programmers do."
+    ],
+    "fa": [
+     "سه حالت خروجی ۱ (سبز)، ۲ (زرد) و ۴ (قرمز) می‌دهند: هر لامپ یک بیت، پس پایه‌های خروجی مستقیم لامپ‌ها را می‌رانند.",
+     "هر انتظار یک حلقهٔ شمارش معکوس است: DEC و JNZ در هر دور ۲ دستور می‌خورند. سبز ۱۰ دور، زرد ۳ دور و قرمز ۱۰ دور دارد.",
+     "قاعدهٔ مأموریت: فاصلهٔ بین تغییرهای OUT دست‌کم ۳۰ و ۱۰ و ۳۰ کلاک باشد. هر دور DEC/JNZ روی Classic-8 حدود ۶ کلاک است (۲ دستور و هرکدام حدود ۳ کلاک)، پس ۱۰ دور ≈ ۶۰ کلاک برای سبز و قرمز و ۳ دور ≈ ۱۸ کلاک برای زرد: همه بالاتر از حداقل.",
+     "روی Classic-8 راستی‌آزمایی شد: یک چرخه (N = ۱) خروجی ۱، ۲، ۴ می‌دهد و ۵۹ دستور و ۱۸۱ کلاک می‌گیرد. CPU سریع‌تر زمان‌بندی را خراب می‌کند چون تأخیرها دستور می‌شمارند نه ثانیه!",
+     "راه‌حل قابل‌حمل: تعداد دورها را از ساعت CPU کالیبره کن، دقیقاً مثل برنامه‌نویس‌های نهفته."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Counting loops that run 256 times because the counter starts at 0.",
+    "Setting two lamps at once by sending the wrong bit pattern.",
+    "Forgetting that DEC/JNZ costs instructions: a delay of 'N rounds' is not N cycles.",
+    "Hard-coding one CPU's speed into delays and then changing the design."
+   ],
+   "fa": [
+    "حلقه‌های شمارشی که چون شمارنده از ۰ شروع می‌شود ۲۵۶ بار می‌چرخند.",
+    "روشن‌کردن هم‌زمان دو لامپ با الگوی بیت اشتباه.",
+    "فراموش‌کردن اینکه DEC/JNZ دستور مصرف می‌کند: تأخیر «N دور» برابر N کلاک نیست.",
+    "جاسازی سرعت یک CPU در تأخیرها و بعد تغییر طراحی."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Robotics:</b> every robot behaviour (follow line, avoid obstacle, grab) is a state machine. Competitions reward robots whose states are simple and robust.",
+    "<b>Security:</b> protocol parsers and lock controllers are state machines too; an unexpected input in a state nobody tested is how many attacks start."
+   ],
+   "fa": [
+    "<b>رباتیک:</b> هر رفتار ربات (دنبال‌کردن خط، دورزدن مانع، برداشتن) یک ماشین حالت است. مسابقه‌ها به رباتی پاداش می‌دهند که حالت‌هایش ساده و پایدار باشد.",
+    "<b>امنیت:</b> تجزیه‌گرهای پروتکل و کنترل‌کنندهٔ قفل هم ماشین حالت‌اند؛ ورودی غیرمنتظره در حالتی که کسی نیازموده بسیاری از حمله‌ها را آغاز می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Add a flashing yellow state (a fourth state). Which registers do you need?",
+   "fa": "یک حالت چهارم چشمک‌زن زرد اضافه کن. چه ثبات‌هایی لازم داری؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is a state machine?",
+     "fa": "ماشین حالت چیست؟"
+    },
+    "o": {
+     "en": [
+      "A machine with many CPUs",
+      "A system that is always in one state and moves between states",
+      "A program with no loops"
+     ],
+     "fa": [
+      "ماشینی با چند CPU",
+      "سامانه‌ای که همیشه در یک حالت است و بین حالت‌ها می‌رود",
+      "برنامه‌ای بدون حلقه"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The next state depends on the current state plus time or input.",
+     "fa": "حالت بعدی به حالت فعلی و زمان یا ورودی بستگی دارد."
+    }
+   },
+   {
+    "q": {
+     "en": "Why do software delays based on instruction counts break when the CPU changes?",
+     "fa": "چرا تأخیر نرم‌افزاری مبتنی بر شمارش دستور با تغییر CPU خراب می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "Instructions take different real time on different clocks",
+      "Registers get renamed",
+      "The assembler changes the labels"
+     ],
+     "fa": [
+      "دستورها در ساعت‌های مختلف زمان واقعی متفاوتی دارند",
+      "ثبات‌ها تغییر نام می‌دهند",
+      "اسمبلر برچسب‌ها را عوض می‌کند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "A loop of N rounds takes N × (time per instruction); a faster clock shortens the real delay.",
+     "fa": "حلقهٔ N دور N × (زمان هر دستور) طول می‌کشد؛ ساعت سریع‌تر تأخیر واقعی را کم می‌کند."
+    }
+   }
+  ]
+ },
+ "C9": {
+  "why": {
+   "en": [
+    "Tiny microcontrollers (like those in toys or sensors) have only a few hundred bytes of RAM. Programmers there avoid making copies: they work <b>in place</b>, rearranging data inside the same memory.",
+    "Reversing in place is the textbook example. The trick of two pointers walking toward each other is used for palindromes, partitioning, two-sum on sorted data and many contest problems."
+   ],
+   "fa": [
+    "ریزکنترلرهای کوچک (در اسباب‌بازی یا حسگر) فقط چند صد بایت RAM دارند. برنامه‌نویس‌ها آن‌جا کپی نمی‌سازند: <b>درجا</b> کار می‌کنند و داده را در همان حافظه جابه‌جا می‌کنند.",
+    "وارونه‌کردن درجا نمونهٔ درسی است. ترفند دو اشاره‌گر که به هم نزدیک می‌شوند برای پالیندروم، افراز، جمع دو عدد در داده‌ٔ مرتب و بسیاری از مسائل مسابقه به کار می‌رود."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Reverse [1, 2, 3, 4] using two pointers",
+    "fa": "وارونه‌کردن [۱، ۲، ۳، ۴] با دو اشاره‌گر"
+   },
+   "steps": {
+    "en": [
+     "Memory: word 0 = 4 (count), then 1 2 3 4. R1 = 1 (left pointer), R2 = 4 (right pointer).",
+     "Round 1: swap words 1 and 4 → 4 2 3 1; R1 = 2, R2 = 3.",
+     "Round 2: swap words 2 and 3 → 4 3 2 1; R1 = 3, R2 = 2. Now R1 &gt; R2: the pointers crossed, so stop.",
+     "Result: 4 3 2 1 after 24 instructions and 81 cycles (verified on Classic-8). Only n/2 swaps were needed.",
+     "For an odd length the pointers meet at the middle element, which stays in place: the stop test must allow R1 = R2."
+    ],
+    "fa": [
+     "حافظه: خانهٔ ۰ = ۴ (تعداد) و بعد ۱ ۲ ۳ ۴. R1 = ۱ (اشاره‌گر چپ) و R2 = ۴ (اشاره‌گر راست).",
+     "دور ۱: خانه‌های ۱ و ۴ را عوض کن ← ۴ ۲ ۳ ۱؛ R1 = ۲ و R2 = ۳.",
+     "دور ۲: خانه‌های ۲ و ۳ را عوض کن ← ۴ ۳ ۲ ۱؛ R1 = ۳ و R2 = ۲. حالا R1 &gt; R2: اشاره‌گرها از هم گذشتند پس بایست.",
+     "نتیجه: ۴ ۳ ۲ ۱ پس از ۲۴ دستور و ۸۱ کلاک (راستی‌آزمایی روی Classic-8). فقط n/۲ جابه‌جایی لازم بود.",
+     "برای طول فرد اشاره‌گرها در عنصر وسط به هم می‌رسند که سر جایش می‌ماند: شرط توقف باید R1 = R2 را هم اجازه بدهد."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Swapping without a temporary: both stores need both old values.",
+    "Walking the pointers past each other and swapping everything twice (which restores the original!).",
+    "Off-by-one at the middle for odd lengths.",
+    "Using more RAM than the tiny CPU has: this mission uses a very small memory on purpose."
+   ],
+   "fa": [
+    "جابه‌جایی بدون ثبات موقت: هر دو ذخیره به هر دو مقدار قدیمی نیاز دارند.",
+    "ادامهٔ حرکت اشاره‌گرها پس از عبور از هم و دوبار جابه‌جا کردن همه‌چیز (که اصل را برمی‌گرداند!).",
+    "یکی‌کم‌یکی‌زیاد در وسط برای طول فرد.",
+    "مصرف RAM بیش از آنچه CPU کوچک دارد: این مأموریت عمداً حافظهٔ بسیار کمی دارد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Design link:</b> in the CPU tab, shrink RAM until this just fits. You pay gates for every memory word: memory size is a design decision, not free.",
+    "<b>Contests:</b> the two-pointer technique turns many O(n²) searches into O(n). Try it on 'find two numbers in a sorted array that add to X'."
+   ],
+   "fa": [
+    "<b>پیوند با طراحی:</b> در تب پردازنده RAM را کم کن تا این مأموریت به‌زحمت جا شود. برای هر خانهٔ حافظه گیت می‌پردازی: اندازهٔ حافظه تصمیم طراحی است، نه رایگان.",
+    "<b>مسابقه‌ها:</b> تکنیک دو اشاره‌گر بسیاری از جست‌وجوهای درجه دو را خطی می‌کند. آن را روی «دو عدد از آرایهٔ مرتب پیدا کن که مجموعشان X شود» امتحان کن."
+   ]
+  },
+  "try": {
+   "en": "Make it reverse only the first k elements, where k is read with IN.",
+   "fa": "طوری کن که فقط k عنصر اول را وارونه کند، با k از ورودی IN."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How many swaps does reversing 10 elements in place need?",
+     "fa": "وارونه‌کردن ۱۰ عنصر درجا چند جابه‌جایی می‌خواهد؟"
+    },
+    "o": {
+     "en": [
+      "10",
+      "5",
+      "20"
+     ],
+     "fa": [
+      "۱۰",
+      "۵",
+      "۲۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Each swap fixes two elements, so n/2 swaps.",
+     "fa": "هر جابه‌جایی دو عنصر را درست می‌کند، پس n/۲ جابه‌جایی."
+    }
+   },
+   {
+    "q": {
+     "en": "What is the stop condition for the two pointers?",
+     "fa": "شرط توقف دو اشاره‌گر چیست؟"
+    },
+    "o": {
+     "en": [
+      "Left pointer is greater than or equal to the right",
+      "Both pointers are zero",
+      "Memory is full"
+     ],
+     "fa": [
+      "اشاره‌گر چپ بزرگ‌تر یا مساوی راست شود",
+      "هر دو اشاره‌گر صفر شوند",
+      "حافظه پر شود"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "When they meet or cross, every pair has been swapped.",
+     "fa": "وقتی به هم برسند یا از هم بگذرند، همهٔ جفت‌ها جابه‌جا شده‌اند."
+    }
+   }
+  ]
+ },
+ "C10": {
+  "why": {
+   "en": [
+    "Every video game, from the first arcade machines to today's, is the same loop: read input, update the world, draw, repeat many times per second. Your CPU runs that loop here with one 8-lamp row as the screen.",
+    "The ball moves by shifting a single 1 bit left or right: one SHL moves it one cell. Bit tricks as graphics are real: simple displays and sprite hardware use shifted bit patterns."
+   ],
+   "fa": [
+    "هر بازی ویدیویی، از اولین دستگاه‌های آرکید تا امروز، همین حلقه است: ورودی را بخوان، دنیا را به‌روز کن، بکش و چند بار در ثانیه تکرار کن. CPU تو این‌جا همین حلقه را با یک ردیف ۸ لامپ به‌جای صفحه اجرا می‌کند.",
+    "توپ با شیفت‌دادن یک بیت ۱ به چپ یا راست حرکت می‌کند: یک SHL آن را یک خانه می‌برد. ترفند بیتی به‌عنوان گرافیک واقعی است: نمایشگرهای ساده و سخت‌افزار اسپرایت از الگوهای بیتیِ شیفت‌داده‌شده استفاده می‌کنند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace the first frames of Pong",
+    "fa": "ردگیری چند فریم اول پونگ"
+   },
+   "steps": {
+    "en": [
+     "R0 is the ball as a bit pattern: 8 = 00001000 (cell 3). R1 = 0 means 'moving right', R2 = 20 frames to play.",
+     "Each frame OUT shows R0, then SHL moves the ball: 8 → 16 → 32 → 64 → 128. Output so far: 8, 16, 32, 64, 128.",
+     "When R0 = 128 the ball is at the right wall: the program reads the paddle with IN. If the player gives 0 the paddle is missing: the program shows 255 (all lamps) and stops (game over).",
+     "If the paddle is there, direction R1 flips to 1 and SHR moves the ball back: 64, 32, 16, 8, 4, 2, 1; at R0 = 1 it turns again.",
+     "Verified with a paddle always present: 20 frames output 8,16,32,64,128,64,32,16,8,4,2,1,2,4,8,16,32,64,128,64 in 175 instructions (547 cycles)."
+    ],
+    "fa": [
+     "R0 توپ به‌شکل الگوی بیتی است: ۸ = ۰۰۰۰۱۰۰۰ (خانهٔ ۳). R1 = ۰ یعنی «به سمت راست» و R2 = ۲۰ فریم برای بازی.",
+     "هر فریم OUT مقدار R0 را نشان می‌دهد و بعد SHL توپ را می‌برد: ۸ ← ۱۶ ← ۳۲ ← ۶۴ ← ۱۲۸. خروجی تا اینجا: ۸، ۱۶، ۳۲، ۶۴، ۱۲۸.",
+     "وقتی R0 = ۱۲۸ شود توپ به دیوار راست رسیده: برنامه با IN راکت را می‌خواند. اگر بازیکن ۰ بدهد راکت نیست: برنامه ۲۵۵ (همهٔ لامپ‌ها) نشان می‌دهد و می‌ایستد (پایان بازی).",
+     "اگر راکت باشد جهت R1 به ۱ برمی‌گردد و SHR توپ را پس می‌برد: ۶۴، ۳۲، ۱۶، ۸، ۴، ۲، ۱؛ در R0 = ۱ دوباره برمی‌گردد.",
+     "با راکت همیشه حاضر راستی‌آزمایی شد: ۲۰ فریم خروجی ۸،۱۶،۳۲،۶۴،۱۲۸،۶۴،۳۲،۱۶،۸،۴،۲،۱،۲،۴،۸،۱۶،۳۲،۶۴،۱۲۸،۶۴ با ۱۷۵ دستور (۵۴۷ کلاک)."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Moving the ball with ADD instead of SHL, which does not keep a single 1 bit.",
+    "Checking the wall <i>before</i> the move, so the ball disappears off the edge.",
+    "Reading the paddle every frame instead of only at the wall, which changes the input sequence the judge expects.",
+    "Forgetting to flip the direction flag when the ball hits the left wall."
+   ],
+   "fa": [
+    "حرکت‌دادن توپ با ADD به‌جای SHL که یک بیت ۱ را حفظ نمی‌کند.",
+    "بررسی دیوار <i>پیش از</i> حرکت که توپ از لبه می‌افتد.",
+    "خواندن راکت در هر فریم نه فقط در دیوار که دنبالهٔ ورودی موردانتظار داور را عوض می‌کند.",
+    "فراموش‌کردن برگرداندن پرچم جهت در برخورد با دیوار چپ."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Your goal:</b> the point of this game is to run programs and games on a CPU you designed. Try this on a CPU with fewer registers, or without SHR: what must change?",
+    "<b>Robotics:</b> the read-input, update, output loop is also the heart of every robot controller, with a motor instead of a lamp. Timing of the loop (see C8) is what makes it smooth."
+   ],
+   "fa": [
+    "<b>هدف تو:</b> نکتهٔ این بازی اجرای برنامه و بازی روی CPU طراحی‌شدهٔ خودت است. این را روی CPU با ثبات کمتر یا بدون SHR امتحان کن: چه چیزی باید عوض شود؟",
+    "<b>رباتیک:</b> حلقهٔ بخوان، به‌روز کن، خروجی بده قلب هر کنترل‌کنندهٔ ربات هم هست، با موتور به‌جای لامپ. زمان‌بندی حلقه (C8) نرمی حرکت را می‌سازد."
+   ]
+  },
+  "try": {
+   "en": "Make the ball speed up each time it bounces (hint: delay loop from C8).",
+   "fa": "توپ را طوری کن که با هر برخورد تندتر شود (راهنمایی: حلقهٔ تأخیر C8)."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What does SHL do to the bit pattern 00001000?",
+     "fa": "SHL با الگوی ۰۰۰۰۱۰۰۰ چه می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "00000100",
+      "00010000",
+      "10000000"
+     ],
+     "fa": [
+      "۰۰۰۰۰۱۰۰",
+      "۰۰۰۱۰۰۰۰",
+      "۱۰۰۰۰۰۰۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Shift left moves every bit one place up: the single 1 moves from cell 3 to cell 4 (value 16).",
+     "fa": "شیفت چپ هر بیت را یک جا بالا می‌برد: یک ۱ از خانهٔ ۳ به خانهٔ ۴ (مقدار ۱۶) می‌رود."
+    }
+   },
+   {
+    "q": {
+     "en": "Why does a game loop read input every frame?",
+     "fa": "چرا حلقهٔ بازی ورودی را در هر فریم می‌خواند؟"
+    },
+    "o": {
+     "en": [
+      "To save memory",
+      "So the world reacts to the player in time",
+      "Because the CPU requires IN before OUT"
+     ],
+     "fa": [
+      "برای صرفه‌جویی حافظه",
+      "تا دنیا به‌موقع به بازیکن واکنش نشان دهد",
+      "چون CPU پیش از OUT به IN نیاز دارد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Input, update, draw each frame keeps the game responsive.",
+     "fa": "ورودی، به‌روزرسانی و کشیدن در هر فریم بازی را پاسخ‌گو نگه می‌دارد."
+    }
+   }
+  ]
+ }
+}

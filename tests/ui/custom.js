@@ -1,0 +1,35 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1300, height: 1200 } }), p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p.waitForSelector('.chgrid');
+  await p.click('[data-ce-new]'); await p.waitForSelector('[data-ce-title]');
+  await p.click('[data-ce-save]'); must(await p.locator('[data-ce-msg] li').count() >= 1, 'empty title is reported');
+  await p.fill('[data-ce-title]', 'Double it'); await p.fill('[data-ce-statement]', 'Print 2*N for one number N (N <= 100). فارسی.');
+  await p.fill('[data-ce-tests]', '#sample\n3 > 6\n#sub 40 small\n0\n1\n5\n#sub 60 big\n100\n77\n');
+  await p.click('[data-ce-save]'); must(await p.locator('[data-ce-msg] li').count() >= 1, 'missing expected outputs are reported');
+  await p.click('[data-ce-fill]'); await p.waitForTimeout(200);
+  const filled = await p.inputValue('[data-ce-tests]'); must(/^77 > 154$/m.test(filled), 'outputs filled from reference: ' + filled);
+  await p.click('[data-ce-save]'); must(await p.locator('[data-ce-msg] .msg.good').count() === 1, 'valid problem');
+  const code = await p.locator('[data-ce-copy]').evaluate(() => { const c = document.querySelector('[data-ce-code]'); return c.getAttribute('data-ce-code'); });
+  must(/^CFP1\./.test(code), 'share code produced');
+  await p.click('[data-ce-try]'); await p.waitForSelector('[data-ct-code]');
+  await p.fill('[data-ct-code]', '  IN R0\n  SHL R0\n  OUT R0\n  HLT\n'); await p.click('[data-ct-submit]');
+  must(await p.locator('[data-ct-score="100"]').count() === 1, 'custom problem judged on own CPU: full score');
+  must(await p.locator('[data-ct-code-val]').count() === 0, 'no built-in share code for custom problems');
+  await p.fill('[data-ct-code]', '  IN R0\n  OUT R0\n  HLT\n'); await p.click('[data-ct-submit]');
+  must(await p.locator('[data-ct-score="0"]').count() === 1, 'wrong program scores 0');
+  // import into a fresh browser profile
+  const p2 = await (await b.newContext()).newPage(); p2.on('pageerror', e => errs.push(String(e))); p2.on('dialog', d => d.accept());
+  await p2.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p2.waitForSelector('.chgrid');
+  await p2.click('[data-ce-import]'); await p2.fill('[data-ce-in]', 'CFP1.zzz.00'); await p2.click('[data-ce-load]'); must(await p2.locator('.msg.bad').count() === 1, 'bad code rejected');
+  await p2.fill('[data-ce-in]', code); await p2.click('[data-ce-load]'); await p2.waitForSelector('[data-ct-code]');
+  await p2.fill('[data-ct-code]', '  IN R0\n  SHL R0\n  OUT R0\n  HLT\n'); await p2.click('[data-ct-submit]');
+  must(await p2.locator('[data-ct-score="100"]').count() === 1, 'imported problem solvable: full score');
+  await p2.waitForTimeout(400); await p2.reload(); await p2.waitForSelector('.chgrid'); must(await p2.locator('.mitem[data-ct="U1"]').count() === 1, 'imported problem persists');
+  await p.click('.mitem[data-ct="U1"]'); await p.click('[data-ce-edit]'); await p.click('[data-ce-del]'); await p.waitForTimeout(200);
+  must(await p.locator('.mitem[data-ct="U1"]').count() === 0, 'delete works');
+  console.log(errs.length ? errs.join('\n') : 'custom ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

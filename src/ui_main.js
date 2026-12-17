@@ -1,0 +1,372 @@
+/* ui_main.js — app shell: header, tabs, roadmap, language, save/load. */
+(function () {
+  'use strict';
+  var App = window.App, h = App.h, t = App.t, Missions = window.Missions;
+  var root;
+
+  function progress(kind, era) {
+    var list = (kind === 'cpu' ? Missions.CPU : Missions.LOGIC.filter(function (m) { return m.era === era; })).filter(function (m) { return !m.optional; });
+    var done = 0, stars = 0, max = kind === 'cpu' ? 3 : 2;
+    list.forEach(function (m) {
+      var p = (kind === 'cpu' ? App.save.cpu : App.save.logic)[m.id];
+      if (p && p.stars > 0) { done++; stars += p.stars; }
+    });
+    return { done: done, total: list.length, stars: stars, max: list.length * max };
+  }
+
+  // ---- what to do next ----
+  function lStars(id) { var p = App.save.logic[id]; return p ? p.stars : 0; }
+  function cStars(id) { var p = App.save.cpu[id]; return p ? p.stars : 0; }
+  function sumStars(o) { var s = 0, k; o = o || {}; for (k in o) s += +o[k] || 0; return s; }
+  App.WORLDS = [
+    { id: 'hw', icon: '🔌', tabs: ['logic', 'cpu', 'mach'] },
+    { id: 'sw', icon: '💻', tabs: ['chal', 'contest', 'chip8'] },
+    { id: 'ctl', icon: '🤖', tabs: ['plc', 'robot', 'cluster'] },
+    { id: 'mk', icon: '🎮', tabs: ['arcade', 'gfx', 'console', 'computer'] }
+  ];
+  App.worldOf = function (tab) { var r = null; App.WORLDS.forEach(function (w) { if (w.tabs.indexOf(tab) >= 0) r = w.id; }); return r; };
+  var FREE_TABS = ['chal', 'contest', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'];
+  function moduleStars(tab) {
+    var S = App.save;
+    switch (tab) {
+      case 'mach': return sumStars(S.mach && S.mach.stars);
+      case 'plc': return sumStars(S.plc && S.plc.stars);
+      case 'robot': return sumStars(S.robot && S.robot.stars);
+      case 'cluster': return sumStars(S.cluster && S.cluster.stars);
+      case 'computer': return sumStars(S.comp && S.comp.stars);
+      case 'console': return (S.con && S.con.stars || 0) + sumStars(S.con && S.con.gstars);
+      case 'contest': { var n = 0, c = S.contest || {}, k; for (k in c) if (c[k] && c[k].best > 0) n++; return n; }
+      case 'chal': return Object.keys(S.chal || {}).length;
+    }
+    return 0;
+  }
+  App.moduleStars = moduleStars;
+  // the next thing to play: first unlocked unfinished logic mission, then CPU mission, then the least-played other tab
+  App.nextStep = function () {
+    var L = Missions.LOGIC, C = Missions.CPU, i;
+    for (i = 0; i < L.length; i++) {
+      if (L[i].optional || lStars(L[i].id) > 0) continue;
+      if (Missions.isUnlocked(L, i, lStars, App.save.unlockAll)) return { tab: 'logic', id: L[i].id, title: L[i].id + ' · ' + L[i].title[App.lang], first: !Object.keys(App.save.logic).length };
+    }
+    for (i = 0; i < C.length; i++) {
+      if (C[i].optional || cStars(C[i].id) > 0) continue;
+      if (Missions.isUnlocked(C, i, cStars, App.save.unlockAll)) return { tab: 'cpu', id: C[i].id, title: C[i].id + ' · ' + C[i].title[App.lang] };
+    }
+    var best = null; FREE_TABS.forEach(function (k) { var q = moduleStars(k); if (best === null || q < best.q) best = { tab: k, q: q }; });
+    return { tab: best.tab, id: null, title: t('tab_' + best.tab), free: true };
+  };
+  function goNext(st) {
+    if (st.tab === 'logic') App.save.lastLogic = st.id; else if (st.tab === 'cpu') App.save.lastCpu = st.id;
+    setTab(st.tab);
+  }
+
+
+
+  // ---- G5: profile card, titles, achievements ----
+  App.checkAch = function () {
+    if (!window.Profile) return;
+    var S = App.save, first = !S.ach;
+    if (first) S.ach = {};
+    var fresh = window.Profile.fresh(S);
+    if (!fresh.length) return;
+    fresh.forEach(function (x) { S.ach[x.id] = 1; });
+    App.persist();
+    if (first || S.calm) return; // an older save: record what is already earned without a flood of toasts
+    fresh.forEach(function (x, i) { setTimeout(function () { App.toast('🏆 ' + t('ach_new') + ': ' + x.icon + ' ' + x[App.lang]); App.sfx('ok'); }, 900 + i * 1600); });
+  };
+
+  // Teacher view: load the exported files of several students and compare them (everything stays in this browser).
+  function classReportBox() {
+    var R = window.Research, out = h('div', { 'data-class-out': '1', style: 'margin-top:8px;overflow-x:auto' }), docs = [];
+    function num(x) { return x === null || x === undefined ? '—' : String(x); }
+    function paint() {
+      out.innerHTML = '';
+      if (!docs.length) return;
+      var r = R.classReport(docs);
+      out.appendChild(h('div', { class: 'dim', style: 'font-size:.85rem', 'data-class-n': r.students.length, text: t('cr_loaded').replace('{n}', r.students.length) + (r.skipped ? ' · ' + t('cr_skipped').replace('{n}', r.skipped) : '') }));
+      var ts = h('table', { class: 'tbl' }, h('tr', null, ['cr_student', 'cr_start', 'cr_min', 'cr_solved', 'cr_stars', 'cr_hints'].map(function (k) { return h('th', { text: t(k) }); })));
+      r.students.forEach(function (x) { ts.appendChild(h('tr', null, [x.id, x.start, x.minutes, x.solved + '/' + x.attempted, x.stars, x.hints].map(function (v) { return h('td', { class: 'm', text: String(v) }); }))); });
+      var tm = h('table', { class: 'tbl' }, h('tr', null, ['cr_mission', 'cr_tried', 'cr_ok', 'cr_avgh', 'cr_med', ''].map(function (k) { return h('th', { text: k ? t(k) : '' }); })));
+      r.missions.forEach(function (x) {
+        tm.appendChild(h('tr', { class: x.stuck ? 'fail' : '', 'data-class-m': x.tab + ':' + x.m }, [x.tab + ' · ' + x.m, x.attempted, x.solved, x.avgHints, num(x.medianSolveSeconds)].map(function (v) { return h('td', { class: 'm', text: String(v) }); }), h('td', { title: t('cr_stuck'), text: x.stuck ? '⚠' : '' })));
+      });
+      out.appendChild(ts); out.appendChild(h('div', { style: 'height:8px' })); out.appendChild(tm);
+      out.appendChild(h('button', { class: 'ghost', 'data-class-csv': '1', style: 'margin-top:8px', text: '⬇ CSV', onclick: function () {
+        try { var blob = new Blob([R.classCSV(docs)], { type: 'text/csv' }), a = h('a', { href: URL.createObjectURL(blob), download: 'cpu-forge-class.csv' }); document.body.appendChild(a); a.click(); document.body.removeChild(a); } catch (e) { App.toast('export failed'); }
+      } }));
+    }
+    var inp = h('input', { type: 'file', accept: '.json,application/json', multiple: true, 'data-class-file': '1', onchange: function (e) {
+      var files = Array.prototype.slice.call(e.target.files || [], 0, 60), left = files.length; docs = [];
+      if (!left) { paint(); return; }
+      files.forEach(function (f) {
+        if (f.size > 2000000) { docs.push(null); if (!--left) paint(); return; }
+        var fr = new FileReader();
+        fr.onload = function () { try { docs.push(JSON.parse(fr.result)); } catch (x) { docs.push(null); } if (!--left) paint(); };
+        fr.onerror = function () { docs.push(null); if (!--left) paint(); };
+        fr.readAsText(f);
+      });
+    } });
+    return h('details', { 'data-class': '1', style: 'margin-top:8px' }, h('summary', { text: '📊 ' + t('cr_title') }),
+      h('p', { class: 'dim', style: 'font-size:.85rem;margin:6px 0', text: t('cr_about') }), inp, out);
+  }
+  function researchPanel() {
+    if (!window.Research) return null;
+    var R = window.Research, on = !!App.save.research && App.save.research.rec !== false, has = !!App.save.research, n = has ? App.save.research.events.length : 0;
+    function btn(key, fn, cls, attr) { var b = h('button', { class: cls || 'ghost', text: t(key), onclick: fn }); if (attr) b.setAttribute(attr, '1'); return b; }
+    var row = h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-top:6px' });
+    if (!on) row.appendChild(btn('rs_on', function () { if (!App.save.research) App.save.research = R.create(Date.now()); App.save.research.rec = true; App.persist(); render(); }, 'primary', 'data-rs-on'));
+    else row.appendChild(btn('rs_off', function () { App.save.research.rec = false; App.persist(); render(); }, 'ghost', 'data-rs-off'));
+    if (has) {
+      row.appendChild(btn('rs_export', function () {
+        try { var blob = new Blob([JSON.stringify(R.exportDoc(App.save.research, Date.now()), null, 1)], { type: 'application/json' });
+          var a = h('a', { href: URL.createObjectURL(blob), download: 'cpu-forge-research-' + App.save.research.id + '.json' }); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        } catch (e) { App.toast('export failed'); }
+      }, 'ghost', 'data-rs-export'));
+      row.appendChild(btn('rs_clear', function () { if (window.confirm(t('rs_confirm'))) { delete App.save.research; App.persist(); render(); } }, 'ghost', 'data-rs-clear'));
+    }
+    var stateEl = h('div', { class: 'mono', 'data-rs-state': n });
+    function paint() { var c = App.save.research ? App.save.research.events.length : 0; stateEl.setAttribute('data-rs-state', c); stateEl.textContent = on ? t('rs_state_on').replace('{n}', c) : (has ? t('rs_state_off') + ' · ' + c : t('rs_state_off')); }
+    paint();
+    return h('details', { 'data-research': on ? 'on' : 'off', ontoggle: paint }, h('summary', { text: t('rs_title') }),
+      h('p', { class: 'dim', style: 'font-size:.85rem;margin:6px 0', text: t('rs_about') }), stateEl, row, classReportBox());
+  }
+  // Shareable progress card (PNG): rank, stars and the achievement icons. No name, no personal data.
+  function drawCard(P) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var x = cv.getContext('2d'), fa = App.lang === 'fa', font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+    var acc = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#4cc9f0';
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0d1117'); g.addColorStop(1, '#16202e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = acc; x.globalAlpha = .12; x.beginPath(); x.arc(W - 120, 160, 360, 0, 7); x.fill(); x.globalAlpha = 1;
+    x.direction = fa ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = acc; x.font = '700 64px ' + font; x.fillText('⚙ ' + t('title'), W / 2, 130);
+    x.fillStyle = '#9fb0c3'; x.font = '34px ' + font; x.fillText(t('tagline'), W / 2, 196);
+    x.fillStyle = '#fff'; x.font = '700 110px ' + font; x.fillText(P.title[App.lang], W / 2, 360);
+    x.fillStyle = '#9fb0c3'; x.font = '40px ' + font; x.fillText(t('pf_title'), W / 2, 270);
+    x.fillStyle = '#ffd166'; x.font = '700 92px ' + font; x.fillText('★ ' + P.total, W / 2 - 170, 520);
+    x.fillStyle = acc; x.fillText('🏆 ' + P.got + '/' + P.ach.length, W / 2 + 190, 520);
+    var pct = P.next ? Math.max(0, Math.min(1, (P.total - P.title.min) / (P.next.min - P.title.min))) : 1, bx = 140, bw = W - 280;
+    x.fillStyle = '#0d1117'; x.fillRect(bx, 610, bw, 22); x.fillStyle = acc; x.fillRect(bx, 610, Math.max(10, bw * pct), 22);
+    x.fillStyle = '#9fb0c3'; x.font = '32px ' + font; x.fillText(P.next ? t('pf_next').replace('{n}', P.toNext).replace('{t}', P.next[App.lang]) : t('pf_max'), W / 2, 680);
+    var cols = 5, cell = 176, gx = (W - cols * cell) / 2 + cell / 2, gy = 770;
+    P.ach.forEach(function (a, i) {
+      var cx = gx + (i % cols) * cell, cy = gy + Math.floor(i / cols) * 140;
+      x.globalAlpha = a.done ? 1 : .28; x.fillStyle = a.done ? '#1d2b3d' : '#121a26'; x.beginPath(); x.arc(cx, cy, 58, 0, 7); x.fill();
+      x.fillStyle = '#fff'; x.font = '60px ' + font; x.fillText(a.done ? a.icon : '🔒', cx, cy + 4); x.globalAlpha = 1;
+    });
+    x.fillStyle = '#6b7c93'; x.font = '30px ' + font; x.fillText(new Date().toISOString().slice(0, 10) + ' · CPU Forge', W / 2, H - 60);
+    return cv;
+  }
+  function cardBox(P) {
+    var box = h('div', { 'data-card-box': '1', style: 'margin-top:8px' });
+    function save(cv) {
+      cv.toBlob(function (blob) {
+        if (!blob) { App.toast('failed'); return; }
+        var file; try { file = new File([blob], 'cpu-forge-card.png', { type: 'image/png' }); } catch (e) { file = null; }
+        try { if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'CPU Forge' }).catch(function () { /* cancelled */ }); return; } } catch (e) { /* fall back to a download */ }
+        var a = h('a', { href: URL.createObjectURL(blob), download: 'cpu-forge-card.png' }); document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      }, 'image/png');
+    }
+    return h('div', null, h('button', { class: 'ghost', 'data-card-make': '1', text: '🖼 ' + t('card_make'), onclick: function () {
+      box.innerHTML = ''; var cv = drawCard(P); cv.setAttribute('data-card', '1'); cv.style.cssText = 'width:100%;max-width:340px;border-radius:12px;border:1px solid var(--line);display:block;margin:6px 0';
+      box.appendChild(cv); box.appendChild(h('button', { class: 'primary', 'data-card-save': '1', text: '⬇ ' + t('card_save'), onclick: function () { save(cv); } }));
+    } }), box);
+  }
+  function profileCard() {
+    if (!window.Profile) return null;
+    var P = window.Profile.compute(App.save), pct = P.next ? Math.max(0, Math.min(100, Math.round((P.total - P.title.min) / (P.next.min - P.title.min) * 100))) : 100;
+    var grid = h('div', { class: 'achgrid', 'data-ach-grid': '1' }, P.ach.map(function (a) {
+      return h('div', { class: 'ach' + (a.done ? ' on' : ''), 'data-ach': a.id + ':' + (a.done ? 1 : 0), title: a[App.lang] + ' — ' + (App.lang === 'fa' ? a.dfa : a.den) },
+        h('span', { class: 'aicon', text: a.done ? a.icon : '🔒' }), h('b', { text: a[App.lang] }), h('span', { class: 'dim', text: App.lang === 'fa' ? a.dfa : a.den }));
+    }));
+    return h('div', { class: 'panel profile', 'data-profile': P.title.id },
+      h('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap;gap:8px' },
+        h('h3', { style: 'margin:0', text: '🧑‍🔧 ' + t('pf_title') + ': ' + P.title[App.lang] }),
+        h('span', { 'data-pf-total': P.total, text: '★ ' + P.total + ' · 🏆 ' + P.got + '/' + P.ach.length })),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: 'width:' + pct + '%' })),
+      h('div', { class: 'dim', style: 'font-size:.85rem;margin:4px 0 8px', text: P.next ? t('pf_next').replace('{n}', P.toNext).replace('{t}', P.next[App.lang]) : t('pf_max') }),
+      cardBox(P),
+      h('details', { 'data-pf-details': '1' }, h('summary', { text: t('pf_ach') }), grid), researchPanel());
+  }
+
+
+  // ---- G6: daily challenge ----
+  App.today = function () { return window.Daily.dateStr(new Date()); };
+  App.dailyIds = function () {
+    var K = window.Contest, A = window.AsmTrack, ids = [];
+    if (K) K.PROBLEMS.forEach(function (p) { ids.push(p.id); });
+    if (A) A.PROBLEMS.forEach(function (p) { ids.push(p.id); });
+    return ids;
+  };
+  App.dailyProblem = function (date) {
+    var id = window.Daily.pick(date || App.today(), App.dailyIds()), K = window.Contest, A = window.AsmTrack, p = null;
+    [K, A].forEach(function (m) { if (m) m.PROBLEMS.forEach(function (q) { if (q.id === id) p = q; }); });
+    return p;
+  };
+  App.dailyDone = function (id) {
+    var D = window.Daily, day = App.today(), cur = App.dailyProblem(day);
+    if (!cur || cur.id !== id || D.doneToday(App.save.daily, day)) return;
+    App.save.daily = D.complete(App.save.daily, day, id); App.persist();
+    setTimeout(function () { App.toast('🔥 ' + t('dl_done').replace('{n}', App.save.daily.streak)); }, 700);
+    if (App.checkAch) setTimeout(App.checkAch, 100);
+  };
+  function dailyCard() {
+    if (!window.Daily || !window.Contest) return null;
+    var D = window.Daily, day = App.today(), p = App.dailyProblem(day), S = App.save.daily, done = D.doneToday(S, day), live = D.alive(S, day);
+    if (!p) return null;
+    return h('div', { class: 'panel daily' + (done ? ' done' : ''), 'data-daily': p.id + ':' + (done ? 1 : 0) },
+      h('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center' },
+        h('h3', { style: 'margin:0', text: '📅 ' + t('dl_title') }),
+        h('span', { 'data-dl-streak': live, text: '🔥 ' + t('dl_streak').replace('{n}', live) + (S && S.best ? ' · ' + t('dl_best').replace('{n}', S.best) : '') })),
+      h('p', { style: 'margin:6px 0', text: p.id + ' · ' + p.title[App.lang] }),
+      h('div', { class: 'row wrap', style: 'gap:8px;align-items:center' },
+        h('button', { class: done ? '' : 'primary', 'data-dl-go': p.id, text: (done ? t('dl_again') : t('dl_go')) + ' →', onclick: function () { App.save.ctOpen = p.id; App.persist(); setTab('contest'); } }),
+        h('span', { class: 'dim', text: done ? '✅ ' + t('dl_ok') : t('dl_todo') })));
+  }
+
+  // ---- demo reel: real games running on a preset CPU with the reference interpreter ----
+  var reel = { timer: null, frames: null };
+  function reelData() {
+    if (reel.frames) return reel.frames;
+    var out = [];
+    try {
+      var CPU = window.CPU, V = window.Vm8, c = CPU.normalize(CPU.PRESETS.classic8), asm = CPU.assemble(V.REF_INTERP, c, CPU.buildISA(c));
+      V.ROMS.slice(0, 3).forEach(function (rom) {
+        var r = V.runOnCpu(c, asm, rom, 48);
+        if (!r.error && r.frames >= 40) out.push({ name: rom.name[App.lang] || rom.name.en, frames: V.decode(r.out), cpf: Math.round(r.cycles / r.frames), mhz: CPU.cost(c).mhz });
+      });
+    } catch (e) { out = []; }
+    reel.frames = out; return out;
+  }
+  function stopReel() { if (reel.timer) { clearInterval(reel.timer); reel.timer = null; } }
+  function reelCard() {
+    var data = reelData(); if (!data.length) return null;
+    var cv = h('canvas', { width: 176, height: 176, 'data-reel': '1', role: 'img', 'aria-label': t('rl_title') }), idx = 0, fr = 0, cap = h('div', { class: 'dim', 'data-reel-cap': '1', style: 'unicode-bidi:plaintext;text-align:start' });
+    function paint() {
+      var g = data[idx], f = g.frames[fr], c = cv.getContext('2d'), s = cv.width / 16, i;
+      c.fillStyle = '#06130a'; c.fillRect(0, 0, cv.width, cv.height);
+      for (i = 0; i < 256; i++) { c.fillStyle = f && f[i] ? '#7cfc9a' : '#0c2415'; c.fillRect((i % 16) * s + 1, Math.floor(i / 16) * s + 1, s - 2, s - 2); }
+      cap.textContent = g.name + ' · Classic-8 · ' + g.cpf + ' ' + t('rl_cpf');
+      cv.setAttribute('data-reel', idx + ':' + fr);
+    }
+    function tick() { fr++; if (fr >= data[idx].frames.length) { fr = 0; idx = (idx + 1) % data.length; } paint(); }
+    paint(); stopReel();
+    var reduce = false; try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    if (!reduce) reel.timer = setInterval(tick, 110);
+    return h('div', { class: 'panel reel', 'data-reel-card': '1' }, h('h3', { text: '🎮 ' + t('rl_title') }),
+      h('div', { class: 'row', style: 'align-items:flex-start;gap:14px;flex-wrap:wrap' }, cv,
+        h('div', { class: 'grow', style: 'min-width:180px' }, h('p', { style: 'margin:0 0 8px', text: t('rl_text') }), cap,
+          h('div', { class: 'row wrap', style: 'margin-top:8px' }, h('button', { 'data-reel-go': 'console', text: t('rl_go') + ' →', onclick: function () { setTab('console'); } }), h('button', { 'data-reel-go': 'computer', text: t('tab_computer') + ' →', onclick: function () { setTab('computer'); } })))));
+  }
+
+  function eraCard(n, avail, prog, tab, links, stars) {
+    var bar = prog ? h('div', { class: 'bar' }, h('i', { style: 'width:' + (prog.total ? prog.done / prog.total * 100 : 0) + '%' })) : null;
+    return h('div', { class: 'era ' + (avail ? 'avail' : 'planned') },
+      h('div', { class: 'row' }, h('h2', { class: 'grow', text: t('era' + n) }), h('span', { class: 'tag ' + (avail ? 'ok' : 'soon'), text: avail ? t('rm_available') : t('rm_planned') })),
+      h('p', { class: 'dim', style: 'margin:0', text: t('era' + n + 'd') }),
+      prog ? h('div', { class: 'dim', style: 'font-size:.82rem' }, prog.done + ' / ' + prog.total + ' ' + t('rm_missions') + '  ·  ' + App.stars(Math.min(prog.stars, 99), 0) + prog.stars + '/' + prog.max + ' ★') : null,
+      bar,
+      stars != null ? h('div', { class: 'dim', style: 'font-size:.82rem' }, '★ ' + stars) : null,
+      avail ? h('div', { class: 'row wrap' }, (links || [[tab, t('rm_open')]]).map(function (l) { return h('button', { class: 'primary', 'data-era-open': l[0], text: l[1] + ' →', onclick: function () { setTab(l[0]); } }); })) : null);
+  }
+
+  function roadmap(el) {
+    var nx = App.nextStep();
+    el.appendChild(h('div', { class: 'panel continue' }, h('h2', { text: t('title') + ' — ' + t('tagline') }), h('p', { style: 'margin:0 0 10px', text: t('rm_intro') }),
+      h('div', { class: 'row wrap' }, h('button', { class: 'primary big', 'data-continue': nx.tab + ':' + (nx.id || ''), text: '▶ ' + t(nx.first ? 'rm_start' : 'rm_continue') + ' — ' + nx.title, onclick: function () { goNext(nx); } }),
+        nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
+    var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
+    var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
+    var rc = reelCard(); if (rc) el.appendChild(rc);
+    el.appendChild(h('div', { class: 'eras' },
+      eraCard(1, true, progress('logic', 1), 'logic'), eraCard(2, true, progress('logic', 2), 'logic'), eraCard(3, true, progress('cpu'), 'cpu'),
+      eraCard(4, true, null, 'mach', null, moduleStars('mach')),
+      eraCard(5, true, null, 'plc', [['plc', t('tab_plc')], ['robot', t('tab_robot')], ['cluster', t('tab_cluster')]], moduleStars('plc') + moduleStars('robot') + moduleStars('cluster')),
+      eraCard(6, true, null, 'console', [['console', t('tab_console')], ['computer', t('tab_computer')]], moduleStars('console') + moduleStars('computer'))));
+    el.appendChild(h('div', { class: 'panel' }, h('div', { class: 'row' }, h('h2', { class: 'grow', text: t('rm_how') }), h('button', { class: 'primary', text: '❓ ' + t('help'), onclick: function () { App.help.open('start'); } })),
+      h('div', { class: 'howto' }, h('div', { text: t('rm_how1') }), h('div', { text: t('rm_how2') }), h('div', { text: t('rm_how3') }), h('div', { text: t('rm_fde') }))));
+  }
+
+  // '?' opens the help from anywhere (outside text fields)
+  document.addEventListener('keydown', function (e) {
+    var tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '?' && App.help && !document.querySelector('.modal')) { App.help.open(); e.preventDefault(); }
+  });
+
+  function render() {
+    stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); }, 0);
+    if (App.help) App.help.close();
+    if (App.logicLab) App.logicLab.unmount();
+    if (App.cpuLab) App.cpuLab.unmount();
+    document.documentElement.lang = App.lang;
+    document.documentElement.dir = App.lang === 'fa' ? 'rtl' : 'ltr';
+    document.title = t('title') + ' — ' + t('tagline');
+    root.innerHTML = '';
+    var fileIn = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: function (e) {
+      var f = e.target.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () { try { App.importSave(String(rd.result)); App.lang = App.save.lang === 'en' ? 'en' : 'fa'; App.toast(t('imported')); render(); } catch (er) { App.toast(t('bad_file')); } };
+      rd.readAsText(f);
+    } });
+    var wk = App.worldOf(App.tab);
+    document.body.setAttribute('data-world', wk || 'roadmap');
+    var worldBtns = [h('button', { class: App.tab === 'roadmap' ? 'on' : '', 'data-world': 'roadmap', text: '🗺 ' + t('tab_roadmap'), onclick: function () { App.sfx('click'); setTab('roadmap'); } })].concat(App.WORLDS.map(function (w) {
+      return h('button', { class: wk === w.id ? 'on' : '', 'data-world': w.id, 'aria-pressed': wk === w.id ? 'true' : 'false', text: w.icon + ' ' + t('w_' + w.id), onclick: function () { App.sfx('click'); setTab(App.tab && App.worldOf(App.tab) === w.id ? App.tab : w.tabs[0]); } });
+    }));
+    var tabs = wk ? App.WORLDS.filter(function (w) { return w.id === wk; })[0].tabs.map(function (k) {
+      return h('button', { class: App.tab === k ? 'on' : '', 'data-tab': k, text: t('tab_' + k), onclick: function () { App.sfx('click'); setTab(k); } });
+    }) : [];
+    var header = h('header', { class: 'top' },
+      h('div', { class: 'brand' }, h('b', { text: '⚙ ' + t('title') }), h('span', { text: t('tagline') })),
+      h('nav', { class: 'worlds', 'aria-label': t('w_nav') }, worldBtns),
+      tabs.length ? h('nav', { class: 'tabs' }, tabs) : null,
+      h('div', { class: 'top-tools' },
+        h('button', { class: 'primary', 'data-help': '1', title: t('help'), 'aria-label': t('help'), onclick: function () { App.help.open(); } }, h('span', { text: '❓' }), h('span', { class: 'lbl', text: ' ' + t('help') })),
+        h('button', { class: 'mute', 'data-mute': App.muted() ? '1' : '0', title: t('mute'), 'aria-label': t('mute'), 'aria-pressed': App.muted() ? 'true' : 'false', text: App.muted() ? '🔇' : '🔊', onclick: function (e) { App.save.mute = !App.muted(); App.persist(); e.target.textContent = App.muted() ? '🔇' : '🔊'; e.target.setAttribute('data-mute', App.muted() ? '1' : '0'); e.target.setAttribute('aria-pressed', App.muted() ? 'true' : 'false'); App.sfx('ok'); } }),
+        h('button', { class: 'langbtn', 'data-lang': '1', title: t('lang_btn'), text: App.lang === 'fa' ? 'EN' : 'فا', onclick: function () { App.lang = App.lang === 'fa' ? 'en' : 'fa'; App.save.lang = App.lang; App.persist(); render(); } }),
+        h('details', { class: 'cfg', 'data-cfg': '1' },
+          h('summary', { title: t('settings'), 'aria-label': t('settings'), text: '⚙' }),
+          h('div', { class: 'cfg-pop' },
+            h('label', null, h('input', { type: 'checkbox', checked: App.save.unlockAll, onchange: function (e) { App.save.unlockAll = e.target.checked; App.persist(); render(); } }), t('unlock_all')),
+            h('label', { title: t('calm_hint') }, h('input', { type: 'checkbox', 'data-calm': '1', checked: !!App.save.calm, onchange: function (e) { App.save.calm = e.target.checked; App.persist(); render(); } }), t('calm')),
+            h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
+            h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
+            h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'fa'; App.tab = 'roadmap'; render(); } } })))));
+    var main = h('main');
+    root.appendChild(header); root.appendChild(main);
+    if (App.tab === 'roadmap') roadmap(main);
+    else if (App.tab === 'logic') App.logicLab.mount(main);
+    else if (App.tab === 'chal') App.chalLab.mount(main);
+    else if (App.tab === 'contest') App.contestLab.mount(main);
+    else if (App.tab === 'arcade') App.arcadeLab.mount(main);
+    else if (App.tab === 'chip8') App.chip8Lab.mount(main);
+    else if (App.tab === 'gfx') App.gfxLab.mount(main);
+    else if (App.tab === 'mach') App.machLab.mount(main);
+    else if (App.tab === 'plc') App.plcLab.mount(main);
+    else if (App.tab === 'robot') App.robotLab.mount(main);
+    else if (App.tab === 'cluster') App.clusterLab.mount(main);
+    else if (App.tab === 'console') App.consoleLab.mount(main);
+    else if (App.tab === 'computer') App.computerLab.mount(main);
+    else App.cpuLab.mount(main);
+    if (App.tab !== 'roadmap' && App.tab !== 'chal' && App.tab !== 'contest' && App.tab !== 'arcade' && App.tab !== 'chip8' && App.tab !== 'gfx' && App.tab !== 'mach' && App.tab !== 'plc' && App.tab !== 'robot' && App.tab !== 'cluster' && App.tab !== 'console' && App.tab !== 'computer') { var bn = App.help.banner(App.tab); if (bn) main.insertBefore(bn, main.firstChild); }
+  }
+
+  function doExport() {
+    try {
+      var blob = new Blob([JSON.stringify(App.save, null, 1)], { type: 'application/json' });
+      var a = h('a', { href: URL.createObjectURL(blob), download: 'cpu-forge-save.json' });
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch (e) { App.toast('export failed'); }
+  }
+
+  App.setTab = function (k) { setTab(k); };
+  function setTab(k) { App.tab = k; App.save.tab = k; App.rlog({ k: 'tab' }); App.persist(); render(); window.scrollTo(0, 0); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    root = document.getElementById('app');
+    App.tab = ['roadmap', 'logic', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
+    var q = /[?&]tab=(roadmap|logic|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
+    if (q) App.tab = q[1];
+    render();
+  });
+})();

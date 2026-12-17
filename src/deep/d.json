@@ -1,0 +1,976 @@
+{
+ "L2b": {
+  "why": {
+   "en": [
+    "Equality testing is everywhere: comparing a password hash, checking that an address matches a cache tag, or deciding whether two sensor readings agree. In hardware, a row of XNOR gates compares whole words bit by bit.",
+    "Building XNOR from NAND also trains the key skill of this game: every gate can be rewritten in terms of another, and the cheapest form depends on which parts you are allowed to use."
+   ],
+   "fa": [
+    "آزمون برابری همه‌جا هست: مقایسهٔ هش گذرواژه، بررسی اینکه آدرس با برچسب حافظهٔ نهان یکی است یا اینکه دو حسگر یک عدد را نشان می‌دهند. در سخت‌افزار، ردیفی از گیت‌های XNOR کلمه‌ها را بیت‌به‌بیت مقایسه می‌کند.",
+    "ساختن XNOR از NAND مهارت اصلی این بازی را هم تمرین می‌دهد: هر گیت را می‌شود با گیت دیگری بازنویسی کرد و ارزان‌ترین شکل به قطعه‌هایی بستگی دارد که اجازه داری."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace A = 1, B = 1",
+    "fa": "ردگیری A = 1 و B = 1"
+   },
+   "steps": {
+    "en": [
+     "Inputs: A = 1, B = 1. They are equal, so the answer should be 1.",
+     "First NAND: N = NAND(1, 1) = 0.",
+     "P = NAND(A, N) = NAND(1, 0) = 1 and Q = NAND(B, N) = 1.",
+     "X = NAND(P, Q) = NAND(1, 1) = 0. This is XOR, and XOR of equal bits is 0. ✓",
+     "Last gate: Y = NAND(X, X) = NAND(0, 0) = 1. XNOR says “equal”. ✓ Five NANDs cost 5 × 4 = 20 transistors."
+    ],
+    "fa": [
+     "ورودی‌ها: A = 1 و B = 1. برابرند، پس جواب باید ۱ باشد.",
+     "اولین NAND: N = NAND(1, 1) = 0.",
+     "P = NAND(A, N) = NAND(1, 0) = 1 و Q = NAND(B, N) = 1.",
+     "X = NAND(P, Q) = NAND(1, 1) = 0. این XOR است و XOR دو بیت برابر ۰ می‌شود. ✓",
+     "گیت آخر: Y = NAND(X, X) = NAND(0, 0) = 1. XNOR می‌گوید «برابرند». ✓ پنج NAND یعنی ۵ × ۴ = ۲۰ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Forgetting the last inverter, which gives XOR instead of XNOR: the lamp is exactly backwards.",
+    "Tying the two inputs of the last NAND to different signals instead of the same one, so it no longer acts as a NOT.",
+    "Rebuilding the shared N gate twice. Both P and Q must read the same first NAND, or the cost grows past 20."
+   ],
+   "fa": [
+    "فراموش‌کردن وارونگر آخر که به‌جای XNOR همان XOR را می‌دهد: لامپ دقیقاً برعکس می‌شود.",
+    "وصل‌کردن دو ورودی NAND آخر به دو سیگنال متفاوت به‌جای یک سیگنال، که دیگر مثل NOT رفتار نمی‌کند.",
+    "دوبار ساختن گیت مشترک N. هر دو P و Q باید از همان NAND اول بخوانند وگرنه هزینه از ۲۰ بالاتر می‌رود."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Hardware:</b> a 32-bit equality comparator is 32 XNOR gates feeding one wide AND. Caches use it to decide “hit or miss”.",
+    "<b>Next:</b> L8 compares two 2-bit numbers and reuses exactly this equality idea."
+   ],
+   "fa": [
+    "<b>سخت‌افزار:</b> مقایسه‌گر برابری ۳۲ بیتی یعنی ۳۲ گیت XNOR که به یک AND پهن می‌رسند. حافظهٔ نهان با آن «برخورد یا خطا» را تعیین می‌کند.",
+    "<b>بعدی:</b> L8 دو عدد ۲ بیتی را مقایسه می‌کند و دقیقاً از همین ایدهٔ برابری استفاده می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Build it, then count how many of the four input rows give 1. Predict before you test.",
+   "fa": "مدار را بساز و بشمار از چهار ردیف ورودی چندتا ۱ می‌دهند. قبل از آزمودن پیش‌بینی کن."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "For which inputs is XNOR equal to 1?",
+     "fa": "XNOR برای کدام ورودی‌ها ۱ است؟"
+    },
+    "o": {
+     "en": [
+      "Only 1 and 1",
+      "00 and 11",
+      "01 and 10"
+     ],
+     "fa": [
+      "فقط ۱ و ۱",
+      "۰۰ و ۱۱",
+      "۰۱ و ۱۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "XNOR is 1 when both bits are the same, which happens for 00 and 11.",
+     "fa": "XNOR وقتی ۱ است که دو بیت یکسان باشند، یعنی برای ۰۰ و ۱۱."
+    }
+   },
+   {
+    "q": {
+     "en": "Why does NAND(x, x) work as a NOT?",
+     "fa": "چرا NAND(x, x) مثل NOT کار می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "Because x AND x is always 0",
+      "Because NAND(x, x) = NOT (x AND x) = NOT x",
+      "Because NAND ignores its inputs"
+     ],
+     "fa": [
+      "چون x AND x همیشه ۰ است",
+      "چون NAND(x, x) = NOT (x AND x) = NOT x",
+      "چون NAND ورودی‌ها را نادیده می‌گیرد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "x AND x equals x, so the NAND of x with itself is NOT x.",
+     "fa": "x AND x برابر x است، پس NAND یک سیگنال با خودش برابر NOT x می‌شود."
+    }
+   }
+  ]
+ },
+ "L3b": {
+  "why": {
+   "en": [
+    "Subtraction is as common as addition, and the borrow bit is the mirror of the carry. Seeing both side by side shows why CPUs have separate carry and borrow style flags.",
+    "Your CPU’s SUB and CMP instructions rely on the same idea: the “borrow” result tells you which number was larger."
+   ],
+   "fa": [
+    "تفریق به‌اندازهٔ جمع رایج است و بیت قرض آینهٔ رقم نقلی است. دیدن این دو کنار هم نشان می‌دهد چرا CPUها پرچم‌های جداگانهٔ شبیه رقم نقلی و قرض دارند.",
+    "دستورهای SUB و CMP در CPU تو هم از همین ایده استفاده می‌کنند: نتیجهٔ «قرض» می‌گوید کدام عدد بزرگ‌تر بوده است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Subtract 0 − 1 and 1 − 1",
+    "fa": "انجام ۰ − ۱ و ۱ − ۱"
+   },
+   "steps": {
+    "en": [
+     "Case A = 0, B = 1: you cannot take 1 from 0 without borrowing.",
+     "Difference: D = A XOR B = 0 XOR 1 = 1 (ten minus one leaves one in binary: 10 − 1 = 1).",
+     "Borrow: NOT A = 1, so Bo = 1 AND 1 = 1. A borrow was needed. ✓",
+     "Now case A = 1, B = 1: D = 1 XOR 1 = 0 and Bo = (NOT 1) AND 1 = 0, so 1 − 1 = 0 with no borrow. ✓",
+     "Cost: XOR 12 + NOT 2 + AND 6 = 20 transistors."
+    ],
+    "fa": [
+     "حالت A = 0 و B = 1: بدون قرض نمی‌شود ۱ را از ۰ کم کرد.",
+     "تفاضل: D = A XOR B = 0 XOR 1 = 1 (در دودویی ۱۰ − ۱ می‌شود ۱).",
+     "قرض: NOT A = 1 پس Bo = 1 AND 1 = 1. قرض لازم بود. ✓",
+     "حالت A = 1 و B = 1: D = 1 XOR 1 = 0 و Bo = (NOT 1) AND 1 = 0، یعنی ۱ − ۱ = ۰ بدون قرض. ✓",
+     "هزینه: XOR ۱۲ + NOT ۲ + AND ۶ = ۲۰ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using A AND NOT B for the borrow. That is the borrow of B − A; the roles are swapped.",
+    "Producing a borrow when A = 1 and B = 0. Taking 0 away from 1 never needs one.",
+    "Using OR for the difference: 1 − 1 must give 0, but OR gives 1."
+   ],
+   "fa": [
+    "استفاده از A AND NOT B برای قرض. آن قرضِ B − A است؛ نقش‌ها جابه‌جا شده‌اند.",
+    "تولید قرض وقتی A = 1 و B = 0. کم‌کردن ۰ از ۱ هرگز قرض نمی‌خواهد.",
+    "استفاده از OR برای تفاضل: ۱ − ۱ باید ۰ شود ولی OR مقدار ۱ می‌دهد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Full subtractor:</b> add a borrow-in, exactly like going from the half adder to the full adder.",
+    "<b>ALU:</b> real ALUs skip dedicated subtractors and add the inverted number plus 1 instead; B6 builds that."
+   ],
+   "fa": [
+    "<b>تمام‌تفریق‌کننده:</b> یک قرض ورودی اضافه کن، درست مثل رفتن از نیم‌جمع‌کننده به تمام‌جمع‌کننده.",
+    "<b>ALU:</b> ALUهای واقعی تفریق‌کنندهٔ جدا ندارند و به‌جایش وارونهٔ عدد را به‌علاوهٔ ۱ جمع می‌کنند؛ B6 همین را می‌سازد."
+   ]
+  },
+  "try": {
+   "en": "Build it and list the four rows. Which row is the only one with Bo = 1?",
+   "fa": "مدار را بساز و چهار ردیف را فهرست کن. کدام ردیف تنها ردیفی است که Bo = 1 دارد؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Which input pair makes Bo = 1?",
+     "fa": "کدام جفت ورودی Bo = 1 می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "A = 1, B = 0",
+      "A = 0, B = 1",
+      "A = 1, B = 1"
+     ],
+     "fa": [
+      "A=۱ و B=۰",
+      "A=۰ و B=۱",
+      "A=۱ و B=۱"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Only 0 − 1 needs a borrow.",
+     "fa": "فقط ۰ − ۱ قرض لازم دارد."
+    }
+   },
+   {
+    "q": {
+     "en": "How does D compare with the sum bit S of the half adder?",
+     "fa": "D با بیت مجموع S در نیم‌جمع‌کننده چه فرقی دارد؟"
+    },
+    "o": {
+     "en": [
+      "They are the same XOR",
+      "D is AND",
+      "D is OR"
+     ],
+     "fa": [
+      "هر دو همان XOR هستند",
+      "D برابر AND است",
+      "D برابر OR است"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Adding and subtracting one bit give the same low bit: A XOR B.",
+     "fa": "جمع و تفریق یک بیت، بیت پایین یکسانی می‌دهند: A XOR B."
+    }
+   }
+  ]
+ },
+ "L5b": {
+  "why": {
+   "en": [
+    "Whenever a computer has to send one signal to exactly one of several places, a demultiplexer does it: routing a data packet to a port, steering a write into one memory cell, or lighting one row of a display.",
+    "A demultiplexer with a constant 1 on its data input is a decoder, which you built in L6. The two circuits are the same idea seen from two sides."
+   ],
+   "fa": [
+    "هرجا کامپیوتر باید یک سیگنال را دقیقاً به یکی از چند جا بفرستد، دی‌مولتی‌پلکسر کار را می‌کند: مسیردهی بستهٔ داده به یک درگاه، هدایت نوشتن به یک خانهٔ حافظه، یا روشن‌کردن یک ردیف نمایشگر.",
+    "دی‌مولتی‌پلکسری که ورودی داده‌اش همیشه ۱ باشد یک رمزگشاست که در L6 ساختی. این دو مدار یک ایده از دو زاویه‌اند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Send A = 1 to output 1",
+    "fa": "فرستادن A = 1 به خروجی ۱"
+   },
+   "steps": {
+    "en": [
+     "Inputs: A = 1, S = 1. The signal should appear on Y1.",
+     "NOT S = 0, so Y0 = A AND 0 = 0.",
+     "Y1 = A AND S = 1 AND 1 = 1. ✓",
+     "Switch S to 0 with A still 1: now Y0 = 1 AND 1 = 1 and Y1 = 1 AND 0 = 0. The signal moved. ✓",
+     "Cost: one NOT (2) + two AND (6 each) = 14 transistors."
+    ],
+    "fa": [
+     "ورودی‌ها: A = 1 و S = 1. سیگنال باید روی Y1 بیاید.",
+     "NOT S = 0 پس Y0 = A AND 0 = 0.",
+     "Y1 = A AND S = 1 AND 1 = 1. ✓",
+     "S را ۰ کن و A را ۱ نگه دار: حالا Y0 = 1 AND 1 = 1 و Y1 = 1 AND 0 = 0. سیگنال جابه‌جا شد. ✓",
+     "هزینه: یک NOT (۲) + دو AND (هرکدام ۶) = ۱۴ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Forgetting the NOT, so both outputs follow A when S = 1 and both stay 0 when S = 0.",
+    "Using OR instead of AND: the outputs would never go back to 0.",
+    "Mixing up which output is selected by S = 0. Read the brief: S = 0 selects Y0."
+   ],
+   "fa": [
+    "فراموش‌کردن NOT که باعث می‌شود وقتی S = 1 است هر دو خروجی از A پیروی کنند و وقتی S = 0 است هر دو صفر بمانند.",
+    "استفاده از OR به‌جای AND: خروجی‌ها هرگز به ۰ برنمی‌گردند.",
+    "اشتباه‌گرفتن اینکه S = 0 کدام خروجی را انتخاب می‌کند. صورت مسئله را بخوان: S = 0 یعنی Y0."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Memory:</b> the write-enable signal reaches only the chosen cell through a demultiplexer; see B5.",
+    "<b>Networks:</b> a switch sends a packet to one port based on its address, the same routing idea at scale."
+   ],
+   "fa": [
+    "<b>حافظه:</b> سیگنال فعال‌ساز نوشتن از طریق دی‌مولتی‌پلکسر فقط به خانهٔ انتخاب‌شده می‌رسد؛ B5 را ببین.",
+    "<b>شبکه:</b> سوئیچ بسته را بر اساس آدرس به یک درگاه می‌فرستد؛ همان ایدهٔ مسیردهی در مقیاس بزرگ."
+   ]
+  },
+  "try": {
+   "en": "Hold S = 0 and flip A. Which lamp follows A? Then flip S and watch the lamps trade places.",
+   "fa": "S را ۰ نگه دار و A را عوض کن. کدام لامپ از A پیروی می‌کند؟ بعد S را عوض کن و جابه‌جاشدن لامپ‌ها را ببین."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "With A = 0, what do both outputs show?",
+     "fa": "با A = 0 هر دو خروجی چه نشان می‌دهند؟"
+    },
+    "o": {
+     "en": [
+      "Both 0",
+      "Y0 = 1",
+      "Y1 = 1"
+     ],
+     "fa": [
+      "هر دو ۰",
+      "Y0 = ۱",
+      "Y1 = ۱"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "No signal means nothing to deliver: both outputs stay 0.",
+     "fa": "وقتی سیگنالی نیست چیزی برای رساندن نیست: هر دو خروجی ۰ می‌مانند."
+    }
+   },
+   {
+    "q": {
+     "en": "What does a demultiplexer do?",
+     "fa": "دی‌مولتی‌پلکسر چه می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "Chooses one of several inputs",
+      "Sends one input to one of several outputs",
+      "Adds two numbers"
+     ],
+     "fa": [
+      "یکی از چند ورودی را برمی‌گزیند",
+      "یک ورودی را به یکی از چند خروجی می‌فرستد",
+      "دو عدد را جمع می‌کند"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "It is the mirror image of a multiplexer.",
+     "fa": "تصویر آینه‌ای مولتی‌پلکسر است."
+    }
+   }
+  ]
+ },
+ "L7b": {
+  "why": {
+   "en": [
+    "Checking “is this a valid decimal digit?” happens whenever binary-coded decimal (BCD) is used, for example in clocks, calculators and the displays of old instruments. A BCD digit never exceeds 9.",
+    "It also teaches the most valuable habit in logic design: look for inputs that do not matter. Smaller circuits are cheaper, cooler and faster."
+   ],
+   "fa": [
+    "بررسی «آیا این یک رقم ده‌دهی معتبر است؟» هرجا کد BCD به کار می‌رود پیش می‌آید، مثلاً در ساعت‌ها، ماشین‌حساب‌ها و نمایشگر ابزارهای قدیمی. یک رقم BCD هرگز از ۹ بیشتر نمی‌شود.",
+    "این مأموریت مهم‌ترین عادت طراحی منطق را هم یاد می‌دهد: دنبال ورودی‌هایی بگرد که اهمیت ندارند. مدار کوچک‌تر ارزان‌تر، خنک‌تر و سریع‌تر است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Test the numbers 11, 7 and 9",
+    "fa": "آزمودن عددهای ۱۱ و ۷ و ۹"
+   },
+   "steps": {
+    "en": [
+     "List the invalid numbers: 10 to 15 are 1010, 1011, 1100, 1101, 1110, 1111.",
+     "All of them have D3 = 1, and D2 or D1 (or both) is 1. The valid 8 (1000) and 9 (1001) have D2 = D1 = 0.",
+     "So Y = D3 AND (D2 OR D1). Test 1011 (11): D3 = 1, D2 OR D1 = 0 OR 1 = 1, so Y = 1. ✓",
+     "Test 0111 (7): D3 = 0 so Y = 0. Test 1001 (9): D2 OR D1 = 0 so Y = 0. Both are valid digits. ✓",
+     "Cost: one OR (6) + one AND (6) = 12 transistors, and D0 is never wired at all."
+    ],
+    "fa": [
+     "عددهای نامعتبر را فهرست کن: ۱۰ تا ۱۵ یعنی ۱۰۱۰، ۱۰۱۱، ۱۱۰۰، ۱۱۰۱، ۱۱۱۰ و ۱۱۱۱.",
+     "همه D3 = 1 دارند و D2 یا D1 (یا هر دو) برابر ۱ است. ۸ (۱۰۰۰) و ۹ (۱۰۰۱) که معتبرند D2 = D1 = 0 دارند.",
+     "پس Y = D3 AND (D2 OR D1). عدد ۱۰۱۱ (۱۱): D3 = 1 و D2 OR D1 = 0 OR 1 = 1 پس Y = 1. ✓",
+     "عدد ۰۱۱۱ (۷): D3 = 0 پس Y = 0. عدد ۱۰۰۱ (۹): D2 OR D1 = 0 پس Y = 0. هر دو رقم معتبرند. ✓",
+     "هزینه: یک OR (۶) + یک AND (۶) = ۱۲ ترانزیستور و D0 اصلاً وصل نمی‌شود."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Wiring D0 into the circuit. It adds gates and changes nothing.",
+    "Using AND instead of OR for D2 and D1: then 1010 (10) would be missed.",
+    "Forgetting D3: 0110 (6) has D2 = 1 but is a perfectly valid digit."
+   ],
+   "fa": [
+    "وصل‌کردن D0 به مدار. گیت اضافه می‌کند و هیچ چیز را عوض نمی‌کند.",
+    "استفاده از AND به‌جای OR برای D2 و D1: آن‌وقت ۱۰۱۰ (۱۰) از دست می‌رود.",
+    "فراموش‌کردن D3: عدد ۰۱۱۰ (۶) دارای D2 = 1 است ولی رقمی کاملاً معتبر است."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Karnaugh maps:</b> a visual method to find which inputs matter, used by hardware designers for decades.",
+    "<b>Don’t-cares:</b> sometimes an input combination can never happen, which makes the circuit even smaller."
+   ],
+   "fa": [
+    "<b>نقشهٔ کارنو:</b> روشی دیداری برای پیداکردن ورودی‌های مؤثر که طراحان سخت‌افزار دهه‌هاست از آن استفاده می‌کنند.",
+    "<b>حالت‌های بی‌اهمیت:</b> گاهی ترکیبی از ورودی هرگز رخ نمی‌دهد و همین مدار را باز هم کوچک‌تر می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Build it, then try to remove one more gate. What would break?",
+   "fa": "مدار را بساز و بکوش یک گیت دیگر حذف کنی. چه چیزی خراب می‌شود؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Why is D0 not needed?",
+     "fa": "چرا D0 لازم نیست؟"
+    },
+    "o": {
+     "en": [
+      "It is always 0",
+      "Numbers differing only in D0, such as 10 and 11, give the same answer",
+      "The circuit is too small"
+     ],
+     "fa": [
+      "همیشه ۰ است",
+      "عددهایی که فقط در D0 فرق دارند، مثل ۱۰ و ۱۱، جواب یکسان دارند",
+      "مدار خیلی کوچک است"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Flipping D0 never moves a number across the 9/10 boundary.",
+     "fa": "عوض‌کردن D0 هرگز عدد را از مرز ۹ و ۱۰ رد نمی‌کند."
+    }
+   },
+   {
+    "q": {
+     "en": "How many of the 16 inputs give Y = 1?",
+     "fa": "از ۱۶ ورودی چندتا Y = 1 می‌دهند؟"
+    },
+    "o": {
+     "en": [
+      "4",
+      "6",
+      "10"
+     ],
+     "fa": [
+      "۴",
+      "۶",
+      "۱۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "The numbers 10, 11, 12, 13, 14 and 15: six of them.",
+     "fa": "عددهای ۱۰ و ۱۱ و ۱۲ و ۱۳ و ۱۴ و ۱۵: شش‌تا."
+    }
+   }
+  ]
+ },
+ "L7c": {
+  "why": {
+   "en": [
+    "When many devices ask for attention at once, a computer needs a fair rule for who goes first. Interrupt controllers, bus arbiters and keyboard scanners all use priority encoders.",
+    "The valid bit V solves a classic trap: the code 00 could mean “input 0 won” or “nobody asked”. Good interfaces always carry a flag for “there is an answer”."
+   ],
+   "fa": [
+    "وقتی چند دستگاه هم‌زمان توجه می‌خواهند، کامپیوتر قاعده‌ای می‌خواهد که تعیین کند چه کسی اول برود. کنترل‌کنندهٔ وقفه، داور گذرگاه و پویشگر صفحه‌کلید همه از رمزگذار اولویت استفاده می‌کنند.",
+    "بیت معتبر V یک تله‌ٔ کلاسیک را حل می‌کند: کد ۰۰ هم می‌تواند یعنی «ورودی ۰ برنده شد» و هم «هیچ‌کس درخواست نداد». رابط‌های خوب همیشه پرچمی برای «جواب وجود دارد» دارند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Press I2 and I0 together",
+    "fa": "فشردن هم‌زمان I2 و I0"
+   },
+   "steps": {
+    "en": [
+     "Inputs I3 I2 I1 I0 = 0 1 0 1. Two buttons are pressed; the higher one is I2, so Y should be 10 (two).",
+     "Y1 = I3 OR I2 = 0 OR 1 = 1.",
+     "NOT I2 = 0, so T = 0 AND I1 = 0, and Y0 = I3 OR T = 0.",
+     "V = Y1 OR (I1 OR I0) = 1, so there is a valid answer: Y1 Y0 = 10. ✓",
+     "Now press only I1: Y1 = 0, NOT I2 = 1, T = 1, Y0 = 1, so the code is 01. ✓",
+     "Cost: 4 OR + 1 NOT + 1 AND = 24 + 2 + 6 = 32 transistors."
+    ],
+    "fa": [
+     "ورودی‌ها I3 I2 I1 I0 = ۰ ۱ ۰ ۱. دو دکمه فشرده است؛ بالاتری I2 است پس Y باید ۱۰ (دو) شود.",
+     "Y1 = I3 OR I2 = 0 OR 1 = 1.",
+     "NOT I2 = 0 پس T = 0 AND I1 = 0 و Y0 = I3 OR T = 0.",
+     "V = Y1 OR (I1 OR I0) = 1 یعنی جواب معتبر است: Y1 Y0 = ۱۰. ✓",
+     "حالا فقط I1 را بفشار: Y1 = 0 و NOT I2 = 1 و T = 1 و Y0 = 1 پس کد ۰۱ می‌شود. ✓",
+     "هزینه: ۴ تا OR و ۱ NOT و ۱ AND یعنی ۲۴ + ۲ + ۶ = ۳۲ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Letting I1 set Y0 even when I2 is pressed. I2 must beat I1.",
+    "Computing V from only some inputs, so a lone I0 does not raise it.",
+    "Treating the output as 3 − i: the code is the index of the winner, not its complement."
+   ],
+   "fa": [
+    "اجازه‌دادن به I1 برای ۱‌کردن Y0 حتی وقتی I2 فشرده است. I2 باید از I1 جلو بزند.",
+    "ساختن V از چند ورودی خاص، که باعث می‌شود I0 تنها آن را ۱ نکند.",
+    "گرفتن خروجی به‌صورت ۳ − i: کد شمارهٔ برنده است، نه مکملش."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Interrupts:</b> your CPU’s interrupt controller (if you build one) is exactly a priority encoder.",
+    "<b>Fairness:</b> a fixed priority can starve low-priority devices; real systems add rotating priority, a topic of operating-systems courses."
+   ],
+   "fa": [
+    "<b>وقفه:</b> کنترل‌کنندهٔ وقفهٔ CPU (اگر بسازی) دقیقاً یک رمزگذار اولویت است.",
+    "<b>انصاف:</b> اولویت ثابت می‌تواند دستگاه‌های کم‌اولویت را گرسنه نگه دارد؛ سیستم‌های واقعی اولویت چرخشی اضافه می‌کنند، موضوعی از درس سیستم‌عامل."
+   ]
+  },
+  "try": {
+   "en": "Press all four buttons. What is the code? Release them one by one from the top and predict each result.",
+   "fa": "هر چهار دکمه را بفشار. کد چیست؟ یکی‌یکی از بالا رها کن و هر نتیجه را پیش‌بینی کن."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "I3 and I1 are pressed. What is Y1 Y0?",
+     "fa": "I3 و I1 فشرده‌اند. Y1 Y0 چیست؟"
+    },
+    "o": {
+     "en": [
+      "11",
+      "01",
+      "10"
+     ],
+     "fa": [
+      "۱۱",
+      "۰۱",
+      "۱۰"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "I3 is the highest, so the code is 3 = 11.",
+     "fa": "I3 بالاترین است پس کد ۳ یعنی ۱۱ است."
+    }
+   },
+   {
+    "q": {
+     "en": "Why do we need V?",
+     "fa": "چرا به V نیاز داریم؟"
+    },
+    "o": {
+     "en": [
+      "To make the circuit faster",
+      "To tell “nobody pressed” from “I0 pressed”",
+      "To invert the answer"
+     ],
+     "fa": [
+      "تا مدار سریع‌تر شود",
+      "تا «کسی نفشرده» را از «I0 فشرده شد» تشخیص دهیم",
+      "تا جواب وارونه شود"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Both cases give Y = 00; only V differs.",
+     "fa": "هر دو حالت Y = ۰۰ می‌دهند؛ فقط V فرق دارد."
+    }
+   }
+  ]
+ },
+ "L9b": {
+  "why": {
+   "en": [
+    "Gray code is used wherever a physical position is read while it is changing: rotary encoders in robots, mouse wheels, motor shafts and some analog-to-digital converters. Only one bit flips per step, so a half-finished read is off by at most one position.",
+    "It is also a gentle introduction to XOR chains: each output bit depends on all the Gray bits above it."
+   ],
+   "fa": [
+    "کد گری هرجا که موقعیت فیزیکی در حال تغییر خوانده می‌شود به کار می‌رود: انکودر چرخشی ربات‌ها، چرخ ماوس، محور موتور و بعضی مبدل‌های آنالوگ به دیجیتال. در هر گام فقط یک بیت عوض می‌شود، پس خواندن نیمه‌کاره حداکثر یک موقعیت خطا دارد.",
+    "مقدمهٔ ملایمی هم برای زنجیرهٔ XOR است: هر بیت خروجی به همهٔ بیت‌های گریِ بالاتر از خودش بستگی دارد."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Convert Gray 110 and 101",
+    "fa": "تبدیل گری ۱۱۰ و ۱۰۱"
+   },
+   "steps": {
+    "en": [
+     "Gray 110: B2 = G2 = 1.",
+     "B1 = B2 XOR G1 = 1 XOR 1 = 0.",
+     "B0 = B1 XOR G0 = 0 XOR 0 = 0. Binary 100, which is four. ✓",
+     "Gray 101: B2 = 1, B1 = 1 XOR 0 = 1, B0 = 1 XOR 1 = 0. Binary 110, which is six. ✓",
+     "Cost: two XOR gates = 24 transistors, and the top bit is just a wire."
+    ],
+    "fa": [
+     "گری ۱۱۰: B2 = G2 = 1.",
+     "B1 = B2 XOR G1 = 1 XOR 1 = 0.",
+     "B0 = B1 XOR G0 = 0 XOR 0 = 0. دودویی ۱۰۰ یعنی چهار. ✓",
+     "گری ۱۰۱: B2 = 1 و B1 = 1 XOR 0 = 1 و B0 = 1 XOR 1 = 0. دودویی ۱۱۰ یعنی شش. ✓",
+     "هزینه: دو گیت XOR یعنی ۲۴ ترانزیستور و بیت بالا فقط یک سیم است."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Computing B0 as G1 XOR G0 instead of B1 XOR G0. The chain must use the binary bit above, not the Gray bit.",
+    "Adding a gate for B2. It is identical to G2, so a plain wire is enough.",
+    "Mixing up the direction: this is Gray to binary. Binary to Gray is the easier one-step XOR."
+   ],
+   "fa": [
+    "حساب‌کردن B0 به‌صورت G1 XOR G0 به‌جای B1 XOR G0. زنجیره باید از بیت دودویی بالایی استفاده کند نه بیت گری.",
+    "گذاشتن گیت برای B2. با G2 یکسان است و یک سیم ساده کافی است.",
+    "اشتباه‌گرفتن جهت: این تبدیل گری به دودویی است. دودویی به گری یک XOR ساده و تک‌مرحله‌ای است."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Reverse:</b> binary to Gray is just G = B XOR (B shifted right by one), a nice bit trick for contests.",
+    "<b>Robot:</b> the robot tab’s line sensors are another way to read a position by a few bits."
+   ],
+   "fa": [
+    "<b>برعکس:</b> دودویی به گری فقط G = B XOR (B شیفت‌یافتهٔ یک بیت به راست) است، ترفند بیتی قشنگی برای مسابقه‌ها.",
+    "<b>ربات:</b> حسگرهای خط در تب ربات راه دیگری برای خواندن موقعیت با چند بیت‌اند."
+   ]
+  },
+  "try": {
+   "en": "Write the Gray code for 0 to 7 by hand. Check that neighbours differ in exactly one bit.",
+   "fa": "کد گری ۰ تا ۷ را با دست بنویس. بررسی کن همسایه‌ها دقیقاً در یک بیت فرق دارند."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Gray code 111 is which binary number?",
+     "fa": "کد گری ۱۱۱ کدام عدد دودویی است؟"
+    },
+    "o": {
+     "en": [
+      "111",
+      "101",
+      "100"
+     ],
+     "fa": [
+      "۱۱۱",
+      "۱۰۱",
+      "۱۰۰"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "B2 = 1, B1 = 1 XOR 1 = 0, B0 = 0 XOR 1 = 1, giving 101.",
+     "fa": "B2 = 1 و B1 = 1 XOR 1 = 0 و B0 = 0 XOR 1 = 1 پس ۱۰۱ می‌شود."
+    }
+   },
+   {
+    "q": {
+     "en": "Why do robots use Gray code?",
+     "fa": "چرا ربات‌ها از کد گری استفاده می‌کنند؟"
+    },
+    "o": {
+     "en": [
+      "It is faster to add",
+      "Only one bit changes per step, so a read in the middle is never wildly wrong",
+      "It uses fewer bits"
+     ],
+     "fa": [
+      "جمعش سریع‌تر است",
+      "در هر گام فقط یک بیت عوض می‌شود پس خواندن وسط تغییر هرگز خیلی غلط نیست",
+      "بیت کمتری دارد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "That is exactly the point of Gray code.",
+     "fa": "هدف اصلی کد گری همین است."
+    }
+   }
+  ]
+ },
+ "S1b": {
+  "why": {
+   "en": [
+    "The gated D latch is the first memory cell that behaves the way programmers expect: one data wire, one “store now” wire. Registers, caches and the flip-flops of the next missions are built from it.",
+    "It also removes the forbidden state of the SR latch: with a single D input, set and reset can never be requested together."
+   ],
+   "fa": [
+    "لچ D با فعال‌ساز اولین خانهٔ حافظه‌ای است که مثل انتظار برنامه‌نویس‌ها رفتار می‌کند: یک سیم داده و یک سیم «همین حالا ذخیره کن». ثبات‌ها، حافظهٔ نهان و فلیپ‌فلاپ‌های مأموریت‌های بعدی از آن ساخته می‌شوند.",
+    "حالت ممنوع لچ SR را هم برمی‌دارد: با یک ورودی D هرگز نمی‌شود Set و Reset را هم‌زمان خواست."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Store a 1, then hold it",
+    "fa": "ذخیرهٔ یک ۱ و نگه‌داشتن آن"
+   },
+   "steps": {
+    "en": [
+     "Open the latch: E = 1, D = 1. NOT D = 0, S = NAND(1, 1) = 0, R = NAND(0, 1) = 1.",
+     "Q = NAND(S, Qb) = NAND(0, Qb) = 1, then Qb = NAND(R, Q) = NAND(1, 1) = 0. Q is 1.",
+     "Close it: E = 0. Now S = 1 and R = 1 whatever D is, so Q = NAND(1, 0) = 1 and Qb = NAND(1, 1) = 0. Q still 1. ✓",
+     "Change D to 0 while E = 0: S and R stay 1, so nothing happens. The latch ignores D while closed. ✓",
+     "Cost: one NOT (2) + four NAND (16) = 18 transistors."
+    ],
+    "fa": [
+     "لچ را باز کن: E = 1 و D = 1. NOT D = 0 و S = NAND(1, 1) = 0 و R = NAND(0, 1) = 1.",
+     "Q = NAND(S, Qb) = NAND(0, Qb) = 1 و بعد Qb = NAND(R, Q) = NAND(1, 1) = 0. مقدار Q برابر ۱ شد.",
+     "آن را ببند: E = 0. حالا S = 1 و R = 1 است هر چه D باشد، پس Q = NAND(1, 0) = 1 و Qb = NAND(1, 1) = 0. Q هنوز ۱ است. ✓",
+     "D را وقتی E = 0 است به ۰ ببر: S و R هر دو ۱ می‌مانند و چیزی عوض نمی‌شود. لچ بسته D را نادیده می‌گیرد. ✓",
+     "هزینه: یک NOT (۲) + چهار NAND (۱۶) = ۱۸ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Connecting E to the wrong place so the latch stays open: Q then follows D all the time and never remembers.",
+    "Forgetting the NOT on D, so both gates see the same data and the latch cannot be reset.",
+    "Cross-coupling the wrong outputs. Q feeds the second NAND and Qb feeds the first, and each NAND also gets its own S or R."
+   ],
+   "fa": [
+    "وصل‌کردن E به جای اشتباه که لچ را همیشه باز نگه می‌دارد: آن‌وقت Q همیشه از D پیروی می‌کند و هیچ‌وقت چیزی را به یاد نمی‌سپارد.",
+    "فراموش‌کردن NOT روی D که باعث می‌شود هر دو گیت یک داده ببینند و لچ هیچ‌وقت Reset نشود.",
+    "وصل‌کردن اشتباه خروجی‌ها در حلقهٔ ضربدری. Q به NAND دوم و Qb به NAND اول می‌رود و هر NAND علاوه بر آن S یا R خودش را هم می‌گیرد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Flip-flop:</b> two latches back to back (master and slave) give a device that samples only on a clock edge: the D flip-flop.",
+    "<b>Timing:</b> while E = 1, D must be stable. Violating that is the root of real-world “metastability” bugs."
+   ],
+   "fa": [
+    "<b>فلیپ‌فلاپ:</b> دو لچ پشت‌سرهم (استاد و برده) قطعه‌ای می‌دهد که فقط روی لبهٔ ساعت نمونه می‌گیرد: فلیپ‌فلاپ D.",
+    "<b>زمان‌بندی:</b> تا وقتی E = 1 است D باید پایدار باشد. نقض این قاعده ریشهٔ اشکال‌های واقعیِ «ناپایداری» است."
+   ]
+  },
+  "try": {
+   "en": "Build it and drive the steps by hand. What happens to Q if D changes while E = 0?",
+   "fa": "مدار را بساز و گام‌ها را با دست بزن. اگر D وقتی E = 0 است عوض شود Q چه می‌شود؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "When E = 0, what does the latch do?",
+     "fa": "وقتی E = 0 است لچ چه می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "Q follows D",
+      "Q keeps its old value",
+      "Q becomes 0"
+     ],
+     "fa": [
+      "Q از D پیروی می‌کند",
+      "Q مقدار قبلی را نگه می‌دارد",
+      "Q صفر می‌شود"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "E = 0 closes the latch, which remembers.",
+     "fa": "E = 0 لچ را می‌بندد و لچ به یاد می‌سپارد."
+    }
+   },
+   {
+    "q": {
+     "en": "Why is a D latch easier to use than an SR latch?",
+     "fa": "چرا استفاده از لچ D آسان‌تر از لچ SR است؟"
+    },
+    "o": {
+     "en": [
+      "It has no forbidden input combination",
+      "It uses fewer gates",
+      "It is faster"
+     ],
+     "fa": [
+      "ترکیب ورودی ممنوع ندارد",
+      "گیت کمتری دارد",
+      "سریع‌تر است"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "One data input means set and reset can never be asked together.",
+     "fa": "یک ورودی داده یعنی هرگز Set و Reset با هم خواسته نمی‌شوند."
+    }
+   }
+  ]
+ },
+ "B1a": {
+  "why": {
+   "en": [
+    "Every real chip is built in layers: gates make cells, cells make blocks, blocks make units. Packing a full adder into a block and reusing it is the same discipline engineers use with libraries of standard cells.",
+    "A 2-bit adder is also the smallest case where the carry really travels from one stage to the next, the idea behind every wider adder."
+   ],
+   "fa": [
+    "هر تراشهٔ واقعی لایه‌لایه ساخته می‌شود: گیت‌ها سلول می‌سازند، سلول‌ها بلوک و بلوک‌ها واحد. بلوک‌کردن یک تمام‌جمع‌کننده و استفادهٔ دوباره از آن همان انضباطی است که مهندس‌ها با کتابخانهٔ سلول‌های استاندارد دارند.",
+    "جمع‌کنندهٔ ۲ بیتی کوچک‌ترین حالتی هم هست که رقم نقلی واقعاً از یک مرحله به مرحلهٔ بعد می‌رود، ایدهٔ پشت هر جمع‌کنندهٔ پهن‌تر."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Add 3 + 1 with two blocks",
+    "fa": "جمع ۳ + ۱ با دو بلوک"
+   },
+   "steps": {
+    "en": [
+     "Inputs: A1 A0 = 11 (three) and B1 B0 = 01 (one). The answer should be 4 = 100.",
+     "Block 0: A0 = 1, B0 = 1, Cin = LOW (0). Sum = 0 and carry out = 1. So S0 = 0.",
+     "Block 1: A1 = 1, B1 = 0, Cin = 1 (the carry from block 0). Sum = 1 + 0 + 1 = 0 with carry 1. So S1 = 0.",
+     "The carry out of block 1 is the output C = 1. Result C S1 S0 = 100 = 4. ✓",
+     "Cost: two blocks of 42 transistors = 84."
+    ],
+    "fa": [
+     "ورودی‌ها: A1 A0 = ۱۱ (سه) و B1 B0 = ۰۱ (یک). جواب باید ۴ = ۱۰۰ باشد.",
+     "بلوک ۰: A0 = 1 و B0 = 1 و Cin = LOW (0). مجموع ۰ و رقم نقلی ۱ می‌شود. پس S0 = 0.",
+     "بلوک ۱: A1 = 1 و B1 = 0 و Cin = 1 (رقم نقلی بلوک ۰). مجموع ۱ + ۰ + ۱ = ۰ با رقم نقلی ۱ می‌شود. پس S1 = 0.",
+     "رقم نقلی خروجی بلوک ۱ همان خروجی C = 1 است. نتیجه C S1 S0 = ۱۰۰ = ۴. ✓",
+     "هزینه: دو بلوک ۴۲ ترانزیستوری = ۸۴."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Wiring the carry to the wrong block input. Cout of block 0 goes to Cin of block 1, not to A or B.",
+    "Leaving the first Cin unconnected. An unconnected input is unknown, so give it a LOW part.",
+    "Swapping the bits: A0 and B0 belong to the same (low) block, A1 and B1 to the high one."
+   ],
+   "fa": [
+    "وصل‌کردن رقم نقلی به ورودی اشتباه بلوک. Cout بلوک ۰ به Cin بلوک ۱ می‌رود نه به A یا B.",
+    "رهاکردن Cin اولی بدون اتصال. ورودی بی‌اتصال نامعلوم است پس یک قطعهٔ LOW به آن بده.",
+    "جابه‌جاکردن بیت‌ها: A0 و B0 به همان بلوک (پایین) می‌روند و A1 و B1 به بلوک بالا."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> B1 chains four blocks into a 4-bit adder, B4 puts it inside an ALU.",
+    "<b>Speed:</b> each carry has to ripple through every block, which is why wide adders in real CPUs use lookahead tricks."
+   ],
+   "fa": [
+    "<b>بعدی:</b> B1 چهار بلوک را به جمع‌کنندهٔ ۴ بیتی زنجیر می‌کند و B4 آن را درون ALU می‌گذارد.",
+    "<b>سرعت:</b> هر رقم نقلی باید از تک‌تک بلوک‌ها بگذرد و برای همین جمع‌کننده‌های پهن در CPUهای واقعی از ترفندهای پیش‌نگر استفاده می‌کنند."
+   ]
+  },
+  "try": {
+   "en": "Add 3 + 3 and watch the carry travel through both blocks.",
+   "fa": "۳ + ۳ را جمع کن و حرکت رقم نقلی را در هر دو بلوک ببین."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Why is the first Cin tied to LOW?",
+     "fa": "چرا Cin اول به LOW وصل می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "There is no carry into the lowest bit",
+      "It saves a gate",
+      "LOW means subtract"
+     ],
+     "fa": [
+      "به پایین‌ترین بیت رقم نقلی وارد نمی‌شود",
+      "یک گیت صرفه‌جویی می‌شود",
+      "LOW یعنی تفریق"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "The lowest position has nothing below it to carry from.",
+     "fa": "زیر پایین‌ترین جایگاه چیزی نیست که رقم نقلی بدهد."
+    }
+   },
+   {
+    "q": {
+     "en": "What is 2 + 3 in binary as C S1 S0?",
+     "fa": "حاصل ۲ + ۳ به‌صورت C S1 S0 چیست؟"
+    },
+    "o": {
+     "en": [
+      "101",
+      "110",
+      "011"
+     ],
+     "fa": [
+      "۱۰۱",
+      "۱۱۰",
+      "۰۱۱"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "2 + 3 = 5 = 101.",
+     "fa": "۲ + ۳ = ۵ = ۱۰۱."
+    }
+   }
+  ]
+ },
+ "B3b": {
+  "why": {
+   "en": [
+    "An ALU does many jobs with one set of wires. Doing it bit by bit with identical slices is how real designs keep the layout regular: design the slice once, copy it 8, 16 or 64 times.",
+    "The select code is a miniature instruction: OP1 OP0 are the “opcode” and the slice is the “execute” stage in its simplest form."
+   ],
+   "fa": [
+    "ALU با یک مجموعه سیم چند کار می‌کند. ساختن آن بیت‌به‌بیت با برش‌های یکسان همان راهی است که طراحی‌های واقعی چیدمان را منظم نگه می‌دارند: برش را یک بار طراحی کن و ۸ یا ۱۶ یا ۶۴ بار کپی کن.",
+    "کد انتخاب یک دستور کوچک است: OP1 OP0 همان «کد عمل» است و برش ساده‌ترین شکل مرحلهٔ «اجرا» است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Slice with A = 1, B = 1, Cin = 0",
+    "fa": "برش با A = 1 و B = 1 و Cin = 0"
+   },
+   "steps": {
+    "en": [
+     "Compute everything first: XOR p = 0, sum = p XOR Cin = 0, AND g = 1, OR o = 1.",
+     "Carry out: g OR (p AND Cin) = 1 OR 0 = 1. It does not depend on OP.",
+     "OP = 00 picks the sum, so Y = 0. OP = 01 picks AND, so Y = 1.",
+     "OP = 10 picks OR, so Y = 1. OP = 11 picks XOR, so Y = 0. ✓",
+     "Cost: 2 XOR + 8 AND + 5 OR + 2 NOT = 24 + 48 + 30 + 4 = 106 transistors."
+    ],
+    "fa": [
+     "اول همه‌چیز را حساب کن: XOR یعنی p = 0 و sum = p XOR Cin = 0 و AND یعنی g = 1 و OR یعنی o = 1.",
+     "رقم نقلی خروجی: g OR (p AND Cin) = 1 OR 0 = 1. به OP بستگی ندارد.",
+     "OP = 00 مجموع را برمی‌گزیند پس Y = 0. OP = 01 مقدار AND را برمی‌گزیند پس Y = 1.",
+     "OP = 10 مقدار OR را برمی‌گزیند پس Y = 1. OP = 11 مقدار XOR را برمی‌گزیند پس Y = 0. ✓",
+     "هزینه: ۲ XOR و ۸ AND و ۵ OR و ۲ NOT یعنی ۲۴ + ۴۸ + ۳۰ + ۴ = ۱۰۶ ترانزیستور."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Tying Cout to the selected result. Cout must always report the carry of A + B + Cin.",
+    "Choosing with OP1 first and OP0 second but wiring the codes in the wrong order, which swaps OR and AND.",
+    "Building each multiplexer’s NOT again and again. Make NOT OP0 and NOT OP1 once and share them."
+   ],
+   "fa": [
+    "وصل‌کردن Cout به نتیجهٔ انتخاب‌شده. Cout باید همیشه رقم نقلی A + B + Cin را گزارش دهد.",
+    "انتخاب اول با OP1 و دوم با OP0 ولی وصل‌کردن کدها به ترتیب اشتباه که جای OR و AND را عوض می‌کند.",
+    "ساختن دوبارهٔ NOT هر مولتی‌پلکسر. NOT OP0 و NOT OP1 را یک بار بساز و مشترک استفاده کن."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> B4 packs this slice as a block and chains four of them into the 4-bit ALU.",
+    "<b>Cost trick:</b> sharing p = A XOR B between the sum and the XOR result saves one expensive 12-transistor gate."
+   ],
+   "fa": [
+    "<b>بعدی:</b> B4 این برش را بلوک می‌کند و چهار تا از آن را به ALU چهار بیتی زنجیر می‌کند.",
+    "<b>ترفند هزینه:</b> مشترک‌گرفتن p = A XOR B بین مجموع و نتیجهٔ XOR یک گیت گران ۱۲ ترانزیستوری را صرفه‌جویی می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Set OP = 11 and flip A and B. Which operation is Y showing? Then set OP = 00 and check that Cout still works.",
+   "fa": "OP = 11 بگذار و A و B را عوض کن. Y کدام عمل را نشان می‌دهد؟ بعد OP = 00 بگذار و ببین Cout هنوز کار می‌کند."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What does Cout show when OP = 01 (AND)?",
+     "fa": "وقتی OP = 01 (AND) است Cout چه نشان می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "0",
+      "The carry of A + B + Cin",
+      "A AND B"
+     ],
+     "fa": [
+      "۰",
+      "رقم نقلی A + B + Cin",
+      "A AND B"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Cout is always the carry of the addition, whichever operation is chosen.",
+     "fa": "Cout همیشه رقم نقلی جمع است، هر عملی که انتخاب شده باشد."
+    }
+   },
+   {
+    "q": {
+     "en": "Why compute all operations and then choose?",
+     "fa": "چرا همهٔ عمل‌ها را حساب می‌کنیم و بعد انتخاب می‌کنیم؟"
+    },
+    "o": {
+     "en": [
+      "It is the only possible way",
+      "Hardware does all of them in parallel, and a multiplexer picks one result",
+      "It uses fewer gates"
+     ],
+     "fa": [
+      "تنها راه ممکن است",
+      "سخت‌افزار همه را موازی انجام می‌دهد و مولتی‌پلکسر یک نتیجه را برمی‌گزیند",
+      "گیت کمتری می‌خواهد"
+     ]
+    },
+    "a": 1,
+    "why": {
+     "en": "Parallel computing plus a selector is the standard ALU structure.",
+     "fa": "محاسبهٔ موازی به‌علاوهٔ یک انتخاب‌گر ساختار استاندارد ALU است."
+    }
+   }
+  ]
+ }
+}

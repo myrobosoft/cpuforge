@@ -1,0 +1,57 @@
+name: Build Android APK
+# Wraps the single-file game in a Capacitor WebView -> works fully offline.
+# Debug APK on every push to main; a signed release APK is also made when the
+# ANDROID_KEYSTORE_B64 / _PASSWORD / _ALIAS secrets exist. Tag vX.Y.Z -> GitHub Release.
+on:
+  push: { branches: [main], tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm test && npm run build
+      - name: Prepare Capacitor project
+        working-directory: android-wrapper
+        run: |
+          npm install --no-audit --no-fund
+          mkdir -p www && cp ../dist/index.html ../dist/icon-*.png ../dist/manifest.webmanifest www/
+          npx cap add android
+          npx cap sync android
+          # app icon from our PNG
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}; dir=android/app/src/main/res/mipmap-$n
+            python3 - "$s" "$dir" <<'PY'
+          import sys,os,shutil
+          # no image libs needed: reuse the 192px icon (Android scales it)
+          for f in ("ic_launcher.png","ic_launcher_round.png","ic_launcher_foreground.png"):
+              shutil.copy("../assets/icon-192.png", os.path.join(sys.argv[2], f))
+          PY
+          done
+      - name: Build debug APK
+        working-directory: android-wrapper/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Build signed release APK (optional)
+        if: ${{ env.KS != '' }}
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
+        working-directory: android-wrapper/android
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          ./gradlew --no-daemon assembleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
+            -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+            -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
+            -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cpu-forge-apk
+          path: android-wrapper/android/app/build/outputs/apk/**/*.apk
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: "android-wrapper/android/app/build/outputs/apk/**/*.apk" }

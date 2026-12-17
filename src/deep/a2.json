@@ -1,0 +1,1279 @@
+{
+ "T0": {
+  "why": {
+   "en": [
+    "The inverter is the most basic building block of digital chips. In the CMOS technology used by nearly every modern processor, a NOT gate is just two transistors: one connects the output to the power rail, the other to ground, and exactly one of them conducts at a time. Every bigger gate in the game is a clever arrangement of the same idea.",
+    "In software the same operation is the bitwise NOT, written <code>~x</code> in C, C++, Java and Python. It is used to build masks (<code>x &amp; ~mask</code> clears bits), to negate numbers (<code>−x = ~x + 1</code> in two's complement) and in many contest tricks. Whenever you see <code>~</code>, a row of NOT gates is doing the work."
+   ],
+   "fa": [
+    "وارونگر ابتدایی‌ترین بلوک سازندهٔ تراشه‌های دیجیتال است. در فناوری CMOS که تقریباً همهٔ پردازنده‌های امروزی از آن استفاده می‌کنند، گیت NOT فقط دو ترانزیستور است: یکی خروجی را به منبع تغذیه وصل می‌کند و دیگری به زمین، و در هر لحظه دقیقاً یکی از آن‌ها رسانا است. هر گیت بزرگ‌تر در بازی ترکیب هوشمندانه‌ای از همین ایده است.",
+    "در نرم‌افزار همین عمل NOT بیتی است که در C، ++C، Java و Python به‌صورت <code>~x</code> نوشته می‌شود. از آن برای ساخت ماسک (<code>x &amp; ~mask</code> بیت‌ها را پاک می‌کند)، منفی‌کردن عدد (<code>−x = ~x + 1</code> در مکمل دو) و بسیاری از ترفندهای مسابقه استفاده می‌شود. هرجا <code>~</code> می‌بینی، ردیفی از گیت‌های NOT کار را انجام می‌دهد."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Invert a 4-bit number and negate it",
+    "fa": "وارونه‌کردن و منفی‌کردن یک عدد ۴ بیتی"
+   },
+   "steps": {
+    "en": [
+     "Take the 4-bit number x = 0101 (decimal 5). One NOT gate per bit means 4 gates = 4 × 2 = 8 transistors.",
+     "Flip every bit: ~x = 1010. As a number that is 10, and indeed 15 − 5 = 10: inverting a 4-bit number always gives 15 − x.",
+     "Add 1 to get the two's complement: 1010 + 1 = 1011 (decimal 11).",
+     "Check: x + 1011 = 0101 + 1011 = 10000. With only 4 bits the leading 1 is dropped, leaving 0000, so 1011 behaves exactly like −5.",
+     "Back to the mission: with a single bit, A = 0 gives Y = 1 and A = 1 gives Y = 0. Two NOTs in a row (4 transistors) would give the original bit back, because NOT(NOT a) = a."
+    ],
+    "fa": [
+     "عدد ۴ بیتی x = ۰۱۰۱ (ده‌دهی ۵) را بگیر. برای هر بیت یک NOT لازم است: ۴ گیت = ۴ × ۲ = ۸ ترانزیستور.",
+     "همهٔ بیت‌ها را برگردان: ~x = ۱۰۱۰. این عدد ۱۰ است و واقعاً ۱۵ − ۵ = ۱۰: وارونهٔ هر عدد ۴ بیتی همیشه ۱۵ − x می‌شود.",
+     "۱ اضافه کن تا مکمل دو به دست آید: ۱۰۱۰ + ۱ = ۱۰۱۱ (ده‌دهی ۱۱).",
+     "بررسی: x + ۱۰۱۱ = ۰۱۰۱ + ۱۰۱۱ = ۱۰۰۰۰. با ۴ بیت، رقم ۱ سمت چپ دور ریخته می‌شود و ۰۰۰۰ می‌ماند؛ پس ۱۰۱۱ دقیقاً مثل ۵− رفتار می‌کند.",
+     "برگردیم به مأموریت: با یک بیت، A = ۰ به Y = ۱ و A = ۱ به Y = ۰ می‌رسد. دو NOT پشت هم (۴ ترانزیستور) خود بیت را برمی‌گرداند چون NOT(NOT a) = a."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Wiring the switch straight to the lamp. The lamp then copies A instead of opposing it; the gate must sit <i>between</i> them.",
+    "Dragging from an input dot to an output dot. Wires run from an <b>output</b> (right side) to an <b>input</b> (left side).",
+    "Leaving the NOT's input unconnected: a floating input has no defined value, so the lamp cannot be trusted.",
+    "Believing NOT is free. In the game it costs 2 transistors, and real inverters cost area and a little time too."
+   ],
+   "fa": [
+    "وصل‌کردن مستقیم کلید به لامپ. آن‌وقت لامپ از A تقلید می‌کند نه برعکسش؛ گیت باید <i>بین</i> آن‌ها باشد.",
+    "کشیدن سیم از نقطهٔ ورودی به نقطهٔ خروجی. سیم از یک <b>خروجی</b> (سمت راست) به یک <b>ورودی</b> (سمت چپ) می‌رود.",
+    "رها‌کردن ورودی NOT بدون اتصال: ورودی معلق مقدار تعریف‌شده ندارد و به لامپ نمی‌شود اعتماد کرد.",
+    "فکر‌کردن به اینکه NOT رایگان است. در بازی ۲ ترانزیستور هزینه دارد و در تراشهٔ واقعی هم مساحت و کمی زمان می‌خواهد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> mission L1 adds the AND gate. Notice later that AND is internally a NAND followed by a NOT, which is why it costs 6 while NAND costs 4.",
+    "<b>Hardware:</b> an odd number of inverters in a ring has no stable state and oscillates; chains of inverters are a classic way to make a simple clock or to measure gate delay.",
+    "<b>Contests:</b> <code>x ^ 1</code> flips the lowest bit and <code>x ^ (2^k − 1)</code> flips the lowest k bits: XOR with a constant selects which bits get a NOT."
+   ],
+   "fa": [
+    "<b>بعدی:</b> مأموریت L1 گیت AND را اضافه می‌کند. بعداً می‌بینی AND در درون یک NAND و یک NOT پشت آن است؛ برای همین ۶ ترانزیستور دارد و NAND فقط ۴.",
+    "<b>سخت‌افزار:</b> تعداد فردی وارونگر در یک حلقه حالت پایدار ندارد و نوسان می‌کند؛ زنجیرهٔ وارونگرها راه کلاسیکی برای ساخت یک کلاک ساده یا اندازه‌گیری تأخیر گیت است.",
+    "<b>مسابقه‌ها:</b> <code>x ^ 1</code> پایین‌ترین بیت را برمی‌گرداند و <code>x ^ (2^k − 1)</code> k بیت پایین را؛ XOR با یک ثابت تعیین می‌کند کدام بیت‌ها NOT شوند."
+   ]
+  },
+  "try": {
+   "en": "Put two NOT gates in series before the lamp. Predict what the lamp does when you flip A, then check. How many transistors did you spend, and what did you buy with them?",
+   "fa": "دو گیت NOT را پشت هم قبل از لامپ بگذار. پیش‌بینی کن وقتی A را عوض می‌کنی لامپ چه می‌کند و بعد بیازما. چند ترانزیستور خرج کردی و در ازایش چه گرفتی؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is the bitwise NOT of the 4-bit number 0110?",
+     "fa": "وارونهٔ بیتی عدد ۴ بیتی ۰۱۱۰ چیست؟"
+    },
+    "o": {
+     "en": [
+      "1001",
+      "1010",
+      "0110"
+     ],
+     "fa": [
+      "۱۰۰۱",
+      "۱۰۱۰",
+      "۰۱۱۰"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Every bit is flipped: 0→1, 1→0, 1→0, 0→1 gives 1001. As a check, 6 + 9 = 15.",
+     "fa": "هر بیت برگردانده می‌شود: ۰←۱، ۱←۰، ۱←۰، ۰←۱ می‌شود ۱۰۰۱. برای بررسی: ۶ + ۹ = ۱۵."
+    }
+   },
+   {
+    "q": {
+     "en": "Two NOT gates are wired in series. How many transistors, and what does the pair do?",
+     "fa": "دو گیت NOT پشت هم بسته شده‌اند. چند ترانزیستور و عملکرد این جفت چیست؟"
+    },
+    "o": {
+     "en": [
+      "4 transistors, output equals input",
+      "4 transistors, output is the opposite",
+      "2 transistors, output equals input"
+     ],
+     "fa": [
+      "۴ ترانزیستور، خروجی برابر ورودی",
+      "۴ ترانزیستور، خروجی برعکس ورودی",
+      "۲ ترانزیستور، خروجی برابر ورودی"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "2 + 2 = 4 transistors, and NOT(NOT a) = a. Such a pair is a <i>buffer</i>: it adds no logic but can restore a weak signal.",
+     "fa": "۲ + ۲ = ۴ ترانزیستور و NOT(NOT a) = a. چنین جفتی یک <i>بافر</i> است: منطقی اضافه نمی‌کند ولی می‌تواند سیگنال ضعیف را تقویت کند."
+    }
+   }
+  ]
+ },
+ "L1": {
+  "why": {
+   "en": [
+    "AND is the gate of <i>masking</i>: <code>x &amp; mask</code> keeps the bits of x where the mask has a 1 and zeroes the rest. Network software does this constantly. An IPv4 address ANDed with the subnet mask gives the network address, which is how a router decides whether a packet stays local. File permissions, feature flags and hardware status registers all test bits with AND.",
+    "In hardware an AND gate is a switch that only opens when everything it depends on is true: \"enable AND data\" is how a memory write is gated, and a chip-select line is an AND of address bits. It also teaches the truth table, the one tool that lets you prove a small circuit correct by trying every case; the game's checker does exactly that."
+   ],
+   "fa": [
+    "AND گیتِ <i>ماسک‌کردن</i> است: <code>x &amp; mask</code> بیت‌های x را در جاهایی که ماسک ۱ دارد نگه می‌دارد و بقیه را صفر می‌کند. نرم‌افزارهای شبکه مدام این کار را می‌کنند. آدرس IPv4 با ماسک زیرشبکه AND می‌شود تا آدرس شبکه به دست آید و مسیریاب بفهمد بسته محلی می‌ماند یا نه. مجوزهای فایل، پرچم‌های ویژگی و ثبات‌های وضعیت سخت‌افزار همه بیت‌ها را با AND آزمایش می‌کنند.",
+    "در سخت‌افزار گیت AND کلیدی است که فقط وقتی همهٔ شرط‌هایش برقرار باشد باز می‌شود: «فعال‌ساز AND داده» نوشتن در حافظه را کنترل می‌کند و خط انتخاب تراشه AND چند بیت آدرس است. همچنین جدول درستی را یاد می‌دهد، ابزاری که با امتحان‌کردن همهٔ حالت‌ها درستیِ یک مدار کوچک را ثابت می‌کند؛ بررسی‌کنندهٔ بازی دقیقاً همین کار را می‌کند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Masks and subnets with AND",
+    "fa": "ماسک و زیرشبکه با AND"
+   },
+   "steps": {
+    "en": [
+     "Bitwise AND works column by column. Take x = 1011 and mask = 0110.",
+     "Column by column: 1·0 = 0, 0·1 = 0, 1·1 = 1, 1·0 = 0, so x AND mask = 0010. Only bit 1 survived because both numbers had a 1 there.",
+     "Four AND gates (4 × 6 = 24 transistors) do this for all four bits in parallel, in the time of a single gate.",
+     "Real example: the address 192.168.1.77 ANDed with the mask 255.255.255.0 keeps the first three bytes and zeroes the last: the network is 192.168.1.0. A mask byte of 255 is 11111111 (keep everything), 0 is 00000000 (clear everything).",
+     "Truth table check for the mission: only the row A = 1, B = 1 gives 1. Of the 4 rows, 1 lights the lamp, and a 3-input AND would light it in only 1 of 8 rows."
+    ],
+    "fa": [
+     "AND بیتی ستون‌به‌ستون کار می‌کند. x = ۱۰۱۱ و mask = ۰۱۱۰ را بگیر.",
+     "ستون به ستون: ۱·۰ = ۰، ۰·۱ = ۰، ۱·۱ = ۱، ۱·۰ = ۰ پس x AND mask = ۰۰۱۰. فقط بیت ۱ ماند چون هر دو عدد آنجا ۱ داشتند.",
+     "چهار گیت AND (۴ × ۶ = ۲۴ ترانزیستور) این کار را برای هر چهار بیت موازی و در زمان یک گیت انجام می‌دهند.",
+     "مثال واقعی: آدرس 192.168.1.77 با ماسک 255.255.255.0 AND می‌شود؛ سه بایت اول می‌ماند و آخری صفر می‌شود: شبکه 192.168.1.0 است. بایت ماسک ۲۵۵ یعنی ۱۱۱۱۱۱۱۱ (همه را نگه دار) و ۰ یعنی ۰۰۰۰۰۰۰۰ (همه را پاک کن).",
+     "بررسی جدول درستی برای مأموریت: فقط سطر A = ۱، B = ۱ مقدار ۱ می‌دهد. از ۴ سطر، ۱ سطر لامپ را روشن می‌کند و یک AND سه‌ورودی در ۱ سطر از ۸ روشن می‌شود."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using OR because \"A and B\" sounds like adding. OR lights the lamp when <i>either</i> switch is on.",
+    "Using NAND: it passes the 'both on' test but inverts the lamp, so only the 11 row goes dark and every other row lights.",
+    "Wiring only one input of the gate. The other input floats, and the checker fails some rows even though one row looks fine.",
+    "Forgetting to test every row in the live view. A circuit that passes the two cases you tried can still be wrong on the other two."
+   ],
+   "fa": [
+    "استفاده از OR چون «A و B» شبیه جمع‌کردن به گوش می‌رسد. OR وقتی <i>یکی</i> از کلیدها روشن باشد لامپ را روشن می‌کند.",
+    "استفاده از NAND: آزمون «هر دو روشن» را می‌گذراند ولی لامپ را وارونه می‌کند؛ فقط سطر ۱۱ خاموش می‌شود و بقیه روشن‌اند.",
+    "وصل‌کردن فقط یک ورودی گیت. ورودی دیگر معلق می‌ماند و بررسی‌کننده چند سطر را رد می‌کند، هرچند یک سطر درست به‌نظر می‌رسد.",
+    "آزمودن‌نکردن همهٔ سطرها. مداری که در دو حالتِ امتحان‌شده درست است ممکن است در دو حالت دیگر غلط باشد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Contests:</b> <code>x &amp; 1</code> tests odd/even, and <code>x &amp; (x−1)</code> clears the lowest 1 bit (1100 → 1000), so repeating it until zero counts the ones. Try this on the Contest tab's popcount problem.",
+    "<b>Cost:</b> in CMOS, AND is built as NAND followed by NOT. That is why it costs 6 here, and why chip designers prefer NAND/NOR logic whenever they can.",
+    "<b>Verification:</b> a 2-input gate has 4 rows, but a 64-bit adder has 2^128 input combinations. Real engineers cannot enumerate them, so they use formal methods; the truth table is where that idea starts."
+   ],
+   "fa": [
+    "<b>مسابقه‌ها:</b> <code>x &amp; 1</code> زوج یا فرد بودن را می‌سنجد و <code>x &amp; (x−1)</code> پایین‌ترین بیت ۱ را پاک می‌کند (۱۱۰۰ ← ۱۰۰۰)؛ تکرارش تا صفر شدن تعداد یک‌ها را می‌شمارد. این را روی مسئلهٔ شمارش یک‌ها در تب مسابقه امتحان کن.",
+    "<b>هزینه:</b> در CMOS گیت AND از یک NAND و یک NOT ساخته می‌شود. برای همین اینجا ۶ ترانزیستور دارد و طراحان تراشه تا می‌توانند به منطق NAND/NOR تکیه می‌کنند.",
+    "<b>راستی‌آزمایی:</b> گیت دوورودی ۴ سطر دارد ولی یک جمع‌کنندهٔ ۶۴ بیتی ۲^۱۲۸ ترکیب ورودی. مهندسان واقعی نمی‌توانند همه را امتحان کنند و از روش‌های صوری استفاده می‌کنند؛ جدول درستی نقطهٔ شروع همین ایده است."
+   ]
+  },
+  "try": {
+   "en": "Build AND a second way: a NAND followed by a NOT. Compare the transistor count with the single AND gate. What does the result tell you about how AND is built inside?",
+   "fa": "AND را به روش دوم بساز: یک NAND و بعد یک NOT. تعداد ترانزیستورها را با گیت AND تکی مقایسه کن. نتیجه دربارهٔ ساختار درونی AND چه می‌گوید؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is 1101 AND 0111?",
+     "fa": "حاصل ۱۱۰۱ AND ۰۱۱۱ چیست؟"
+    },
+    "o": {
+     "en": [
+      "0101",
+      "1111",
+      "0111"
+     ],
+     "fa": [
+      "۰۱۰۱",
+      "۱۱۱۱",
+      "۰۱۱۱"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Column by column: 1·0 = 0, 1·1 = 1, 0·1 = 0, 1·1 = 1, so the result is 0101. AND can only keep or clear bits, never create a 1 that was missing.",
+     "fa": "ستون به ستون: ۱·۰ = ۰، ۱·۱ = ۱، ۰·۱ = ۰، ۱·۱ = ۱ پس نتیجه ۰۱۰۱ است. AND فقط می‌تواند بیت‌ها را نگه دارد یا پاک کند و هیچ‌وقت ۱ گمشده‌ای نمی‌سازد."
+    }
+   },
+   {
+    "q": {
+     "en": "A 3-input AND gate is wired up. In how many of its 8 truth-table rows is the output 1?",
+     "fa": "یک گیت AND سه‌ورودی بسته شده است. خروجی در چند سطر از ۸ سطر جدول درستی ۱ است؟"
+    },
+    "o": {
+     "en": [
+      "1",
+      "3",
+      "7"
+     ],
+     "fa": [
+      "۱",
+      "۳",
+      "۷"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "The output is 1 only when all three inputs are 1, which is the single row 111. This is why AND is called the 'all of them' gate.",
+     "fa": "خروجی فقط وقتی ۱ است که هر سه ورودی ۱ باشند، یعنی فقط سطر ۱۱۱. برای همین AND گیتِ «همه با هم» نامیده می‌شود."
+    }
+   },
+   {
+    "q": {
+     "en": "Which expression clears the lowest 1 bit of x?",
+     "fa": "کدام عبارت پایین‌ترین بیت ۱ در x را پاک می‌کند؟"
+    },
+    "o": {
+     "en": [
+      "x &amp; (x − 1)",
+      "x &amp; 1",
+      "x | (x − 1)"
+     ],
+     "fa": [
+      "x &amp; (x − 1)",
+      "x &amp; 1",
+      "x | (x − 1)"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Subtracting 1 flips the lowest 1 and every 0 below it, so ANDing with x wipes exactly that bit: 1100 &amp; 1011 = 1000.",
+     "fa": "کم‌کردن ۱ پایین‌ترین ۱ و همهٔ صفرهای زیر آن را برمی‌گرداند؛ پس AND با x دقیقاً همان بیت را پاک می‌کند: ۱۱۰۰ &amp; ۱۰۱۱ = ۱۰۰۰."
+    }
+   }
+  ]
+ },
+ "L2": {
+  "why": {
+   "en": [
+    "Universality is a deep practical fact: one kind of gate is enough for everything. Chip makers exploit it because a design built from a single, well-tuned cell is easy to lay out and manufacture. The Apollo Guidance Computer, for example, was famously built almost entirely from NOR gates, the other universal gate. Flash memory is named after NAND because its cells are wired in the same series pattern as a NAND gate.",
+    "It is also the best exercise in thinking algebraically about circuits. Turning XOR into four NANDs forces you to find a <i>shared</i> sub-result, the same reuse that makes real circuits small. Logic synthesis tools do this automatically on millions of gates, mapping a design onto whatever cell library a factory offers."
+   ],
+   "fa": [
+    "جامع‌بودن یک واقعیت عملی عمیق است: یک نوع گیت برای ساختن همه چیز کافی است. سازندگان تراشه از آن استفاده می‌کنند چون طرحی که از یک سلول تنظیم‌شده ساخته شود چیدمان و ساخت آسان‌تری دارد. برای نمونه رایانهٔ راهنمای آپولو، به‌طور معروف تقریباً کاملاً از گیت‌های NOR که گیت جامع دیگر است ساخته شده بود. نام حافظهٔ فلش هم از NAND آمده چون سلول‌هایش مثل گیت NAND به‌صورت سری بسته می‌شوند.",
+    "این بهترین تمرین برای جبری‌فکرکردن دربارهٔ مدارهاست. تبدیل XOR به چهار NAND تو را وادار می‌کند یک نتیجهٔ <i>مشترک</i> پیدا کنی، همان استفادهٔ دوبارهای که مدارهای واقعی را کوچک می‌کند. ابزارهای سنتز منطقی این کار را روی میلیون‌ها گیت خودکار انجام می‌دهند و طرح را روی هر کتابخانهٔ سلولی که کارخانه دارد نگاشت می‌کنند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace XOR through four NANDs",
+    "fa": "رد‌گیری XOR در چهار NAND"
+   },
+   "steps": {
+    "en": [
+     "Wiring: N = NAND(A, B), P = NAND(A, N), Q = NAND(B, N), Y = NAND(P, Q). Four gates, 4 × 4 = 16 transistors.",
+     "Row A = 1, B = 0: N = NAND(1,0) = 1; P = NAND(1,1) = 0; Q = NAND(0,1) = 1; Y = NAND(0,1) = 1. The inputs differ, so Y = 1 ✓.",
+     "Row A = 1, B = 1: N = NAND(1,1) = 0; P = NAND(1,0) = 1; Q = NAND(1,0) = 1; Y = NAND(1,1) = 0 ✓. The shared N = 0 is what 'cancels' both sides.",
+     "Row A = 0, B = 0: N = 1; P = NAND(0,1) = 1; Q = 1; Y = 0 ✓.",
+     "Other gates from NAND: NOT = NAND(a,a) costs 4 (a real NOT costs 2); AND = NOT(NAND) costs 8; OR = NAND(NOT A, NOT B) costs 12. A native XOR costs 12, so NAND-only is 4 transistors dearer, the price of using one cell type."
+    ],
+    "fa": [
+     "سیم‌کشی: N = NAND(A, B)، P = NAND(A, N)، Q = NAND(B, N)، Y = NAND(P, Q). چهار گیت، ۴ × ۴ = ۱۶ ترانزیستور.",
+     "سطر A = ۱، B = ۰: N = NAND(1,0) = 1؛ P = NAND(1,1) = 0؛ Q = NAND(0,1) = 1؛ Y = NAND(0,1) = 1. ورودی‌ها متفاوت‌اند پس Y = ۱ ✓.",
+     "سطر A = ۱، B = ۱: N = NAND(1,1) = 0؛ P = NAND(1,0) = 1؛ Q = NAND(1,0) = 1؛ Y = NAND(1,1) = 0 ✓. همین N = ۰ مشترک هر دو طرف را «خنثی» می‌کند.",
+     "سطر A = ۰، B = ۰: N = ۱؛ P = NAND(0,1) = 1؛ Q = ۱؛ Y = ۰ ✓.",
+     "گیت‌های دیگر از NAND: NOT = NAND(a,a) هزینه ۴ (NOT واقعی ۲)؛ AND = NOT(NAND) هزینه ۸؛ OR = NAND(NOT A, NOT B) هزینه ۱۲. XOR بومی ۱۲ است پس نسخهٔ فقط-NAND ۴ ترانزیستور گران‌تر است، بهای استفاده از یک نوع سلول."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Building two separate copies of NAND(A, B) instead of sharing N. That uses five NANDs and wastes 4 transistors.",
+    "Wiring P = NAND(A, B) as well, so P and N are the same signal and Y collapses to a constant instead of XOR.",
+    "Forgetting that NAND of a 1 and a 1 is 0: many people trace the gate as if it were AND.",
+    "Trying to use a NOT or AND gate. The mission locks the toolbox to NAND on purpose; tie both inputs of a NAND together to get a NOT."
+   ],
+   "fa": [
+    "ساختن دو نسخهٔ جدا از NAND(A, B) به‌جای اشتراک N. این پنج NAND می‌شود و ۴ ترانزیستور هدر می‌رود.",
+    "وصل‌کردن P = NAND(A, B) هم، که P و N یک سیگنال می‌شوند و Y به‌جای XOR ثابت می‌شود.",
+    "فراموش‌کردن اینکه NAND دو ورودی ۱ برابر ۰ است: خیلی‌ها گیت را مثل AND رد‌گیری می‌کنند.",
+    "تلاش برای استفاده از NOT یا AND. جعبه‌ابزار عمداً به NAND قفل شده؛ دو ورودی NAND را به هم وصل کن تا NOT بگیری."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> L3 asks for a half adder, where the sum is this exact XOR and the carry is a NOT of the shared N. Reusing N there saves a whole gate.",
+    "<b>Contests:</b> <code>a ^ b</code> is 0 exactly when a = b, so XOR-ing every element of an array where all values appear twice except one leaves that lonely value. The same property drives the XOR swap trick.",
+    "<b>Trade-offs:</b> De Morgan's laws (NOT(A AND B) = NOT A OR NOT B) are the tool for converting between gate types; synthesis tools use them to hit the cheapest or fastest mapping."
+   ],
+   "fa": [
+    "<b>بعدی:</b> L3 نیم‌جمع‌کننده می‌خواهد که جمعش همین XOR است و رقم نقلی NOT همان N مشترک است. اشتراک N آنجا یک گیت کامل صرفه‌جویی می‌کند.",
+    "<b>مسابقه‌ها:</b> <code>a ^ b</code> دقیقاً وقتی ۰ است که a = b؛ پس XOR همهٔ عناصر آرایه‌ای که هر مقدارش دوبار آمده جز یکی، همان مقدار تنها را می‌دهد. همین ویژگی پشت ترفند جابه‌جایی با XOR است.",
+    "<b>مبادله‌ها:</b> قوانین دمورگان (NOT(A AND B) = NOT A OR NOT B) ابزار تبدیل بین نوع گیت‌ها هستند؛ ابزارهای سنتز از آن‌ها برای رسیدن به ارزان‌ترین یا سریع‌ترین نگاشت استفاده می‌کنند."
+   ]
+  },
+  "try": {
+   "en": "Using only NAND, build OR (hint: invert each input first, then NAND them). How many transistors does it take compared with the native OR gate at 6? Why might a designer accept the difference anyway?",
+   "fa": "فقط با NAND گیت OR را بساز (راهنمایی: اول هر ورودی را وارون کن و بعد NAND بگیر). نسبت به OR بومی با ۶ ترانزیستور چقدر خرج می‌برد؟ چرا طراح ممکن است این تفاوت را بپذیرد؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How do you turn a NAND gate into a NOT gate?",
+     "fa": "چطور یک گیت NAND را به NOT تبدیل می‌کنی؟"
+    },
+    "o": {
+     "en": [
+      "Connect both inputs to the same signal",
+      "Connect one input to 0",
+      "Add a second NAND after it"
+     ],
+     "fa": [
+      "هر دو ورودی را به یک سیگنال وصل کنی",
+      "یک ورودی را به ۰ وصل کنی",
+      "بعد از آن NAND دومی بگذاری"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "NAND(a, a) = NOT(a AND a) = NOT a. (Tying one input to 1 would also work; tying it to 0 would give a constant 1.)",
+     "fa": "NAND(a, a) = NOT(a AND a) = NOT a. (وصل‌کردن یک ورودی به ۱ هم جواب می‌دهد؛ ولی وصل‌کردن به ۰ همیشه ۱ می‌دهد.)"
+    }
+   },
+   {
+    "q": {
+     "en": "In the four-NAND XOR, what is N when A = 1 and B = 1?",
+     "fa": "در XOR چهار NAND، وقتی A = ۱ و B = ۱ است مقدار N چیست؟"
+    },
+    "o": {
+     "en": [
+      "0, which forces P = Q = 1",
+      "1, which forces P = Q = 0",
+      "It depends on the other gates"
+     ],
+     "fa": [
+      "۰، که P = Q = ۱ را تحمیل می‌کند",
+      "۱، که P = Q = ۰ را تحمیل می‌کند",
+      "به گیت‌های دیگر بستگی دارد"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "N = NAND(1,1) = 0. A NAND with an input of 0 always outputs 1, so P = Q = 1 and Y = NAND(1,1) = 0, as XOR requires.",
+     "fa": "N = NAND(1,1) = 0. NAND با یک ورودی ۰ همیشه ۱ می‌دهد پس P = Q = ۱ و Y = NAND(1,1) = 0، همان‌طور که XOR می‌خواهد."
+    }
+   },
+   {
+    "q": {
+     "en": "Which gate is also universal, so every circuit can be built from it alone?",
+     "fa": "کدام گیت هم جامع است و همهٔ مدارها را می‌شود فقط با آن ساخت؟"
+    },
+    "o": {
+     "en": [
+      "NOR",
+      "AND",
+      "XOR"
+     ],
+     "fa": [
+      "NOR",
+      "AND",
+      "XOR"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "NOR is the mirror image of NAND: NOR(a, a) = NOT a, and NOT plus NOR gives OR and AND. AND or XOR alone cannot make NOT, so they are not universal.",
+     "fa": "NOR تصویر آینه‌ای NAND است: NOR(a, a) = NOT a و با NOT و NOR می‌توان OR و AND ساخت. AND یا XOR تنها نمی‌توانند NOT بسازند پس جامع نیستند."
+    }
+   }
+  ]
+ },
+ "L3": {
+  "why": {
+   "en": [
+    "The half adder is the seed of all arithmetic hardware. Its two outputs encode a general identity: <code>a + b = (a ^ b) + 2·(a &amp; b)</code>. XOR is the sum ignoring carries, AND finds where carries appear, and the shift by one moves them to their column. Programmers use exactly this to add numbers without a <code>+</code> operator, and hardware uses it in every adder.",
+    "A half adder alone cannot chain, because it has no input for an incoming carry. But it is all you need for incrementing, so counters, program counters and address generators are made of half-adder-like cells. Seeing why the half adder falls short is what motivates the full adder of the next mission."
+   ],
+   "fa": [
+    "نیم‌جمع‌کننده بذر همهٔ سخت‌افزار حسابی است. دو خروجی‌اش یک اتحاد کلی را رمز می‌کنند: <code>a + b = (a ^ b) + 2·(a &amp; b)</code>. XOR جمع بدون رقم نقلی است، AND جاهایی را که رقم نقلی پیدا می‌شود می‌یابد و شیفت یک خانه آن‌ها را به ستون درستش می‌برد. برنامه‌نویس‌ها دقیقاً با همین، بدون عملگر <code>+</code> جمع می‌کنند و سخت‌افزار هم در هر جمع‌کننده از آن استفاده می‌کند.",
+    "نیم‌جمع‌کننده تنها نمی‌تواند زنجیر شود چون ورودی‌ای برای رقم نقلی ورودی ندارد. ولی برای افزایش‌دادن (increment) کافی است؛ پس شمارنده‌ها، شمارندهٔ برنامه و مولدهای آدرس از سلول‌هایی شبیه نیم‌جمع‌کننده ساخته می‌شوند. دیدن اینکه نیم‌جمع‌کننده کجا کم می‌آورد انگیزهٔ تمام‌جمع‌کننده در مأموریت بعد است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Count with half adders, and add without +",
+    "fa": "شمردن با نیم‌جمع‌کننده و جمع بدون +"
+   },
+   "steps": {
+    "en": [
+     "Cost: S = XOR (12) and C = AND (6) gives 18 transistors. A NAND-only version shares N = NAND(A,B): the XOR takes 4 NANDs, and C = NAND(N,N) adds one more, 5 × 4 = 20.",
+     "Truth table: 00 → S0 C0; 01 → S1 C0; 10 → S1 C0; 11 → S0 C1. That is binary 0, 1, 1 and 10.",
+     "Incrementer: add 1 to 0111 with a chain of four half adders (every second input is 1 at the lowest column, then the carries). Bit 0: 1+1 → S = 0, C = 1. Bit 1: 1+1 → 0, carry 1. Bit 2: 1+1 → 0, carry 1. Bit 3: 0+1 → S = 1, C = 0. Result 1000 = 8 ✓. Cost: 4 × 18 = 72 transistors.",
+     "The identity at work: 5 + 3. XOR = 101 ^ 011 = 110 (6), AND = 101 &amp; 011 = 001, shifted left = 010 (2). 6 + 2 = 8.",
+     "Repeat while the carry is not 0: 6 + 2 → XOR 100 (4), AND 010 &amp; ... = 010 &amp; 110 = 010, shifted 100 (4); then 4 + 4 → XOR 000, AND 100, shifted 1000 (8); then 8 + 0 = 8. Done after three rounds."
+    ],
+    "fa": [
+     "هزینه: S = XOR (۱۲) و C = AND (۶) یعنی ۱۸ ترانزیستور. نسخهٔ فقط-NAND از N = NAND(A,B) مشترک استفاده می‌کند: XOR چهار NAND می‌گیرد و C = NAND(N,N) یکی دیگر اضافه می‌کند، ۵ × ۴ = ۲۰.",
+     "جدول درستی: ۰۰ ← S۰ C۰؛ ۰۱ ← S۱ C۰؛ ۱۰ ← S۱ C۰؛ ۱۱ ← S۰ C۱. یعنی دودویی ۰، ۱، ۱ و ۱۰.",
+     "افزایش‌دهنده: ۱ را به ۰۱۱۱ با زنجیرهٔ چهار نیم‌جمع‌کننده اضافه کن (در پایین‌ترین ستون ورودی دوم ۱ است و بعد رقم‌های نقلی). بیت ۰: ۱+۱ ← S = ۰، C = ۱. بیت ۱: ۱+۱ ← ۰ و نقلی ۱. بیت ۲: ۱+۱ ← ۰ و نقلی ۱. بیت ۳: ۰+۱ ← S = ۱، C = ۰. نتیجه ۱۰۰۰ = ۸ ✓. هزینه: ۴ × ۱۸ = ۷۲ ترانزیستور.",
+     "اتحاد در عمل: ۵ + ۳. XOR = ۱۰۱ ^ ۰۱۱ = ۱۱۰ (۶)، AND = ۱۰۱ &amp; ۰۱۱ = ۰۰۱ و با یک شیفت به چپ ۰۱۰ (۲). ۶ + ۲ = ۸.",
+     "تا وقتی رقم نقلی ۰ نشده تکرار کن: ۶ + ۲ ← XOR = ۱۰۰ (۴)، AND = ۱۱۰ &amp; ۰۱۰ = ۰۱۰ و با شیفت ۱۰۰ (۴)؛ بعد ۴ + ۴ ← XOR = ۰۰۰، AND = ۱۰۰ و با شیفت ۱۰۰۰ (۸)؛ بعد ۸ + ۰ = ۸. بعد از سه دور تمام شد."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using OR for the sum. OR gives S = 1 for 1+1, but the correct sum bit there is 0 (the 1 goes into the carry).",
+    "Using AND for S and XOR for C: swapping the two outputs is the most common wiring slip, and the lamp labels are easy to misread.",
+    "Building XOR and AND from two separate copies of the inputs instead of wiring each input to both gates: one input dot can feed many gates.",
+    "Trying to use the half adder for the middle bits of a longer addition. It has no carry-in, so an incoming carry has nowhere to go."
+   ],
+   "fa": [
+    "استفاده از OR برای جمع. OR برای ۱+۱ مقدار S = ۱ می‌دهد ولی بیت جمع درست آنجا ۰ است (آن ۱ به رقم نقلی می‌رود).",
+    "استفاده از AND برای S و XOR برای C: جابه‌جا‌کردن دو خروجی شایع‌ترین لغزش سیم‌کشی است و برچسب لامپ‌ها آسان اشتباه خوانده می‌شود.",
+    "ساختن XOR و AND از دو نسخهٔ جدا از ورودی‌ها به‌جای وصل‌کردن هر ورودی به هر دو گیت: یک نقطهٔ ورودی می‌تواند چند گیت را تغذیه کند.",
+    "تلاش برای استفاده از نیم‌جمع‌کننده در بیت‌های میانی یک جمع بلندتر. ورودی رقم نقلی ندارد و رقم نقلی ورودی جایی برای رفتن ندارد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> L4 fixes the missing carry-in by combining two half adders and an OR, and B3 in the sequential era uses an incrementer as the heart of a counter.",
+    "<b>Contests:</b> the loop <code>while (b) { c = (a &amp; b) &lt;&lt; 1; a ^= b; b = c; }</code> adds integers using only XOR, AND and shifts. It also shows that the carry may need up to the number of bits in rounds to settle: the same worst case a ripple-carry adder has in hardware.",
+    "<b>Architecture:</b> hardware 'increment' units are cheaper than full adders, which is why a program counter uses one rather than a general adder."
+   ],
+   "fa": [
+    "<b>بعدی:</b> L4 با ترکیب دو نیم‌جمع‌کننده و یک OR ورودی رقم نقلی گمشده را درست می‌کند و B3 در دوران ترتیبی از یک افزایش‌دهنده در دل شمارنده استفاده می‌کند.",
+    "<b>مسابقه‌ها:</b> حلقهٔ <code>while (b) { c = (a &amp; b) &lt;&lt; 1; a ^= b; b = c; }</code> اعداد صحیح را فقط با XOR، AND و شیفت جمع می‌کند. همچنین نشان می‌دهد رقم نقلی ممکن است تا تعداد بیت‌ها دور برای جا افتادن لازم داشته باشد: همان بدترین حالتِ جمع‌کنندهٔ ripple-carry در سخت‌افزار.",
+    "<b>معماری:</b> واحد «افزایش» سخت‌افزاری ارزان‌تر از تمام‌جمع‌کننده است؛ برای همین شمارندهٔ برنامه از آن استفاده می‌کند نه از یک جمع‌کنندهٔ عمومی."
+   ]
+  },
+  "try": {
+   "en": "Chain a half adder's S output into a second half adder together with a third bit. Does this add three bits correctly? Test 1+1+1 and find where it breaks; that gap is exactly what the full adder repairs.",
+   "fa": "خروجی S یک نیم‌جمع‌کننده را همراه یک بیت سوم به نیم‌جمع‌کنندهٔ دوم بده. آیا سه بیت را درست جمع می‌کند؟ ۱+۱+۱ را امتحان کن و ببین کجا خراب می‌شود؛ همان شکافی که تمام‌جمع‌کننده پر می‌کند."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What do S and C show for inputs A = 1, B = 1?",
+     "fa": "برای ورودی A = ۱ و B = ۱، خروجی‌های S و C چه نشان می‌دهند؟"
+    },
+    "o": {
+     "en": [
+      "S = 0, C = 1",
+      "S = 1, C = 0",
+      "S = 1, C = 1"
+     ],
+     "fa": [
+      "S = ۰، C = ۱",
+      "S = ۱، C = ۰",
+      "S = ۱، C = ۱"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "1 + 1 = 10 in binary: the written digit S is 0 and the carry C is 1.",
+     "fa": "۱ + ۱ در دودویی ۱۰ است: رقم نوشته‌شده S برابر ۰ و رقم نقلی C برابر ۱ است."
+    }
+   },
+   {
+    "q": {
+     "en": "Using the identity a + b = (a ^ b) + 2(a &amp; b), what is 6 + 7?",
+     "fa": "با اتحاد a + b = (a ^ b) + 2(a &amp; b)، حاصل ۶ + ۷ چیست؟"
+    },
+    "o": {
+     "en": [
+      "1 + 12 = 13",
+      "0 + 13 = 13",
+      "1 + 6 = 7"
+     ],
+     "fa": [
+      "۱ + ۱۲ = ۱۳",
+      "۰ + ۱۳ = ۱۳",
+      "۱ + ۶ = ۷"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "6 ^ 7 = 110 ^ 111 = 001 (1) and 6 &amp; 7 = 110 (6), doubled is 12. 1 + 12 = 13, and indeed 6 + 7 = 13.",
+     "fa": "۶ ^ ۷ = ۱۱۰ ^ ۱۱۱ = ۰۰۱ (۱) و ۶ &amp; ۷ = ۱۱۰ (۶) که دو برابرش ۱۲ است. ۱ + ۱۲ = ۱۳ و واقعاً ۶ + ۷ = ۱۳."
+    }
+   }
+  ]
+ },
+ "L5": {
+  "why": {
+   "en": [
+    "The multiplexer is how hardware makes a decision. In a CPU a mux decides which register feeds the ALU, whether the next instruction address is <code>PC + 1</code> or a jump target, and whether a result comes from memory or from the ALU. Every <code>if</code> in your program ends up, at the lowest level, as a mux steering one of two values.",
+    "FPGAs show how universal it is: their basic building block, the look-up table, is just a small memory read through a tree of muxes. A 4-input LUT stores 16 bits and uses its 4 inputs as selectors, so it can compute <i>any</i> function of 4 variables. In software and security the same selection appears as branchless code, used in cryptography so that timing does not depend on secret data."
+   ],
+   "fa": [
+    "مولتی‌پلکسر روش تصمیم‌گرفتن در سخت‌افزار است. در CPU یک مولتی‌پلکسر تعیین می‌کند کدام ثبات به ALU برود، آدرس دستور بعد <code>PC + 1</code> باشد یا مقصد پرش، و نتیجه از حافظه بیاید یا از ALU. هر <code>if</code> در برنامه‌ات در پایین‌ترین سطح به یک مولتی‌پلکسر تبدیل می‌شود که یکی از دو مقدار را انتخاب می‌کند.",
+    "FPGAها نشان می‌دهند چقدر فراگیر است: بلوک پایه‌شان، جدول جست‌وجو (LUT)، فقط حافظهٔ کوچکی است که از طریق درختی از مولتی‌پلکسرها خوانده می‌شود. یک LUT چهارورودی ۱۶ بیت ذخیره می‌کند و ۴ ورودی‌اش را انتخاب‌گر می‌کند، پس هر تابعی از ۴ متغیر را می‌تواند حساب کند. در نرم‌افزار و امنیت همین انتخاب به‌صورت کد بدون شاخه دیده می‌شود که در رمزنگاری استفاده می‌شود تا زمان اجرا به دادهٔ محرمانه بستگی نداشته باشد."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Trace a mux, then rebuild it from NANDs",
+    "fa": "رد‌گیری مولتی‌پلکسر و ساخت دوبارهٔ آن از NAND"
+   },
+   "steps": {
+    "en": [
+     "Formula: Y = (A · NOT S) + (B · S). Gates: one NOT (2), two AND (2 × 6), one OR (6) = 20 transistors.",
+     "Case A = 1, B = 0, S = 0: NOT S = 1; A·NOT S = 1; B·S = 0; Y = 1 + 0 = 1. S = 0 selected A, and A = 1 ✓.",
+     "Same data with S = 1: NOT S = 0; A·NOT S = 0; B·S = 0·1 = 0; Y = 0. Now S selects B, and B = 0 ✓.",
+     "NAND-only version: nS = NAND(S,S); P = NAND(A, nS); Q = NAND(B, S); Y = NAND(P, Q). Four NANDs = 16 transistors, cheaper than the 20 above, because NAND-NAND is an AND-OR in disguise.",
+     "Scale: a 4-to-1 mux is three 2-to-1 muxes (two in the first layer, one to choose between them), and in general 2^n inputs need 2^n − 1 two-way muxes. An 8-way choice costs 7 × 20 = 140 transistors with the gate version."
+    ],
+    "fa": [
+     "فرمول: Y = (A · NOT S) + (B · S). گیت‌ها: یک NOT (۲)، دو AND (۲ × ۶)، یک OR (۶) = ۲۰ ترانزیستور.",
+     "حالت A = ۱، B = ۰، S = ۰: NOT S = ۱؛ A·NOT S = ۱؛ B·S = ۰؛ Y = ۱ + ۰ = ۱. S = ۰ ورودی A را انتخاب کرد و A = ۱ ✓.",
+     "همین داده با S = ۱: NOT S = ۰؛ A·NOT S = ۰؛ B·S = ۰·۱ = ۰؛ Y = ۰. حالا S ورودی B را انتخاب می‌کند و B = ۰ ✓.",
+     "نسخهٔ فقط-NAND: nS = NAND(S,S)؛ P = NAND(A, nS)؛ Q = NAND(B, S)؛ Y = NAND(P, Q). چهار NAND = ۱۶ ترانزیستور، ارزان‌تر از ۲۰ بالا، چون NAND-NAND همان AND-OR در لباس مبدل است.",
+     "مقیاس: مولتی‌پلکسر ۴ به ۱ سه مولتی‌پلکسر ۲ به ۱ است (دو تا در لایهٔ اول و یکی برای انتخاب بین آن‌ها) و به‌طور کلی ۲^n ورودی به ۲^n − ۱ مولتی‌پلکسر دوحالته نیاز دارد. انتخاب ۸ حالته با نسخهٔ گیتی ۷ × ۲۰ = ۱۴۰ ترانزیستور می‌شود."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Swapping the selector polarity: S = 0 must pick A and S = 1 must pick B. The checker catches it on every row where A ≠ B.",
+    "Forgetting the NOT on S. Both AND gates then open together when S = 1, and Y becomes A OR B instead of B.",
+    "Using OR/AND without the NOT and thinking of the mux as a simple 'A AND B'. A mux never combines data; it only forwards one input.",
+    "Feeding S into only one of the two AND gates, leaving the other branch always enabled."
+   ],
+   "fa": [
+    "جابه‌جا‌کردن قطبیت انتخاب‌گر: S = ۰ باید A را بردارد و S = ۱ باید B را. بررسی‌کننده در هر سطری که A ≠ B باشد این را می‌گیرد.",
+    "فراموش‌کردن NOT روی S. آن‌وقت وقتی S = ۱ هر دو AND با هم باز می‌شوند و Y به‌جای B می‌شود A OR B.",
+    "استفاده از OR/AND بدون NOT و فکر‌کردن به مولتی‌پلکسر مثل «A AND B». مولتی‌پلکسر داده‌ها را ترکیب نمی‌کند؛ فقط یک ورودی را عبور می‌دهد.",
+    "دادن S فقط به یکی از دو AND و رها‌کردن شاخهٔ دیگر که همیشه فعال می‌ماند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> the register in B2 is a flip-flop with a mux in front of D (load or hold), and the CPU lab's operand and ALU selection are the same cell at a larger scale.",
+    "<b>Contests:</b> the branchless select <code>b ^ ((a ^ b) &amp; −s)</code> with s being 0 or 1 means the same as <code>s ? a : b</code>: when s = 1 the mask <code>−s</code> is all ones and the result is a; when s = 0 the mask is all zeros and the result is b.",
+    "<b>Security:</b> comparing or selecting secrets with <code>if</code> can leak them through timing. Constant-time cryptographic code replaces such branches with mask-and-select, the software twin of this circuit."
+   ],
+   "fa": [
+    "<b>بعدی:</b> ثبات در B2 یک فلیپ‌فلاپ با یک مولتی‌پلکسر جلوی D است (بارگذاری یا نگه‌داشتن)، و انتخاب عملوند و ALU در آزمایشگاه CPU همین سلول در مقیاس بزرگ‌تر است.",
+    "<b>مسابقه‌ها:</b> انتخاب بدون شاخهٔ <code>b ^ ((a ^ b) &amp; −s)</code> وقتی s برابر ۰ یا ۱ است همان <code>s ? a : b</code> است: وقتی s = ۱ ماسک <code>−s</code> همه یک است و نتیجه a می‌شود؛ وقتی s = ۰ ماسک همه صفر است و نتیجه b.",
+    "<b>امنیت:</b> مقایسه یا انتخاب رازها با <code>if</code> می‌تواند از راه زمان اجرا نشت کند. کد رمزنگاری زمان‌ثابت این شاخه‌ها را با ماسک-و-انتخاب عوض می‌کند، همتای نرم‌افزاری همین مدار."
+   ]
+  },
+  "try": {
+   "en": "Build a 4-to-1 mux from three of your 2-to-1 muxes (you can put the finished mux in a block if you like). How many transistors in total, and which selector bit goes to the first layer?",
+   "fa": "یک مولتی‌پلکسر ۴ به ۱ از سه مولتی‌پلکسر ۲ به ۱ بساز (اگر خواستی مولتی‌پلکسر تمام‌شده را در یک بلوک بگذار). در مجموع چند ترانزیستور می‌شود و کدام بیت انتخاب‌گر به لایهٔ اول می‌رود؟"
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How many 2-to-1 muxes make an 8-to-1 mux?",
+     "fa": "یک مولتی‌پلکسر ۸ به ۱ از چند مولتی‌پلکسر ۲ به ۱ ساخته می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "7",
+      "8",
+      "3"
+     ],
+     "fa": [
+      "۷",
+      "۸",
+      "۳"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "4 muxes in the first layer, 2 in the second, 1 in the last: 4 + 2 + 1 = 7, which is 2^3 − 1.",
+     "fa": "۴ مولتی‌پلکسر در لایهٔ اول، ۲ در دوم و ۱ در آخر: ۴ + ۲ + ۱ = ۷ که همان ۲^۳ − ۱ است."
+    }
+   },
+   {
+    "q": {
+     "en": "In the AND-OR mux, what goes wrong if you forget the NOT on S?",
+     "fa": "در مولتی‌پلکسر AND-OR، اگر NOT روی S را فراموش کنی چه می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "When S = 1 both AND gates are open, so Y = A OR B",
+      "The circuit becomes slower but still correct",
+      "Y is always 0"
+     ],
+     "fa": [
+      "وقتی S = ۱ هر دو AND باز است پس Y = A OR B",
+      "مدار کندتر می‌شود ولی درست می‌ماند",
+      "Y همیشه ۰ است"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Without NOT S both ANDs use S directly: with S = 0 both are closed (Y = 0 regardless of A), with S = 1 both are open. Selection needs exactly one branch open at a time.",
+     "fa": "بدون NOT S هر دو AND مستقیم S را می‌گیرند: با S = ۰ هر دو بسته‌اند (Y بدون توجه به A برابر ۰ است) و با S = ۱ هر دو باز. انتخاب لازم دارد در هر لحظه دقیقاً یک شاخه باز باشد."
+    }
+   },
+   {
+    "q": {
+     "en": "A mux with S = 1, A = 1, B = 0 outputs what?",
+     "fa": "مولتی‌پلکسری با S = ۱، A = ۱ و B = ۰ چه خروجی‌ای دارد؟"
+    },
+    "o": {
+     "en": [
+      "0",
+      "1",
+      "It depends on the previous output"
+     ],
+     "fa": [
+      "۰",
+      "۱",
+      "به خروجی قبلی بستگی دارد"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "S = 1 selects B, which is 0. A is simply ignored. A mux has no memory: its output depends only on current inputs.",
+     "fa": "S = ۱ ورودی B را انتخاب می‌کند که ۰ است. A کاملاً نادیده گرفته می‌شود. مولتی‌پلکسر حافظه ندارد: خروجی‌اش فقط به ورودی‌های فعلی بستگی دارد."
+    }
+   }
+  ]
+ },
+ "L6": {
+  "why": {
+   "en": [
+    "Decoders turn a number into a place. Every memory chip uses one: the address bits are decoded so that exactly one row of storage cells is selected, and a computer with a 10-bit address (1024 locations) needs a 10-to-1024 decoder or a layered version of it. The same idea chooses which device on a bus answers when the CPU talks to an address range, and which register receives a write.",
+    "In a CPU the control unit decodes the opcode into one-hot control lines: line 2 lights up and the ALU adds, line 5 lights up and a jump is taken. One-hot signals are easy to combine with AND gates, which is why even large processors keep a decoder stage. In software the same shape appears as the <code>switch</code> statement and as one-hot encoding for classification labels."
+   ],
+   "fa": [
+    "دیکودرها یک عدد را به یک مکان تبدیل می‌کنند. هر تراشهٔ حافظه از آن استفاده می‌کند: بیت‌های آدرس رمزگشایی می‌شوند تا دقیقاً یک ردیف از سلول‌های ذخیره انتخاب شود، و رایانه‌ای با آدرس ۱۰ بیتی (۱۰۲۴ خانه) به یک دیکودر ۱۰ به ۱۰۲۴ یا نسخهٔ لایه‌لایه‌اش نیاز دارد. همین ایده تعیین می‌کند وقتی CPU به یک بازهٔ آدرس می‌نویسد کدام دستگاه روی گذرگاه جواب بدهد و کدام ثبات نوشته شود.",
+    "در CPU واحد کنترل کد عمل را به خطوط کنترل یک‌داغ (one-hot) رمزگشایی می‌کند: خط ۲ روشن می‌شود و ALU جمع می‌کند، خط ۵ روشن می‌شود و پرش انجام می‌شود. سیگنال‌های one-hot با گیت‌های AND راحت ترکیب می‌شوند و برای همین حتی پردازنده‌های بزرگ هم مرحلهٔ دیکودر دارند. در نرم‌افزار همین شکل در دستور <code>switch</code> و رمزگذاری one-hot برچسب‌های دسته‌بندی دیده می‌شود."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Decode 10 and count the cost",
+    "fa": "رمزگشایی ۱۰ و شمارش هزینه"
+   },
+   "steps": {
+    "en": [
+     "Reference wiring: Y0 = NOR(A1, A0); Y1 = (NOT A1) AND A0; Y2 = A1 AND (NOT A0); Y3 = A1 AND A0. Note A1 is the high bit, so A1A0 = 10 means the number 2.",
+     "Gates: 2 NOT (4) + 3 AND (18) + 1 NOR (4) = 26 transistors. Y0 uses NOR because NOT A1 AND NOT A0 = NOR(A1, A0), which saves the two inverters.",
+     "Input A1A0 = 10: Y0 = NOR(1,0) = 0; Y1 = NOT 1 AND 0 = 0·0 = 0; Y2 = 1 AND NOT 0 = 1·1 = 1; Y3 = 1 AND 0 = 0. Only Y2 is lit ✓.",
+     "Scale up: a 3-to-8 decoder has 8 outputs, each an AND of three (possibly inverted) bits, so 3 bits address 8 lines and 10 bits address 1024.",
+     "A decoder plus an OR can build any function. Majority of three (mission L7) is true on the numbers 3, 5, 6 and 7, so OR the decoder lines Y3, Y5, Y6, Y7. This is how read-only memories and look-up tables work."
+    ],
+    "fa": [
+     "سیم‌کشی مرجع: Y0 = NOR(A1, A0)؛ Y1 = (NOT A1) AND A0؛ Y2 = A1 AND (NOT A0)؛ Y3 = A1 AND A0. توجه کن A1 بیت بالاست پس A1A0 = ۱۰ یعنی عدد ۲.",
+     "گیت‌ها: ۲ NOT (۴) + ۳ AND (۱۸) + ۱ NOR (۴) = ۲۶ ترانزیستور. Y0 از NOR استفاده می‌کند چون NOT A1 AND NOT A0 = NOR(A1, A0) و دو وارونگر صرفه‌جویی می‌شود.",
+     "ورودی A1A0 = ۱۰: Y0 = NOR(1,0) = 0؛ Y1 = NOT 1 AND 0 = 0·0 = 0؛ Y2 = 1 AND NOT 0 = 1·1 = 1؛ Y3 = 1 AND 0 = 0. فقط Y2 روشن است ✓.",
+     "بزرگ‌تر کنیم: دیکودر ۳ به ۸ هشت خروجی دارد که هرکدام AND سه بیت (با وارونگی احتمالی) است؛ پس ۳ بیت ۸ خط را آدرس می‌دهد و ۱۰ بیت ۱۰۲۴ خط را.",
+     "دیکودر به‌اضافهٔ OR هر تابعی را می‌سازد. اکثریت سه‌تایی (مأموریت L7) روی اعداد ۳، ۵، ۶ و ۷ درست است؛ پس خطوط Y3، Y5، Y6، Y7 را OR کن. حافظه‌های فقط‌خواندنی و جدول‌های جست‌وجو همین‌طور کار می‌کنند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Treating A0 as the high bit. The mission defines A1 as the most significant bit, so 10 lights Y2, not Y1.",
+    "Forgetting a NOT: Y1 = A1' AND A0 needs the inverted A1; using plain A1 AND A0 gives Y3's function again.",
+    "Building Y0 as NOT(A1 AND A0). That is true for 3 of 4 inputs, not just 00; the output must be an AND of <i>both</i> inverted bits (or a NOR).",
+    "Checking only the lamp you expect to light. A decoder must also keep the <i>other</i> three dark; look at all four outputs in every row."
+   ],
+   "fa": [
+    "در نظر‌گرفتن A0 به‌عنوان بیت بالا. مأموریت A1 را پربارزش‌ترین بیت می‌داند پس ۱۰ خط Y2 را روشن می‌کند نه Y1.",
+    "فراموش‌کردن یک NOT: Y1 = A1' AND A0 به A1 وارون‌شده نیاز دارد؛ A1 AND A0 ساده دوباره تابع Y3 را می‌دهد.",
+    "ساختن Y0 به‌صورت NOT(A1 AND A0). آن برای ۳ ورودی از ۴ ورودی درست است نه فقط ۰۰؛ خروجی باید AND <i>هر دو</i> بیت وارون‌شده (یا یک NOR) باشد.",
+    "فقط لامپی را که انتظار داری روشن شود بررسی‌کردن. دیکودر باید سه خط <i>دیگر</i> را هم خاموش نگه دارد؛ در هر سطر هر چهار خروجی را ببین."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> in the CPU lab the opcode decoder is a larger version of this cell; the demux (decoder + data input) is also how a register file picks the destination register.",
+    "<b>Contests:</b> one-hot encoding turns <code>1 &lt;&lt; k</code> into a decoder in code. Bitmask dynamic programming and subset enumeration use exactly this: the number k becomes the set containing only element k.",
+    "<b>Hardware trade-off:</b> a flat 10-to-1024 decoder needs 1024 ten-input ANDs; real chips split it into two 5-to-32 decoders and AND their outputs, trading one extra gate level for far fewer gates."
+   ],
+   "fa": [
+    "<b>بعدی:</b> در آزمایشگاه CPU دیکودر کد عمل نسخهٔ بزرگ‌تر همین سلول است؛ دی‌مولتی‌پلکسر (دیکودر به‌علاوهٔ ورودی داده) هم همان است که مجموعهٔ ثبات‌ها با آن ثبات مقصد را انتخاب می‌کند.",
+    "<b>مسابقه‌ها:</b> رمزگذاری one-hot عبارت <code>1 &lt;&lt; k</code> را به یک دیکودر در کد تبدیل می‌کند. برنامه‌ریزی پویای ماسکی و شمارش زیرمجموعه‌ها دقیقاً از همین استفاده می‌کنند: عدد k به مجموعه‌ای تبدیل می‌شود که فقط عنصر k را دارد.",
+    "<b>مبادلهٔ سخت‌افزاری:</b> دیکودر تخت ۱۰ به ۱۰۲۴ به ۱۰۲۴ گیت AND ده‌ورودی نیاز دارد؛ تراشه‌های واقعی آن را به دو دیکودر ۵ به ۳۲ می‌شکنند و خروجی‌هایشان را AND می‌کنند، که با یک لایهٔ گیت بیشتر تعداد گیت‌ها را بسیار کم می‌کند."
+   ]
+  },
+  "try": {
+   "en": "Predict the transistor count of a 3-to-8 decoder built the same way (3 inverters, then 8 three-input ANDs, where one 3-input AND costs two 2-input ANDs). Then reason about why the count grows so fast with n.",
+   "fa": "هزینهٔ یک دیکودر ۳ به ۸ را که همین‌طور ساخته شود پیش‌بینی کن (۳ وارونگر و بعد ۸ گیت AND سه‌ورودی که هر AND سه‌ورودی معادل دو AND دوورودی است). بعد فکر کن چرا هزینه با n این‌قدر سریع رشد می‌کند."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Which output lights when A1A0 = 11?",
+     "fa": "وقتی A1A0 = ۱۱ است کدام خروجی روشن می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "Y3",
+      "Y2",
+      "All outputs"
+     ],
+     "fa": [
+      "Y3",
+      "Y2",
+      "همهٔ خروجی‌ها"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "11 in binary is 3, and a decoder lights exactly the line with that number: Y3 = A1 AND A0.",
+     "fa": "۱۱ دودویی برابر ۳ است و دیکودر دقیقاً خطی را روشن می‌کند که شمارهٔ آن عدد را دارد: Y3 = A1 AND A0."
+    }
+   },
+   {
+    "q": {
+     "en": "How many address bits does a decoder need to select one of 256 memory rows?",
+     "fa": "یک دیکودر برای انتخاب یکی از ۲۵۶ ردیف حافظه به چند بیت آدرس نیاز دارد؟"
+    },
+    "o": {
+     "en": [
+      "8",
+      "16",
+      "256"
+     ],
+     "fa": [
+      "۸",
+      "۱۶",
+      "۲۵۶"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "2^8 = 256, so 8 bits give 256 distinct codes. The number of outputs doubles with every extra input bit.",
+     "fa": "۲^۸ = ۲۵۶ پس ۸ بیت ۲۵۶ کد متمایز می‌دهد. با هر بیت ورودی اضافه، تعداد خروجی‌ها دو برابر می‌شود."
+    }
+   },
+   {
+    "q": {
+     "en": "Why can Y0 use a single NOR gate instead of NOT, NOT and AND?",
+     "fa": "چرا Y0 می‌تواند به‌جای NOT، NOT و AND فقط یک گیت NOR داشته باشد؟"
+    },
+    "o": {
+     "en": [
+      "NOR(A1, A0) = NOT A1 AND NOT A0 (De Morgan)",
+      "NOR is always faster than AND",
+      "Because Y0 is the least important output"
+     ],
+     "fa": [
+      "NOR(A1, A0) = NOT A1 AND NOT A0 (دمورگان)",
+      "NOR همیشه سریع‌تر از AND است",
+      "چون Y0 کم‌اهمیت‌ترین خروجی است"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "NOR is 1 only when both inputs are 0, exactly the condition for number 00. One 4-transistor gate replaces 2 + 2 + 6 = 10.",
+     "fa": "NOR فقط وقتی هر دو ورودی ۰ باشند ۱ است، دقیقاً شرط عدد ۰۰. یک گیت ۴ ترانزیستوری جای ۲ + ۲ + ۶ = ۱۰ ترانزیستور را می‌گیرد."
+    }
+   }
+  ]
+ },
+ "L7": {
+  "why": {
+   "en": [
+    "Majority voting is the oldest trick for making unreliable parts reliable. In triple modular redundancy, three copies of a unit compute the same result and a majority gate picks the answer, so one failed copy is simply outvoted. Spacecraft and safety-critical controllers use this idea, and radiation-hardened chips often apply it to single flip-flops.",
+    "Majority is also hidden inside arithmetic: the carry out of a full adder (mission L4) is exactly the majority of its three inputs. In software the idea appears in the Boyer-Moore majority-vote algorithm and in median filters, where taking a median of three samples kills a single noise spike. For single bits, the median of three is the majority."
+   ],
+   "fa": [
+    "رأی اکثریت قدیمی‌ترین ترفند برای قابل‌اعتمادکردن قطعات غیرقابل‌اعتماد است. در افزونگی سه‌گانهٔ ماژولی (TMR) سه نسخه از یک واحد یک نتیجه را حساب می‌کنند و یک گیت اکثریت جواب را برمی‌گزیند؛ پس یک نسخهٔ خراب به‌سادگی رأی کم می‌آورد. فضاپیماها و کنترل‌کننده‌های حساس به ایمنی از این ایده استفاده می‌کنند و تراشه‌های مقاوم در برابر پرتو اغلب آن را روی تک فلیپ‌فلاپ‌ها به کار می‌برند.",
+    "اکثریت در دل حساب هم پنهان است: رقم نقلی خروجی تمام‌جمع‌کننده (مأموریت L4) دقیقاً اکثریت سه ورودی‌اش است. در نرم‌افزار این ایده در الگوریتم رأی اکثریت بویر-مور و در فیلترهای میانه دیده می‌شود، جایی که میانهٔ سه نمونه یک جهش نویز را از بین می‌برد. برای بیت‌های تکی میانهٔ سه مقدار همان اکثریت است."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "From the truth table to 24 transistors",
+    "fa": "از جدول درستی تا ۲۴ ترانزیستور"
+   },
+   "steps": {
+    "en": [
+     "Truth table rows with 1: 011, 101, 110, 111. The textbook method writes one AND per row and ORs them: 4 ANDs of 3 inputs, with inverters. That is big.",
+     "Simplify: the rows pair up. Majority = AB + AC + BC, because any two 1s are enough: three AND (18) + two OR (12) = 30 transistors.",
+     "Better: AB + C(A + B). If A and B are both 1 we are done; otherwise C must be 1 and exactly one of A, B must be 1. Gates: AND(A,B) 6, OR(A,B) 6, AND(C, OR) 6, final OR 6 = 24 transistors.",
+     "Test A = 1, B = 0, C = 1: AB = 0; A + B = 1; C·1 = 1; Y = 0 + 1 = 1 ✓. Test A = 0, B = 0, C = 1: AB = 0; A + B = 0; C·0 = 0; Y = 0 ✓.",
+     "Fault tolerance in numbers: three copies read 1, 0, 1. Majority outputs 1 even though one copy is wrong. If two copies fail the same way, the vote is wrong, so TMR protects against exactly one fault."
+    ],
+    "fa": [
+     "سطرهای جدول درستی که ۱ دارند: ۰۱۱، ۱۰۱، ۱۱۰، ۱۱۱. روش کتابی برای هر سطر یک AND می‌نویسد و OR می‌گیرد: ۴ گیت AND سه‌ورودی به‌علاوهٔ وارونگرها. این بزرگ است.",
+     "ساده‌سازی: سطرها جفت می‌شوند. اکثریت = AB + AC + BC چون هر دو ۱ کافی است: سه AND (۱۸) + دو OR (۱۲) = ۳۰ ترانزیستور.",
+     "بهتر: AB + C(A + B). اگر A و B هر دو ۱ باشند کار تمام است؛ وگرنه C باید ۱ باشد و دقیقاً یکی از A و B باید ۱ باشد. گیت‌ها: AND(A,B) ۶، OR(A,B) ۶، AND(C, OR) ۶، OR نهایی ۶ = ۲۴ ترانزیستور.",
+     "آزمون A = ۱، B = ۰، C = ۱: AB = ۰؛ A + B = ۱؛ C·۱ = ۱؛ Y = ۰ + ۱ = ۱ ✓. آزمون A = ۰، B = ۰، C = ۱: AB = ۰؛ A + B = ۰؛ C·۰ = ۰؛ Y = ۰ ✓.",
+     "تحمل خطا با عدد: سه نسخه ۱، ۰، ۱ می‌خوانند. اکثریت با اینکه یک نسخه غلط است ۱ می‌دهد. اگر دو نسخه به یک شکل خراب شوند رأی غلط می‌شود؛ پس TMR دقیقاً در برابر یک خطا محافظت می‌کند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Writing only AB + BC and forgetting AC. The input A = 1, B = 0, C = 1 then wrongly gives 0.",
+    "Confusing 'at least two' with 'exactly two' and reaching for XOR. Exactly-two is false for 111, but majority must be true there.",
+    "Using OR for everything (A + B + C), which is 'at least one': the lamp lights for 100 where it must stay dark.",
+    "Skipping the simplification step and giving up on the transistor budget. Compare your first design (30 or more) with the clever 24."
+   ],
+   "fa": [
+    "نوشتن فقط AB + BC و فراموش‌کردن AC. آن‌وقت ورودی A = ۱، B = ۰، C = ۱ به‌اشتباه ۰ می‌دهد.",
+    "خلط «دست‌کم دو» با «دقیقاً دو» و رفتن سراغ XOR. «دقیقاً دو» برای ۱۱۱ نادرست است ولی اکثریت آنجا باید درست باشد.",
+    "استفاده از OR برای همه چیز (A + B + C) که یعنی «دست‌کم یک»: لامپ برای ۱۰۰ روشن می‌شود در حالی‌که باید خاموش بماند.",
+    "رد‌کردن مرحلهٔ ساده‌سازی و غفلت از بودجهٔ ترانزیستور. اولین طرحت (۳۰ یا بیشتر) را با نسخهٔ ۲۴ تایی هوشمندانه مقایسه کن."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> L4's carry logic is this circuit, and L8 builds a larger decision from XNOR and AND the same way: write a rule, then shrink it.",
+    "<b>Contests:</b> the Boyer-Moore majority algorithm finds an element that appears more than half the time in one pass and O(1) memory: keep a candidate and a counter, add 1 for a match, subtract 1 otherwise. Bitwise, majority of three numbers is <code>(a &amp; b) | (c &amp; (a | b))</code>.",
+    "<b>Robotics and signals:</b> a median-of-three filter is the majority function on every bit, and a standard way to reject a single wrong sensor reading."
+   ],
+   "fa": [
+    "<b>بعدی:</b> منطق رقم نقلی در L4 همین مدار است و L8 تصمیم بزرگ‌تری را از XNOR و AND به همین شکل می‌سازد: یک قاعده بنویس و بعد کوچکش کن.",
+    "<b>مسابقه‌ها:</b> الگوریتم اکثریت بویر-مور عنصری را که بیش از نیمی از موارد ظاهر شده در یک گذر و با حافظهٔ O(1) پیدا می‌کند: یک نامزد و یک شمارنده نگه دار، با تطابق یکی اضافه و در غیر این صورت یکی کم کن. به‌صورت بیتی، اکثریت سه عدد <code>(a &amp; b) | (c &amp; (a | b))</code> است.",
+    "<b>رباتیک و سیگنال:</b> فیلتر میانهٔ سه‌تایی همان تابع اکثریت روی هر بیت است و راه استانداردی برای دورانداختن یک خوانش غلط حسگر."
+   ]
+  },
+  "try": {
+   "en": "Make a 5-input version in your head: at least 3 of 5 switches on. How many truth-table rows are 1? Explain why a plain AND-of-pairs approach explodes in size, and what a cleverer structure might use instead.",
+   "fa": "نسخهٔ ۵ ورودی را در ذهن بساز: دست‌کم ۳ تا از ۵ کلید روشن. چند سطر جدول درستی ۱ است؟ توضیح بده چرا روش AND-جفت‌ها اندازه‌اش منفجر می‌شود و ساختار هوشمندانه‌تر چه می‌تواند جایگزین کند."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "Three redundant units output 1, 1, 0. What does a majority gate output, and how many faults can TMR survive?",
+     "fa": "سه واحد افزونه ۱، ۱، ۰ را خروجی می‌دهند. گیت اکثریت چه خروجی می‌دهد و TMR در برابر چند خطا جان سالم به در می‌برد؟"
+    },
+    "o": {
+     "en": [
+      "1, one fault",
+      "1, two faults",
+      "0, one fault"
+     ],
+     "fa": [
+      "۱، یک خطا",
+      "۱، دو خطا",
+      "۰، یک خطا"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Two of three say 1, so the output is 1. If two units were wrong in the same way the vote would be wrong, so a single fault is the guarantee.",
+     "fa": "دو تا از سه تا ۱ می‌گویند پس خروجی ۱ است. اگر دو واحد به یک شکل غلط باشند رأی غلط می‌شود؛ پس تضمین فقط برای یک خطاست."
+    }
+   },
+   {
+    "q": {
+     "en": "Which of these is NOT equal to the majority of A, B, C?",
+     "fa": "کدام‌یک با اکثریت A، B، C برابر نیست؟"
+    },
+    "o": {
+     "en": [
+      "AB + C",
+      "AB + AC + BC",
+      "AB + C(A + B)"
+     ],
+     "fa": [
+      "AB + C",
+      "AB + AC + BC",
+      "AB + C(A + B)"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "AB + C is 1 for A = 0, B = 0, C = 1, where only one input is on. The other two forms are correct versions of 'at least two'.",
+     "fa": "AB + C برای A = ۰، B = ۰، C = ۱ مقدار ۱ می‌دهد که فقط یک ورودی روشن است. دو شکل دیگر نسخه‌های درست «دست‌کم دو» هستند."
+    }
+   },
+   {
+    "q": {
+     "en": "The carry-out of a full adder with inputs A, B, Cin equals which function?",
+     "fa": "رقم نقلی خروجی تمام‌جمع‌کننده با ورودی‌های A، B و Cin کدام تابع است؟"
+    },
+    "o": {
+     "en": [
+      "Majority(A, B, Cin)",
+      "XOR(A, B, Cin)",
+      "AND(A, B, Cin)"
+     ],
+     "fa": [
+      "Majority(A, B, Cin)",
+      "XOR(A, B, Cin)",
+      "AND(A, B, Cin)"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "A carry appears when at least two of the three bits are 1 (their sum is 2 or 3). XOR of the three gives the sum bit, not the carry.",
+     "fa": "وقتی دست‌کم دو بیت از سه بیت ۱ باشند (مجموع ۲ یا ۳) رقم نقلی پیدا می‌شود. XOR سه ورودی بیت جمع را می‌دهد نه رقم نقلی را."
+    }
+   }
+  ]
+ },
+ "L8": {
+  "why": {
+   "en": [
+    "Comparison is behind every <code>if (a &lt; b)</code>, every sort, every loop that stops at a limit, and every search. In a CPU the compare instruction is really a subtraction whose result is thrown away, keeping only the flags. Dedicated comparator circuits also appear in caches (does this tag match the address?), in priority arbiters and in routers (is this address inside a range?).",
+    "The equality half has a security twist. Comparing two secrets such as a password hash or a message authentication tag with a function that stops at the first difference leaks, through timing, how many leading bytes were right. Careful code XORs all bytes together and checks the total at the end, which is the XNOR-chain idea of this mission applied to software."
+   ],
+   "fa": [
+    "مقایسه پشت هر <code>if (a &lt; b)</code>، هر مرتب‌سازی، هر حلقه‌ای که در یک حد متوقف می‌شود و هر جست‌وجو است. در CPU دستور مقایسه در واقع تفریقی است که نتیجه‌اش دور ریخته می‌شود و فقط پرچم‌ها می‌مانند. مدارهای مقایسه‌گر اختصاصی در حافظه‌های نهان (آیا این برچسب با آدرس می‌خواند؟)، داورهای اولویت و مسیریاب‌ها (آیا این آدرس در بازه است؟) هم هستند.",
+    "نیمهٔ برابری یک نکتهٔ امنیتی دارد. مقایسهٔ دو راز مثل چکیدهٔ گذرواژه یا برچسب احراز پیام با تابعی که در اولین تفاوت متوقف می‌شود، از راه زمان اجرا لو می‌دهد چند بایت اول درست بوده‌اند. کد دقیق همهٔ بایت‌ها را با هم XOR می‌کند و فقط در پایان مجموع را بررسی می‌کند، همان ایدهٔ زنجیرهٔ XNOR این مأموریت در نرم‌افزار."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Compare 10 with 01 and 11 with 10",
+    "fa": "مقایسهٔ ۱۰ با ۰۱ و ۱۱ با ۱۰"
+   },
+   "steps": {
+    "en": [
+     "Reference design: E1 = XNOR(A1,B1), E0 = XNOR(A0,B0), EQ = E1 AND E0, GT = (A1 AND NOT B1) OR (E1 AND A0 AND NOT B0), LT = NOR(GT, EQ). Cost: 2 XNOR (24) + AND (6) + GT (2 + 6 + 2 + 6 + 6 + 6 = 28) + NOR (4) = 62 transistors.",
+     "Case A = 10 (2), B = 01 (1): E1 = XNOR(1,0) = 0, E0 = XNOR(0,1) = 0, EQ = 0. GT = (1·1) + (0·…) = 1. LT = NOR(1,0) = 0. So GT = 1 ✓, because the high bit already decided.",
+     "Case A = 11 (3), B = 10 (2): E1 = XNOR(1,1) = 1, E0 = XNOR(1,0) = 0, EQ = 0. GT = (1·NOT 1) + (1·1·NOT 0) = 0 + 1 = 1 ✓. The high bits tie, so the low bit decides.",
+     "Case A = 01, B = 01: E1 = 1, E0 = 1, EQ = 1; GT = 0 + (1·0·…) = 0; LT = NOR(0,1) = 0. Only EQ is lit ✓.",
+     "Notice LT is free: exactly one of GT, EQ, LT is true, so LT is NOR(GT, EQ). Computing the third outcome from the other two spares a whole second comparison circuit."
+    ],
+    "fa": [
+     "طرح مرجع: E1 = XNOR(A1,B1)، E0 = XNOR(A0,B0)، EQ = E1 AND E0، GT = (A1 AND NOT B1) OR (E1 AND A0 AND NOT B0)، LT = NOR(GT, EQ). هزینه: ۲ XNOR (۲۴) + AND (۶) + GT (۲ + ۶ + ۲ + ۶ + ۶ + ۶ = ۲۸) + NOR (۴) = ۶۲ ترانزیستور.",
+     "حالت A = ۱۰ (۲)، B = ۰۱ (۱): E1 = XNOR(1,0) = 0، E0 = XNOR(0,1) = 0، EQ = ۰. GT = (1·1) + (0·…) = 1. LT = NOR(1,0) = 0. پس GT = ۱ ✓ چون بیت بالا همان‌جا تصمیم گرفت.",
+     "حالت A = ۱۱ (۳)، B = ۱۰ (۲): E1 = XNOR(1,1) = 1، E0 = XNOR(1,0) = 0، EQ = ۰. GT = (1·NOT 1) + (1·1·NOT 0) = 0 + 1 = 1 ✓. بیت‌های بالا مساوی‌اند پس بیت پایین تصمیم می‌گیرد.",
+     "حالت A = ۰۱، B = ۰۱: E1 = ۱، E0 = ۱، EQ = ۱؛ GT = 0 + (1·0·…) = 0؛ LT = NOR(0,1) = 0. فقط EQ روشن است ✓.",
+     "توجه کن LT رایگان است: دقیقاً یکی از GT، EQ، LT درست است پس LT = NOR(GT, EQ). حساب‌کردن نتیجهٔ سوم از دو نتیجهٔ دیگر یک مدار مقایسهٔ کامل دوم را کنار می‌گذارد."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Comparing bit pairs independently, e.g. GT = (A1 &gt; B1) OR (A0 &gt; B0). That is wrong for A = 01, B = 10: A0 &gt; B0 lights GT although A is smaller. The low bit may only decide when the high bits tie.",
+    "Using XOR when you wanted XNOR for equality; XOR is 1 when the bits <i>differ</i>.",
+    "Reading A1A0 as a number with A0 high. A1 is the most significant bit.",
+    "Building GT and LT with separate full logic and then letting them overlap with EQ on some row. The game requires exactly one lamp on in every case."
+   ],
+   "fa": [
+    "مقایسهٔ جفت بیت‌ها مستقل از هم، مثلاً GT = (A1 &gt; B1) OR (A0 &gt; B0). برای A = ۰۱ و B = ۱۰ غلط است: A0 &gt; B0 با اینکه A کوچک‌تر است GT را روشن می‌کند. بیت پایین فقط وقتی حق تصمیم دارد که بیت‌های بالا مساوی باشند.",
+    "استفاده از XOR به‌جای XNOR برای برابری؛ XOR وقتی ۱ است که بیت‌ها <i>متفاوت</i> باشند.",
+    "خواندن A1A0 به‌صورت عددی که A0 بیت بالایش است. A1 پربارزش‌ترین بیت است.",
+    "ساختن GT و LT با منطق کامل جدا و همپوشانی با EQ در یک سطر. بازی می‌خواهد در هر حالت دقیقاً یک لامپ روشن باشد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> the CPU lab's CMP and conditional jumps (JZ, JC) use the same logic: CMP subtracts and records the zero and borrow flags, and the jump tests them.",
+    "<b>Contests:</b> to compare two numbers without a comparison operator, look at the highest bit where they differ: <code>x = a ^ b</code>, then the highest set bit of x is where the decision happens. Sorting networks (used in GPUs and small hardware sorters) are built from compare-and-swap cells that use a comparator plus two muxes.",
+    "<b>CTF and security:</b> constant-time compare: <code>d = 0; for i: d |= a[i] ^ b[i]</code>, then test d == 0 once at the end. Early-exit loops are a classic timing side channel."
+   ],
+   "fa": [
+    "<b>بعدی:</b> دستور CMP و پرش‌های شرطی (JZ، JC) در آزمایشگاه CPU همین منطق را دارند: CMP تفریق می‌کند و پرچم‌های صفر و قرض را ثبت می‌کند و پرش آن‌ها را می‌سنجد.",
+    "<b>مسابقه‌ها:</b> برای مقایسهٔ دو عدد بدون عملگر مقایسه، به بالاترین بیتی نگاه کن که تفاوت دارند: <code>x = a ^ b</code> و بالاترین بیت ۱ در x جایی است که تصمیم گرفته می‌شود. شبکه‌های مرتب‌سازی (در GPUها و مرتب‌کننده‌های سخت‌افزاری کوچک) از سلول‌های مقایسه-و-جابه‌جایی ساخته می‌شوند که یک مقایسه‌گر و دو مولتی‌پلکسر دارند.",
+    "<b>CTF و امنیت:</b> مقایسهٔ زمان‌ثابت: <code>d = 0; for i: d |= a[i] ^ b[i]</code> و فقط در پایان d == 0 را بررسی کن. حلقه‌های خروج‌زودهنگام یک کانال جانبی زمانی کلاسیک‌اند."
+   ]
+  },
+  "try": {
+   "en": "Extend the idea to 3 bits on paper: how many XNOR gates does EQ need, and which extra terms appear in GT? Then count how many of the 16 inputs of this 2-bit comparator light GT, and check that the answer is 6.",
+   "fa": "ایده را روی کاغذ به ۳ بیت گسترش بده: EQ چند XNOR می‌خواهد و در GT چه جمله‌های اضافه‌ای می‌آید؟ بعد بشمار از ۱۶ ورودی این مقایسه‌گر ۲ بیتی چندتا GT را روشن می‌کنند و بررسی کن جواب ۶ است."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "A = 01 and B = 10. Which lamp is on?",
+     "fa": "A = ۰۱ و B = ۱۰ است. کدام لامپ روشن است؟"
+    },
+    "o": {
+     "en": [
+      "LT",
+      "GT",
+      "EQ"
+     ],
+     "fa": [
+      "LT",
+      "GT",
+      "EQ"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "1 &lt; 2. The high bits differ (0 against 1), so they decide: B is larger and the low bits are ignored.",
+     "fa": "۱ &lt; ۲. بیت‌های بالا متفاوت‌اند (۰ در برابر ۱) پس همان‌ها تصمیم می‌گیرند: B بزرگ‌تر است و بیت‌های پایین نادیده گرفته می‌شوند."
+    }
+   },
+   {
+    "q": {
+     "en": "How many XNOR gates does an 8-bit equality check need?",
+     "fa": "بررسی برابری ۸ بیتی به چند گیت XNOR نیاز دارد؟"
+    },
+    "o": {
+     "en": [
+      "8, followed by an AND of all 8 results",
+      "1",
+      "16"
+     ],
+     "fa": [
+      "۸ تا که بعدش AND هر ۸ نتیجه می‌آید",
+      "۱",
+      "۱۶"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Each bit pair needs its own XNOR (1 when equal). The numbers are equal only if all eight pairs are equal, so the results are ANDed together.",
+     "fa": "هر جفت بیت XNOR جدا می‌خواهد (هنگام برابری ۱). اعداد فقط وقتی برابرند که هر هشت جفت برابر باشند پس نتایج با هم AND می‌شوند."
+    }
+   },
+   {
+    "q": {
+     "en": "Why do comparisons leak timing when written as a loop that returns at the first difference?",
+     "fa": "چرا مقایسه‌ای که به‌صورت حلقه‌ای در اولین تفاوت برمی‌گردد زمان اجرا را نشت می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "The run time grows with the number of matching leading bytes",
+      "It uses more transistors",
+      "It always compares from the last byte"
+     ],
+     "fa": [
+      "زمان اجرا با تعداد بایت‌های اولِ مطابق بیشتر می‌شود",
+      "ترانزیستور بیشتری مصرف می‌کند",
+      "همیشه از آخرین بایت شروع می‌کند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "An attacker who can measure time can guess one byte at a time: a longer run means one more byte was right. Accumulating all XORs and checking once keeps the time constant.",
+     "fa": "مهاجمی که زمان را اندازه بگیرد می‌تواند بایت‌به‌بایت حدس بزند: اجرای طولانی‌تر یعنی یک بایت دیگر درست بوده. جمع‌کردن همهٔ XORها و یک بررسی در پایان زمان را ثابت نگه می‌دارد."
+    }
+   }
+  ]
+ },
+ "L9": {
+  "why": {
+   "en": [
+    "Parity is the simplest error-detecting code, and the idea behind much stronger ones. Serial links and older character encodings added a parity bit to each byte, memory systems store extra check bits so a flipped bit is noticed, and RAID 5 storage keeps an XOR parity block so that if one disk dies its contents can be rebuilt from the others. Cosmic rays and electrical noise really do flip bits, so these checks matter.",
+    "XOR is the gate of exactly this job: it is addition without carry, and XOR of many bits is 1 exactly when the number of ones is odd. The same operator is the heart of stream ciphers (<code>data ^ keystream</code>) and of the one-time pad, and in contests it finds a lone element among pairs. One gate type, three worlds."
+   ],
+   "fa": [
+    "توازن ساده‌ترین کد تشخیص خطاست و ایدهٔ پشت کدهای بسیار قوی‌تر. پیوندهای سریال و رمزگذاری‌های قدیمی نویسه‌ها به هر بایت یک بیت توازن اضافه می‌کردند، سیستم‌های حافظه بیت‌های وارسی اضافه ذخیره می‌کنند تا بیت برگشته دیده شود و ذخیره‌سازی RAID 5 یک بلوک توازن XOR نگه می‌دارد تا اگر یک دیسک خراب شد محتوایش از بقیه بازسازی شود. پرتوهای کیهانی و نویز الکتریکی واقعاً بیت‌ها را برمی‌گردانند و این وارسی‌ها مهم‌اند.",
+    "XOR گیتِ همین کار است: جمع بدون رقم نقلی است و XOR چند بیت دقیقاً وقتی ۱ است که تعداد یک‌ها فرد باشد. همین عملگر قلب رمزهای جریانی (<code>data ^ keystream</code>) و دفترچهٔ یک‌بارمصرف است و در مسابقه‌ها عنصر تنها را در میان جفت‌ها پیدا می‌کند. یک نوع گیت، سه دنیا."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Compute parity, detect a flip, rebuild a disk",
+    "fa": "محاسبهٔ توازن، تشخیص برگشت بیت و بازسازی دیسک"
+   },
+   "steps": {
+    "en": [
+     "Reference wiring: P = (A XOR B) XOR (C XOR D). Three XOR gates, 3 × 12 = 36 transistors, only two gate levels deep.",
+     "Input 1011: A ⊕ B = 1 ⊕ 0 = 1; C ⊕ D = 1 ⊕ 1 = 0; P = 1 ⊕ 0 = 1. There are three ones (odd) so P = 1 ✓. For input 1001 there are two ones, so P = 0.",
+     "Sending data with a parity bit: the 4 data bits 1011 have P = 1, so appending it makes 10111 with four ones (an even total). If the receiver sees 10011, the count is three, which is odd, and the error is detected.",
+     "Limit: if two bits flip (10111 → 11011 keeps four ones), the parity still looks fine. Parity detects any odd number of errors but cannot correct, and cannot see an even number.",
+     "RAID-style rebuild: disk blocks 1011, 0110, 1101 have XOR parity 1011 ^ 0110 ^ 1101 = 0000. If the second disk is lost, XOR the survivors with the parity: 1011 ^ 1101 ^ 0000 = 0110, the lost block. XOR is its own inverse, which makes this possible."
+    ],
+    "fa": [
+     "سیم‌کشی مرجع: P = (A XOR B) XOR (C XOR D). سه گیت XOR یعنی ۳ × ۱۲ = ۳۶ ترانزیستور و فقط دو سطح گیت عمق.",
+     "ورودی ۱۰۱۱: A ⊕ B = ۱ ⊕ ۰ = ۱؛ C ⊕ D = ۱ ⊕ ۱ = ۰؛ P = ۱ ⊕ ۰ = ۱. سه یک (فرد) داریم پس P = ۱ ✓. برای ورودی ۱۰۰۱ دو یک داریم پس P = ۰.",
+     "ارسال داده با بیت توازن: چهار بیت داده ۱۰۱۱ دارد P = ۱؛ با افزودنش ۱۰۱۱۱ می‌شود با چهار یک (مجموع زوج). اگر گیرنده ۱۰۰۱۱ ببیند تعداد یک‌ها سه (فرد) است و خطا تشخیص داده می‌شود.",
+     "محدودیت: اگر دو بیت برگردند (۱۰۱۱۱ ← ۱۱۰۱۱ که چهار یک دارد) توازن هنوز سالم به نظر می‌رسد. توازن هر تعداد فرد خطا را تشخیص می‌دهد ولی اصلاح نمی‌کند و تعداد زوج را نمی‌بیند.",
+     "بازسازی به سبک RAID: بلوک‌های دیسک ۱۰۱۱، ۰۱۱۰، ۱۱۰۱ توازن XOR برابر ۱۰۱۱ ^ ۰۱۱۰ ^ ۱۱۰۱ = ۰۰۰۰ دارند. اگر دیسک دوم از بین برود، بازماندگان را با توازن XOR کن: ۱۰۱۱ ^ ۱۱۰۱ ^ ۰۰۰۰ = ۰۱۱۰، همان بلوک گم‌شده. XOR وارونِ خودش است و همین این کار را ممکن می‌کند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using OR or AND to combine bits. 'Odd number of ones' is not monotone: adding another 1 can turn the answer from 1 back to 0, which only XOR does.",
+    "Mixing up the convention: here P = 1 when the count of ones is odd (so data plus P has an even count). Another system may define the opposite; always check the definition.",
+    "Wiring the chain with A⊕B, then ⊕C, then ⊕D (three levels). It works, but pairing (A⊕B)⊕(C⊕D) is shallower and therefore faster, with the same 3 gates.",
+    "Believing parity corrects errors. It only says that an odd number of bits changed, not which ones."
+   ],
+   "fa": [
+    "استفاده از OR یا AND برای ترکیب بیت‌ها. «تعداد فرد یک» یکنوا نیست: اضافه‌کردن یک ۱ دیگر می‌تواند جواب را از ۱ به ۰ برگرداند و فقط XOR این کار را می‌کند.",
+    "اشتباه گرفتن قرارداد: اینجا P = ۱ است وقتی تعداد یک‌ها فرد باشد (پس داده به‌علاوهٔ P تعداد زوج دارد). سیستم دیگر ممکن است عکسش را تعریف کند؛ همیشه تعریف را بررسی کن.",
+    "بستن زنجیره به‌صورت A⊕B، بعد ⊕C، بعد ⊕D (سه سطح). جواب می‌دهد ولی جفت‌کردن (A⊕B)⊕(C⊕D) کم‌عمق‌تر و سریع‌تر است، با همان ۳ گیت.",
+    "باور‌کردن اینکه توازن خطا را اصلاح می‌کند. فقط می‌گوید تعداد فردی بیت عوض شده، نه کدام‌ها."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Next:</b> parity is the first step towards Hamming codes, which use several overlapping parity bits so that the pattern of failed checks points to the exact flipped bit and corrects it. ECC memory relies on this kind of code.",
+    "<b>Contests:</b> parity of a number's popcount is <code>x ^= x &gt;&gt; 16; x ^= x &gt;&gt; 8; x ^= x &gt;&gt; 4; x ^= x &gt;&gt; 2; x ^= x &gt;&gt; 1; x &amp; 1</code>: a tree of XORs just like the one in this mission. Gray code <code>x ^ (x &gt;&gt; 1)</code> is another XOR bit trick, in which neighbouring numbers differ in exactly one bit.",
+    "<b>Crypto and CTF:</b> a stream cipher encrypts with <code>c = p ^ k</code> and decrypts with the same XOR. Reusing a keystream is a classic mistake: <code>c1 ^ c2 = p1 ^ p2</code> leaks the plaintexts' relationship, and many CTF tasks turn on it."
+   ],
+   "fa": [
+    "<b>بعدی:</b> توازن اولین قدم به‌سوی کدهای همینگ است که از چند بیت توازن همپوشان استفاده می‌کنند تا الگوی وارسی‌های ناموفق دقیقاً به بیت برگشته اشاره کند و آن را اصلاح کنند. حافظهٔ ECC به همین نوع کد تکیه می‌کند.",
+    "<b>مسابقه‌ها:</b> توازن تعداد یک‌های یک عدد <code>x ^= x &gt;&gt; 16; x ^= x &gt;&gt; 8; x ^= x &gt;&gt; 4; x ^= x &gt;&gt; 2; x ^= x &gt;&gt; 1; x &amp; 1</code> است: درختی از XORها مثل همین مأموریت. کد گری <code>x ^ (x &gt;&gt; 1)</code> ترفند بیتی XOR دیگری است که در آن اعداد همسایه دقیقاً در یک بیت فرق دارند.",
+    "<b>رمزنگاری و CTF:</b> رمز جریانی با <code>c = p ^ k</code> رمز می‌کند و با همان XOR رمزگشایی. استفادهٔ دوباره از جریان کلید یک اشتباه کلاسیک است: <code>c1 ^ c2 = p1 ^ p2</code> رابطهٔ متن‌های اصلی را لو می‌دهد و بسیاری از تمرین‌های CTF روی آن می‌چرخند."
+   ]
+  },
+  "try": {
+   "en": "Wire the chain version (((A⊕B)⊕C)⊕D) and the paired version side by side. Both use 36 transistors. Which one has fewer gates between an input and P? Then extend to 8 inputs on paper and count the levels.",
+   "fa": "نسخهٔ زنجیره‌ای (((A⊕B)⊕C)⊕D) و نسخهٔ جفتی را کنار هم ببند. هر دو ۳۶ ترانزیستور دارند. در کدام یک گیت کمتری بین ورودی و P است؟ بعد روی کاغذ به ۸ ورودی گسترش بده و تعداد سطح‌ها را بشمار."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is P for the inputs 0111?",
+     "fa": "برای ورودی ۰۱۱۱ مقدار P چیست؟"
+    },
+    "o": {
+     "en": [
+      "1, because there are three ones",
+      "0, because there are three ones",
+      "1, because there are four bits"
+     ],
+     "fa": [
+      "۱، چون سه یک داریم",
+      "۰، چون سه یک داریم",
+      "۱، چون چهار بیت داریم"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "P is 1 exactly when the count of ones is odd. 0111 has three ones, so P = 1; the XOR chain 0 ⊕ 1 ⊕ 1 ⊕ 1 also gives 1.",
+     "fa": "P دقیقاً وقتی ۱ است که تعداد یک‌ها فرد باشد. ۰۱۱۱ سه یک دارد پس P = ۱؛ زنجیرهٔ XOR یعنی ۰ ⊕ ۱ ⊕ ۱ ⊕ ۱ هم ۱ می‌دهد."
+    }
+   },
+   {
+    "q": {
+     "en": "Two bits of a word flip in transit. What does a single parity bit report?",
+     "fa": "دو بیت از یک کلمه در مسیر برمی‌گردند. یک بیت توازن چه گزارش می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "Nothing wrong: the parity is unchanged",
+      "An error in exactly those two bits",
+      "An error, but not which bits"
+     ],
+     "fa": [
+      "هیچ مشکلی: توازن تغییر نکرده",
+      "خطا در همان دو بیت",
+      "خطا، ولی نه اینکه کدام بیت‌ها"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Each flip changes the count of ones by one, so two flips change it by an even amount and the parity looks correct. Single parity detects only an odd number of errors.",
+     "fa": "هر برگشت تعداد یک‌ها را یکی تغییر می‌دهد؛ پس دو برگشت آن را به مقدار زوج عوض می‌کند و توازن درست به نظر می‌رسد. توازن تکی فقط تعداد فرد خطا را تشخیص می‌دهد."
+    }
+   },
+   {
+    "q": {
+     "en": "Why can a RAID-style parity block rebuild a failed disk?",
+     "fa": "چرا بلوک توازن به سبک RAID می‌تواند دیسک خراب را بازسازی کند؟"
+    },
+    "o": {
+     "en": [
+      "XOR is its own inverse, so XOR of survivors and parity gives the missing block",
+      "Parity stores a full copy of every disk",
+      "The failed disk is read from memory"
+     ],
+     "fa": [
+      "XOR وارونِ خودش است پس XOR بازماندگان و توازن بلوک گم‌شده را می‌دهد",
+      "توازن نسخهٔ کامل هر دیسک را ذخیره می‌کند",
+      "دیسک خراب از حافظه خوانده می‌شود"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Parity P = D1 ⊕ D2 ⊕ D3, so D2 = P ⊕ D1 ⊕ D3. One block of parity protects any single lost block while using only one disk of extra space.",
+     "fa": "توازن P = D1 ⊕ D2 ⊕ D3 است پس D2 = P ⊕ D1 ⊕ D3. یک بلوک توازن از هر بلوک گم‌شدهٔ تکی محافظت می‌کند و فقط یک دیسک فضای اضافه می‌گیرد."
+    }
+   }
+  ]
+ },
+ "L1b": {
+  "why": {
+   "en": [
+    "Every digital chip can be built from one gate type, and NAND is the usual choice because it is the cheapest to make in CMOS (4 transistors). Building NOT from NAND proves the idea: if you can invert a signal you can start building everything else.",
+    "Tying inputs together is also a real design habit: unused inputs of a gate are wired to a constant or to a used input so they never float and pick up noise."
+   ],
+   "fa": [
+    "هر تراشهٔ دیجیتال را می‌شود فقط از یک نوع گیت ساخت و معمولاً NAND انتخاب می‌شود چون در CMOS ارزان‌ترین است (۴ ترانزیستور). ساختن NOT از NAND این ایده را ثابت می‌کند: اگر بتوانی یک سیگنال را وارونه کنی می‌توانی بقیهٔ همه‌چیز را هم بسازی.",
+    "وصل‌کردن ورودی‌ها به هم یک عادت طراحی واقعی هم هست: ورودی‌های بلااستفادهٔ گیت را به یک مقدار ثابت یا به ورودی استفاده‌شده وصل می‌کنند تا معلق نمانند و نویز نگیرند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Why NAND(x, x) is NOT x",
+    "fa": "چرا NAND(x, x) همان NOT x است"
+   },
+   "steps": {
+    "en": [
+     "NAND is AND followed by a NOT: it outputs 0 only when both inputs are 1.",
+     "If both inputs carry the same bit x, the only possible input rows are 00 and 11, because the two inputs can never differ.",
+     "Row 00 gives NAND = 1 and row 11 gives NAND = 0. So x = 0 gives 1 and x = 1 gives 0.",
+     "That is the truth table of NOT. One NAND costs 4 transistors, while a standard NOT costs 2, so tying inputs trades a little size for needing only one gate type.",
+     "Check in the mission: the lamp should be on when A is off and off when A is on, in both of the 2 rows."
+    ],
+    "fa": [
+     "NAND یعنی AND و بعد NOT: فقط وقتی ۰ می‌دهد که هر دو ورودی ۱ باشند.",
+     "اگر هر دو ورودی یک بیت x را بگیرند، فقط دو سطر ۰۰ و ۱۱ ممکن است چون دو ورودی هیچ‌وقت با هم فرق ندارند.",
+     "سطر ۰۰ خروجی ۱ می‌دهد و سطر ۱۱ خروجی ۰. پس x = ۰ جواب ۱ می‌دهد و x = ۱ جواب ۰.",
+     "این همان جدول درستی NOT است. یک NAND ۴ ترانزیستور می‌خورد و NOT معمولی ۲ تا؛ پس با وصل‌کردن ورودی‌ها کمی اندازه خرج می‌کنیم تا فقط به یک نوع گیت نیاز داشته باشیم.",
+     "در مأموریت بررسی کن: وقتی A خاموش است لامپ روشن و وقتی A روشن است لامپ خاموش باشد، در هر دو سطر."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Leaving the second input of the NAND unconnected. It floats, and the checker fails because the output no longer follows A.",
+    "Adding a second NAND after the first. That inverts twice and gives A back, which fails the mission.",
+    "Reaching for a NOT gate out of habit: this mission only allows NAND, so the NOT is not even in the palette."
+   ],
+   "fa": [
+    "وصل‌نکردن ورودی دوم NAND. معلق می‌ماند و بررسی‌کننده رد می‌کند چون خروجی دیگر از A پیروی نمی‌کند.",
+    "گذاشتن NAND دوم بعد از اولی. دو بار وارونه می‌کند و A را برمی‌گرداند و مأموریت رد می‌شود.",
+    "رفتن سراغ گیت NOT از سر عادت: این مأموریت فقط NAND اجازه می‌دهد و NOT در جعبه‌ابزار نیست."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Universality:</b> with NOT you can already get AND from NAND by inverting its output, and OR by inverting the inputs first. Try drawing both on paper.",
+    "<b>Real chips:</b> the 74HC00 chip contains four NAND gates in one package, and early computers such as the Apollo guidance computer were built from a single kind of NOR gate."
+   ],
+   "fa": [
+    "<b>جامع‌بودن:</b> با NOT می‌توانی AND را از NAND به‌دست آوری (خروجی را وارونه کن) و OR را با وارونه‌کردن ورودی‌ها. هر دو را روی کاغذ بکش.",
+    "<b>تراشه‌های واقعی:</b> تراشهٔ 74HC00 چهار گیت NAND در یک بسته دارد و کامپیوترهای اولیه مثل کامپیوتر هدایت آپولو فقط از یک نوع گیت NOR ساخته شده بودند."
+   ]
+  },
+  "try": {
+   "en": "Build OR from NAND only: invert each input first, then NAND the two results. Test all 4 rows in the sandbox.",
+   "fa": "OR را فقط با NAND بساز: اول هر ورودی را وارونه کن و بعد آن دو را NAND کن. هر ۴ سطر را در محیط آزاد بیازمای."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What is NAND(0, 0)?",
+     "fa": "NAND(۰، ۰) چیست؟"
+    },
+    "o": {
+     "en": [
+      "1",
+      "0",
+      "Undefined"
+     ],
+     "fa": [
+      "۱",
+      "۰",
+      "تعریف‌نشده"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "AND(0, 0) is 0 and NAND inverts it, giving 1.",
+     "fa": "AND(۰، ۰) برابر ۰ است و NAND آن را وارونه می‌کند، پس ۱ می‌شود."
+    }
+   },
+   {
+    "q": {
+     "en": "How many transistors does the one-NAND NOT in this mission use?",
+     "fa": "NOT ساخته‌شده با یک NAND در این مأموریت چند ترانزیستور دارد؟"
+    },
+    "o": {
+     "en": [
+      "4",
+      "2",
+      "6"
+     ],
+     "fa": [
+      "۴",
+      "۲",
+      "۶"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "A NAND costs 4 transistors and this circuit is a single NAND.",
+     "fa": "هر NAND ۴ ترانزیستور است و این مدار فقط یک NAND دارد."
+    }
+   }
+  ]
+ }
+}

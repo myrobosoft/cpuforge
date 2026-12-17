@@ -1,0 +1,217 @@
+# CPU Forge — کارگاه پردازنده
+
+بازی آموزشی: از گیت منطقی شروع کن، حافظه و شمارنده بساز، بعد CPU خودت را طراحی کن و برایش اسمبلی بنویس.
+همه‌چیز آفلاین و داخل **یک فایل HTML** اجرا می‌شود. نصب، سرور و اینترنت لازم نیست.
+
+## حالت پژوهش (اختیاری، برای معلم/پژوهشگر)
+در کارت «درجه» روی نقشهٔ راه بخش «🔬 حالت پژوهش» هست. به‌طور پیش‌فرض **خاموش** است. اگر روشنش کنی، همین دستگاه یک خط زمانی بی‌نام نگه می‌دارد: کدام تب و مأموریت، چه وقت، ستارهٔ هر داوری و دفعات باز شدن راهنما (سطح ۱ و ۲). کد، نام و هیچ متنی ذخیره نمی‌شود و چیزی به جایی فرستاده نمی‌شود. «⬇ خروجی JSON» پروندهٔ `cpu-forge-research-<id>.json` را می‌دهد که خلاصهٔ هر مأموریت (تعداد داوری، حل‌شدن، بهترین ستاره، راهنماها، زمان تا اولین حل، زمان با سقف ۵ دقیقه برای هر وقفه) و همهٔ رویدادها را دارد. «🗑 حذف» همه را پاک می‌کند. برای سنجیدن یادگیری هنوز باید پیش‌آزمون و پس‌آزمون جدا بگیری. کد در `src/research.js`، تست‌ها در `tests/research.test.js` و `tests/ui/research.js`. محدودیت: مسئلهٔ تب‌های مسابقه و چالش و ماشین و ربات و PLC و خوشه و بازی ثبت می‌شود؛ کنسول و CHIP-8 و آرکید فقط به‌صورت «تب» و «داوری» بدون شناسهٔ مأموریت.
+
+## منحنی سختی
+بعد از حل L3 همهٔ مأموریت‌های L4 تا L9 باز می‌شوند (بازیکن می‌تواند اول مولتی‌پلکسر یا دیکودر را بزند و تمام‌جمع‌کننده را بعد). در کنسول مأموریت «توپ فنری» (G4b) پل بین شمارندهٔ آتش و پدل است. جزئیات و موارد باقی‌مانده در `ROADMAP.md`.
+
+کنار مسائل مسابقه، مسیر اسمبلر و مأموریت‌های PLC یک راهنمای سختی (●، ●●، ●●●) هست؛ برای مسابقه و اسمبلر از روی اندازهٔ حل مرجع و برای PLC از روی مفهوم. این فقط راهنماست، نه تضمین.
+
+## چقدر دقیق است؟ (راهنما ← «چقدر دقیق است؟»)
+پرچم‌ها و پرش‌های AVR و شرط‌ها و پرچم‌های ARM با فرمول‌های مستقل سنجیده می‌شوند (`tests/fidelity.test.js`)؛ شمار ترانزیستور و کلاک و توان و فیزیک ربات/PLC ساده‌شده‌اند و همین در راهنما صریح نوشته شده است. اثر آموزشی بازی هنوز روی بازیکن واقعی سنجیده نشده.
+
+## مرجع زبان‌ها در راهنما (AVR، ARM، VM8، Mini)
+دکمهٔ «راهنما» حالا چهار صفحهٔ مرجع دارد: **اسمبلی AVR**، **اسمبلی ARM**، **بازی‌های VM8** و **زبان Mini**. هر صفحه معرفی، نکته‌های مهم (ثبات‌ها، پرچم‌ها، حافظه، نحو)، جدول دستورها با چرخه و پرچم، و چند مثال دارد. هر مثال دکمهٔ «▶ اجرا در همین‌جا» (خروجی و چرخه؛ برای VM8 تصویر صفحه؛ برای Mini اسمبلی ساخته‌شده) و «📋 کپی» دارد. راهنما از روی تبی که باز است صفحهٔ درست را باز می‌کند (ماشین‌ها و ربات بر اساس تراشه، کنسول بر اساس زبان). داده‌ها در `src/asmref.js` است و `tests/asmref.test.js` همهٔ مثال‌ها را واقعاً اجرا می‌کند.
+
+## نقشهٔ کلی (چهار دنیا)
+| دنیا | تب‌ها | چه می‌سازی |
+|---|---|---|
+| 🔌 سخت‌افزار | منطق، CPU، AVR/ARM | گیت‌ها، حافظه، ALU، CPU خودت و دو تراشهٔ واقعی |
+| 💻 نرم‌افزار | چالش‌ها، مسابقه، CHIP-8 | اسمبلی، زبان Mini، مسائل مسابقه (با چالش روزانه) و بایگانی |
+| 🤖 کنترل | PLC، ربات، خوشه | نردبان و Structured Text، ربات خط‌دنبال‌کن، ماشین چندهسته‌ای |
+| 🎮 ساخت | بازی، گرافیک، کنسول، کامپیوتر من | بازی، مفسر VM8 روی CPU خودت، کامپیوتر کامل با بودجه |
+
+نقشهٔ راه بازی (شروع، ادامه، پروفایل، دستاوردها) و تاریخچهٔ تغییرات در `ROADMAP.md` و `CHANGELOG.md` هستند.
+
+## اجرا
+`dist/index.html` را در Chrome، Edge یا Firefox باز کن (دابل‌کلیک کافی است).
+
+## ساخت و تست (فقط اگر کد را تغییر دادی)
+نیاز: Node 18 یا بالاتر، بدون نصب هیچ بسته‌ای.
+```
+node build.js                                   # می‌سازد: dist/index.html
+node --test tests/logic.test.js tests/cpu.test.js tests/lessons.test.js tests/blocks.test.js tests/challenges.test.js   # ۹۳ تست
+node tests/ui/logic_missions.js                 # (اختیاری، نیاز به Playwright) همهٔ مأموریت‌های منطق را با ماوس در رابط می‌سازد
+node tests/ui/cpu_missions.js                   # (اختیاری) همهٔ مأموریت‌های CPU را در رابط اجرا می‌کند
+```
+
+## راهنما داخل بازی
+دکمهٔ ❓ در نوار بالا: شروع سریع، مرجع اسمبلی (با مثال‌هایی که با یک کلیک در محیط آزاد باز می‌شوند)، واژه‌نامه و تور. هر مأموریت راهنمایی مرحله‌ای دارد.
+
+## انتشار (git، PWA، اندروید)
+- `git push` روی main: `ci.yml` تست‌ها را اجرا می‌کند؛ `pages.yml` سایت PWA را روی GitHub Pages می‌گذارد (یک بار در Settings ← Pages منبع را GitHub Actions کن)؛ `android.yml` فایل APK را می‌سازد (Artifacts). با تگ `v0.5.0` همان APK به Release هم اضافه می‌شود.
+- امضای نسخهٔ release: secrets با نام `ANDROID_KEYSTORE_B64`، `ANDROID_KEYSTORE_PASSWORD`، `ANDROID_KEY_ALIAS`. بدون آن‌ها فقط APK آزمایشی (debug) ساخته می‌شود.
+- `dist/` پس از `npm run build` شامل `index.html` (تک‌فایل) و فایل‌های PWA است.
+
+## بلوک‌ها
+دکمهٔ «📦 ذخیرهٔ این مدار به‌عنوان بلوک» کل مدار روی بوم را (کلیدها = ورودی، LEDها = خروجی؛ نام‌ها باید یکتا باشند) به یک قطعه با پایه‌های نام‌دار تبدیل می‌کند. بلوک‌ها در «بلوک‌های تو» می‌مانند و در همهٔ مأموریت‌ها و محیط آزاد قابل استفاده‌اند (چندخروجی و ترتیبی هم کار می‌کند). ترانزیستورها و گیت‌های مجاز از داخل بلوک حساب می‌شوند، پس نمی‌شود با بلوک قانون مأموریت را دور زد.
+
+## چالش‌های امنیتی
+تب «چالش‌ها»: شش معمای سبک CTF روی CPU شبیه‌سازی‌شده (کرک‌می، رمز XOR، حملهٔ زمانی، سرریز بافر، و دو دفاع: بررسی زمان‌ثابت و بررسی مرز). فقط داخل شبیه‌ساز؛ به هیچ سامانهٔ واقعی دست نمی‌زند. کد: `src/challenges.js` (بدون DOM) و `src/ui_chal.js`.
+
+## عصر ۱٫۵
+پنج مأموریت که از بلوک‌ها استفاده می‌کنند: جمع‌کنندهٔ ۴ بیتی، ثبات با Load، شمارندهٔ ۴ بیتی با Reset، ALU چهار بیتی و RAM ۴×۱ (در لیست مأموریت‌ها: B1 تا B5).
+
+## موبایل
+چیدمان تک‌ستونی، هدر فشرده، فهرست مأموریت به‌صورت نوار افقی، دکمه‌های بزرگ‌تر برای لمس. بوم مدار روی گوشی به‌طور پیش‌فرض ۱٫۵ برابر است (دکمه‌های 🔍): سیم‌کشی و جابه‌جایی قطعه با لمس، کشیدن فضای خالی بوم را جابه‌جا می‌کند و کشیدن سیم کنار لبه بوم را خودکار اسکرول می‌کند.
+
+## درس‌ها
+کنار هر ۲۴ مأموریت یک کارت 📘 درس هست (فارسی/انگلیسی): توضیح، نکتهٔ کلیدی، یک دموی زنده (کلیدهای ورودی و جدول درستی / قدم‌به‌قدم برای مدارهای ترتیبی / اجرای دستور‌به‌دستور برنامهٔ مرجع برای CPU) و یک خودآزمایی.
+
+## ساختار
+- `src/lessons_data.js`، `src/lessons.js`: متن درس‌ها، موتور ردگیری اجرا و کارت درس
+- `src/solutions.js`: راه‌حل‌های مرجع (هم در راهنما نمایش داده می‌شوند هم تست می‌شوند)
+- `src/help.js`: راهنما، تور و راهنمایی مرحله‌ای
+- `src/logic.js`، `src/cpu.js`، `src/missions.js`: موتورها (بدون DOM، هم در مرورگر هم در Node)
+- `src/ui_*.js`، `src/style.css`: رابط کاربری
+- `tests/`: تست‌ها، شامل یک راه‌حل مرجع برای هر مأموریت
+- `ROADMAP.md`: وضعیت، محدودیت‌ها و مراحل بعدی
+
+## مجموعه دستورات CPU
+۳۴ دستور آماده: `NOP HLT MOV LDI LD ST LDX STX ADD SUB ADDI INC DEC AND OR XOR NOT SHL SHR CMP CMPI MUL JMP JZ JNZ JC JNC JN CALL RET PUSH POP IN OUT`.
+بازیکن انتخاب می‌کند کدام‌ها در CPU او باشند و حتی شمارهٔ اپکد هرکدام را تعیین می‌کند. اسمبلر از روی همین انتخاب ساخته می‌شود.
+پرچم‌ها: Z (صفر)، C (رقم نقلی / قرض)، N (بیت بالا). فقط دستورهای ALU پرچم را تغییر می‌دهند.
+
+## Contest tab
+Original olympiad-style problems with hidden tests and subtask scoring, judged on your own CPU design, plus an archive with official links of real contests (`src/contest.js`, `src/ui_contest.js`).
+
+## Deep dive
+Every lesson has a "Deep dive" (real-world context, worked example, common mistakes, going further, extra quiz). Data: `src/deep/*.json`, validated by `tests/lessons.test.js`.
+
+## Arcade tab
+`src/arcade.js` + `src/ui_arcade.js`: Maze Bot runs on your own CPU, frame by frame (rewind, instruction step, register view), with a character/maze editor.
+
+## CHIP-8, Graphics, game challenges
+`src/chip8.js` (VM + assembler + ROMs), `src/gpu.js` (display chip missions), `src/arcade.js` (Maze Bot + challenges A1-A3).
+
+## AVR / ARM (Machines tab)
+Real 16-bit AVR (ATmega328P-style) and 32-bit ARMv4 opcodes, assembler with hex listing, step/back/run, registers + flags + memory, six missions (M1–M6) with hidden tests and stars (correct / fast / small), and a comparison table (AVR 16 MHz, ARM 50 MHz, your own CPU). Simplified I/O (AVR: PINB/PORTB, ARM: SWI); no Thumb, interrupts or peripherals; ARM cycles are an ARM7TDMI-style estimate.
+
+## PLC (ladder logic)
+Text ladder logic with a live ladder drawing, scan-cycle simulator (1 scan = 100 ms), SET/RST latches, TON timers, CTU counters, rising-edge contacts, and compile-time checks (double coil, writing inputs, undefined timers). Seven missions: P1–P5 (seal-in, interlock, traffic light, conveyor counter, tank alarm) judged on hidden input timelines, and closed-loop P6–P7 (simulated tank with a leak, three-floor elevator) where a simulated machine reads your outputs and drives your inputs. Stars: correct / robust (hidden scenarios) / compact. Simplified: no analog values, no Function Block Diagram or Structured Text.
+
+## Robot (line follower)
+A 2D line-following robot driven by your own AVR or ARM program: 3 line sensors (PINB / SWI 2), 2 motors with forward/reverse (PORTB / SWI 1), MCU scaled to 100 kHz (1000 cycles = 10 ms tick). Five tracks (bend, right angles, sine wave, dashed line, full circuit), a hidden mirrored track per mission, stars (finish / hidden track / fast). Simplified: flat physics, no PWM or wheel slip.
+
+## My Console (VM8 on your own CPU)
+The bridge between the CPU lab and games: VM8 is an original 15-opcode bytecode console (16×16 screen, key byte per frame). You write its interpreter in the assembly of the CPU you designed; games written in VM8 then run on your processor. Judged by comparing your CPU's OUT stream with a host reference VM on three bundled games plus a hidden opcode torture test, with a speed star based on cycles per VM instruction. Live play with keyboard/on-screen keys and frames-per-second at your CPU's estimated clock.
+
+### C compiler stress fuzz (v2.51.1)
+`tests/ccfuzz.test.js` generates random C programs (pure functions, nested calls, expression arguments, arrays, compound ops, all loop forms with break/continue), compiles them for AVR and ARM in four modes (few registers, many variables that spill, forced long jumps, both) and compares every run with a JavaScript oracle. It found one real bug (ARM crashed on `f(a+1)`); `compile()` now also never throws, it returns an `internal` error instead.
+
+### VM8 game missions
+Five programming-contest style missions (diagonal, runner, steer a dot, fire counter, paddle and ball): write VM8 games judged frame by frame, pixel by pixel, against a reference on visible and hidden key scripts (stars: visible / hidden / compact). Preview on the host VM or send the game to your own console to run it on your own CPU.
+
+## CPU datasheet
+The 📄 button in the CPU design panel downloads a printable datasheet (Persian or English, follows the UI language) for the CPU you designed: instruction table with binary/hex opcodes, word format, cycles, flags, cost/clock/power and an encoded example. Print it or save as PDF from the browser.
+
+## Waveform viewer
+In the CPU tab (program sub-tab) the 📈 panel records an execution (PC, instruction, R0–R7, Z/C/N, OUT per cycle), shows it as a zoomable timing diagram with a cursor read-out, and exports a VCD file that opens in GTKWave/Surfer. `src/wave.js` is the DOM-free engine (also has `plcTrace`).
+
+## Personal records and share codes
+Contest tab: per problem, the best cycles / program size / gate count among full-score runs are kept. Each result has a code like `CF1-P2-2s-4k-a-595-fa`; paste a friend's code to compare the three numbers. The code check only catches typos; it is not proof of a result.
+
+## Truth table → circuit
+Logic lab → sandbox → 🧮 panel: click output cells (0/1/x), the game minimises each output (Quine–McCluskey, exact cover) and builds the gates (AND/OR/NOT or NAND-only) on the board. The circuit is verified against the table before it is placed. Engine: `src/synth.js`.
+
+## Your own contest problems
+Contest tab → 🛠 My problems → + New. Write a statement and tests in a tiny text format (`#sample`, `#sub 30 label`, `input > expected`), optionally give a reference solution and press ⚡ to fill the expected outputs. The problem is then judged on your own CPU like the built-in ones. The share code (`CFP1.…`, contains the hidden tests) lets someone else import it. Engine: `src/custom.js`.
+
+## Mini language
+Contest tab → Language → Mini. A tiny C-like language (`x = expr; out(e); x = in(); if/else; while`, `+ - & | ^`, constant shifts, comparisons, `! && ||`) compiled to assembly for **your own CPU design**. Variables live in registers; if the design lacks an instruction (e.g. AND on Nano-4) the compiler says which one. The compiled assembly is shown next to the hand-written reference's cycles/bytes. Engine: `src/mini.js`.
+
+## State machines
+Logic lab → sandbox → 🔁 panel: define states, inputs (0–2), Moore outputs and every transition. The game assigns binary codes (state 0 = reset), simplifies the next-state logic (Quine–McCluskey, unused codes are don't-cares), adds D flip-flops and a CLK, draws the state diagram and verifies the circuit by replaying every reachable path from reset. Engine: `buildFsm` / `verifyFsm` in `src/synth.js`.
+
+## Test bench & bug hunt
+Logic lab → sandbox → 🧪 panel. Write a script (`A=1 B=0`, `expect S=1`, `clk`) and run it on your own circuit, or on a bug-hunt mission (BH1–BH4): the script must pass on the correct circuit and fail on every hidden buggy copy (a gate swapped or a wire stuck-at; equivalent mutants are removed). Stars: all bugs caught, then compactness (par = greedy minimum test set). Engine: `src/bench.js`.
+
+## Challenge packs
+Contest tab → 📦 Challenge packs. Export any of your own problems as one JSON file (title, author, statement, tests — never reference solutions), or import a pack from a file or pasted JSON. A checksum detects edited or damaged files; invalid problems inside a pack are skipped with a reason. A sample pack with three problems can be downloaded as a template for teachers. Engine: `packExport` / `packImport` in `src/custom.js`.
+
+## Write your own assembler
+Contest tab → 🔧 Write your own assembler (A1–A5). Your program, running on your own CPU, receives the **text** of a VM8 program (one ASCII code per `IN`, ended by a 0 byte) and must print the machine-code bytes the host assembler produces: A1 hex pairs → bytes, A2 decimal numbers, A3 every label-free instruction, A4 labels and jumps (backward references only, label table in RAM), A5 two passes (the source arrives twice, so jumps may point forward). Mini now has `mem[i]` arrays and uses `ADDI` for constants, which is what makes the Mini reference solutions possible. Engine: `src/asmtrack.js`.
+
+## Your own ALU in your own CPU (B6)
+Logic lab mission **B6** asks for a 4-bit ALU (A3..A0, B3..B0, OP2..OP0 → C, Y3..Y0; ADD, SUB with borrow, AND, OR, XOR; op codes 5–7 give zeros). The panel “🔌 Use as my CPU ALU” (in B6 and in the sandbox) checks all 2048 rows and seats the circuit. A 4-bit CPU can then select the “gate-level ALU”: ADD/ADDI/INC, SUB/DEC/CMP/CMPI, AND, OR and XOR run through the player's own gates, the cost panel uses the circuit's real transistor count, and the clock follows its longest gate path. 8- and 16-bit CPUs report a design error if the gate-level ALU is selected.
+
+## Console sound and timer (R4.4)
+VM8 has two new instructions on the previously unused opcode E: `BEEP Vx` (operand 0) sends `OUT 0xF2, OUT Vx` — a tone for the next frame (0 = silence; note *n* sounds at 55·2^(n/12) Hz, n ≤ 96) — and `TIME Vx` (operand 1) loads the number of frames shown so far (your interpreter counts its own FRAMEs in RAM[9]). The reference interpreter supports both; an interpreter without them keeps its three stars and misses the separate 🎵 bonus (a jingle ROM judged on the exact OUT stream). Console tab: a 🔊 toggle plays one square-wave tone per frame (WebAudio) and the panel shows the current note and frequency. Game missions G6 (beep on fire) and G7 (blinker with a metronome) judge screens and tones frame by frame.
+
+## Cluster: a small multi-core machine (R4.5)
+The **Cluster** tab is a grid of tiny cores (2×1 or 2×2). Each core has its own program (≤ 10 instructions, registers X and Y, values −999…999) and talks to its W/E/N/S neighbours through blocking ports: a read waits until the neighbour has offered a value, a write waits until the neighbour has taken it. The IN core reads the input stream, the OUT core writes the output stream. The machine is synchronous and deterministic (one instruction per core per cycle) and detects **deadlock**. Missions: C1 relay (2x+1), C2 two lanes — triangle numbers by repeated addition, where the grid has to beat the reference single-core program on every test (the “try on one core” button runs your own single-core program on the same tests), C3 filter-and-double (compact star). Judging: visible test, hidden tests (cycle-limited), and the mission's third star.
+
+## My Computer: parts, budget and a scorecard (R4.6)
+The **My Computer** tab builds a whole machine around your own CPU design: memory (on-chip RAM from your gates / SRAM chip / DRAM chip with wait states and refresh), display (LED matrix driven by the CPU, LED matrix with controller, slow e-paper), speaker, power supply (coin cell / 2×AAA / USB), clock (25–100 %) and the software (your own VM8 interpreter from the Console tab, or licensed reference firmware for a price). Scenarios B1–B5 (pocket bouncer, arcade cabinet, battery badge, jingle box, budget handheld) have a frame-rate target, a budget, a gold price and sometimes a power limit. Nothing is guessed: the game ROM is run through the interpreter on your CPU, counting cycles and memory accesses per frame; wait states, display driving and DRAM refresh add to that, and the clock (a CPU rated at N MHz runs at N kHz in these scenarios) turns it into fps. The scorecard checks correctness, fps, supply capacity, scenario power limit, speaker and price; stars: all requirements / with your own interpreter / within the gold price. Prices and power are a simple model (CPU price = gates without RAM ÷ 25).
+
+## Mini on the console
+In the Console tab, the interpreter can be written in **Mini** instead of assembly (language select). The compiler targets your own CPU; the compiled assembly is shown under the judge result. "Load a reference interpreter" loads the Mini version in this mode. The Mini reference passes all three stars and the jingle bonus on Classic-8; it needs LDX/STX, so CPUs without them report which instruction is missing.
+
+## Robot PWM missions (R6, R7)
+Two new robot missions simulate **PWM**: in them each motor bit is averaged over the 10 ms physics step, so switching a motor on and off fast (a software PWM loop in AVR or ARM assembly) sets the wheel speed to the fraction of time it was on. R6 "speed limit" forbids going faster than 0.56 mm per tick; R7 "the cup" forbids turns sharper than 0.006 rad per tick, which rules out the old pivot-on-one-wheel follower. Reference programs for both architectures use a small proportional controller with an 8-level software PWM. The five classic missions (R1-R5) keep the old model exactly: the last value written to the motor port counts.
+
+## PLC: Structured Text
+The PLC tab has a language select: **Ladder (text)** or **Structured Text** (an IEC 61131-3 subset): `Q0 := (I0 OR Q0) AND NOT I1;`, `IF / ELSIF / ELSE / END_IF`, `TON(T0, 30, expr);`, `CTU(C0, 5, expr, reset);`, `RISE(x)`, `XOR`, `(* comments *)`. Both languages run on the same scan machine and are judged by the same tests (hidden fuzz timelines, plant missions, compactness star). The important difference is taught in the lesson: a ladder coil is rewritten every scan, but an ST variable keeps its value until a statement assigns it again, so `IF c THEN Q0 := TRUE; END_IF;` sticks like SET. Timers and counters must be called at the top level so they run every scan. The right-hand pane shows the source lines that ran in the last scan, plus a watch list of M bits, timers and counters.
+
+Structured Text also has **integers and analog values**: `+ - * / MOD`, comparisons, 16 integer registers `N0..N15`, analog inputs `AI0..AI3` and outputs `AQ0..AQ1` (clamped to 0-100). Mission P8 "level control with a valve" is Structured Text only: the plant gives you the tank level as AI0 and you set the inlet valve with AQ0. An on/off valve passes the easy scenario but fails the hidden one, where the demand changes and the band shrinks to 50 ± 3; a proportional controller (`AQ0 := 25 + 10 * (50 - AI0)`) passes everything.
+
+## Player experience (G1, G2)
+- **Roadmap hub:** a big **Continue** button (first unlocked unfinished logic mission, then the CPU track, then the least-played other tab) and honest era cards: eras 4-6 now link to the AVR/ARM, PLC/robot/cluster and console/My Computer tabs with their star totals.
+- **Feel:** solving or improving a mission plays a short jingle, bursts particles and shows a star banner (and vibrates on phones); a failed judge plays a low buzz; a repeat of the same result only plays a small blip. A 🔊/🔇 button in the header mutes it (saved in the save file). `prefers-reduced-motion` disables the particles. All ten judging tabs are wired (logic, CPU, contest, PLC, robot, AVR/ARM, cluster, console, graphics, My Computer).
+
+## Demo reel (G3)
+The roadmap hub opens with a live 16×16 screen: the bundled VM8 games (bounce, paddle, counter) are pre-run on the Classic-8 preset with the reference interpreter and replayed on a canvas, with cycles per frame shown. Respects `prefers-reduced-motion` (static frame). Buttons jump to "My console" and "My computer".
+
+## Worlds (G4)
+The 14 tabs are grouped into four worlds — Hardware (logic, CPU, AVR/ARM), Software (challenges, contest, CHIP-8), Control (PLC, robot, cluster), Make (arcade, graphics, console, computer) — plus the roadmap. The header shows the world bar and only the active world's sub-tabs; on phones the world bar is a fixed bottom bar.
+
+## Warm-up mission (G7)
+`L1b` "NOT from NAND" sits between L1 (AND) and L2 (XOR from NAND): one NAND with both inputs tied (par 4). It comes with a lesson, a deep dive, a hint and a reference solution, and unlocks L2. Logic-lab missions still award two stars (solved, at or under par); the other tabs award three.
+
+## Side missions (v2.43)
+Nine optional "✦" missions branch off the main logic path, so the lab is deeper without lengthening the way through it: **L2b** XNOR from NAND, **L3b** half subtractor, **L5b** demultiplexer, **L7b** "10 or more" detector (drop the input that does not matter), **L7c** priority encoder with a valid bit, **L9b** Gray code to binary, **S1b** gated D latch, **B1a** 2-bit adder from a packed full adder, **B3b** one ALU slice. A side mission opens as soon as the mission it branches from is solved; none of them is required for the main path or for the "Logic complete" achievement (a new "Explorer of side paths" achievement asks for five). Each has a lesson, a deep dive, two hint levels, a recipe and a reference circuit whose cost equals its par (tests solve every one through the real UI).
+
+### CPU side missions (v2.44)
+Five more optional "✦" missions branch off the CPU track: **C2b** countdown (count down to zero with no CMP), **C2c** sum of 1 to N (the accumulator pattern), **C4b** count the 1 bits (SHR into the carry flag), **C5b** sum of an array (pointer plus accumulator), **C7b** greatest common divisor (Euclid by subtraction). They open when the mission they branch from is solved, never block the main path, and use the same three stars (correct, fast, lean). Each has a lesson, deep dive, hint, reference program and measured par. The "Explorer of side paths" achievement counts side missions from both labs (five).
+
+### PLC side missions (v2.45)
+Four optional "✦" PLC missions sit between the main ones: **P1b** two-hand safety control, **P2b** push-on / push-off button (the rising edge `^I0`), **P3b** flasher (two TON timers with SET/RST) and **P4b** stairwell light timer (a retriggerable timer). They are always open, marked with ✦ and a difficulty dot row, and their reference solutions earn three stars in both ladder logic and Structured Text. Tests compare each reference with an independent oracle written in plain JavaScript, not only with itself.
+
+### Robot side missions (v2.46)
+Four optional "✦" tracks for the line-following robot: **R1b** S-bend, **R2b** staircase (alternating 90° corners with short legs), **R4b** long gaps (150 mm, all sensors white) and **R5b** hairpin (a half circle of radius 150 mm; the finish bar is turned half a circle so the robot ends facing home). They run on both chips (AVR and ARM) with the usual hidden mirrored track; the same reference program solves all four with three stars, and a "just drive straight" program fails each one (checked by tests).
+
+### Robustness and accessibility (v2.47)
+- A damaged or hand-edited save is repaired on load/import instead of crashing the game (`App.sanitizeSave`).
+- The circuit board is keyboard-operable: Tab to it, `[` `]` select a part, `e` a wire, arrows move, Enter flips a switch, `w` wires, Delete removes, `?` reads the keys aloud.
+- Judged results are announced to screen readers; canvases have names. Not yet tested with a real screen reader.
+
+### Sprite and picture painter (v2.48)
+Under the CHIP-8 editor and the console's game editor there is a painter: draw an 8×N sprite and insert it as `DB` data, paint a whole 64×32 screen (it becomes a program that draws it), or paint a 16×16 picture for the VM8 console (it becomes PLOT code; the meter shows the 192-byte ROM budget). The generators are tested by running their output on the emulators.
+
+### C for the AVR and the ARM (v2.50, v2.51)
+The Machines tab can compile a small subset of **C** for the AVR **and the ARM** (Language → C; the same C file runs on both chips): `uint8_t` variables and arrays, `if`/`while`/`do`/`for`, functions with parameters, `PINB`/`PORTB`/`DDRB`, `MEM[i]` for the task data area, `#define`. The compiler (`src/cc.js`) shows the assembly it generated with your C lines as comments and where each variable lives, and the result goes through the same hidden-test judge as hand-written assembly. Every value is 8-bit and wraps at 256 (no promotion to `int`), recursion and pointers are not supported; the help page "C for AVR and ARM" lists the differences from real C. On the ARM `PINB` is `swi 2`, `PORTB = x` is `swi 1`, `DDRB` writes are ignored and `PORTB`/`DDRB` cannot be read back. Tested against a JavaScript oracle on random expressions and random programs (`tests/cc.test.js`).
+
+### Tetris on the CHIP-8 (v2.49)
+Pick "Tetris (game)" in the CHIP-8 tab and press play: pad 4/6 (Q/E) move, 5 (W) rotates, 8 (S) drops faster, 5 restarts after game over. The source is annotated assembly you can read and change (about 780 bytes). It is tested by running it: the picture must match the board after every tick of hundreds of random games.
+
+## Profile and achievements (G5)
+`src/profile.js` derives everything from the save: total stars (logic, CPU, AVR/ARM, PLC, robot, cluster, console, computer; contest and challenge counts as solved problems), six rank titles (Apprentice … Forge Master) and 17 achievements with automatic conditions. The roadmap hub shows a profile card with progress to the next rank and an achievement grid. New achievements are recorded in `save.ach` and announced with a toast; a save that already has progress is recorded silently the first time so nobody gets a flood of toasts.
+
+## Daily challenge (G6)
+`src/daily.js`: the problem of the day is a pure function of the local calendar date (each block of N days is a seeded shuffle of the N contest and assembler problems, so every problem appears once per block and never two days in a row). A full-score solve of *today's* problem records the day and extends the streak; the streak stays alive today and tomorrow. State lives in `save.daily`. The roadmap hub shows the card; the button opens the problem in the contest tab. Two achievements (daily player, 3-day streak).
+Limits: it uses the device clock (no server), so it can be cheated by changing the date.
+
+## Editing comforts (v2.39)
+- **Undo / redo** in the logic lab: the ↶ / ↷ buttons under the board, or **Ctrl+Z** and **Ctrl+Y** (Ctrl+Shift+Z also redoes). 80 steps, per mission board; clearing the board can be undone.
+- **Next mission** button and a *best result* bar after every solve.
+- **?** opens the help from anywhere.
+- **Circuit code**: under the board, “Share this circuit” gives a short text code (CFC1.…) you can paste to a friend; they load it on the same mission (undoable). Packed blocks are not shared yet.
+- **Puzzle maker** (logic lab → free environment): write a truth table, pick the gates (all / NOT-AND-OR / NAND only) and a transistor limit, copy a `CFP1.…` code. A friend pastes it under "Solve a code", gets the board with the named inputs and outputs, and checks their circuit.
+- **Progress card**: in the rank card, "Make a progress card" draws a 1080×1350 PNG (rank, stars, achievements; no name) you can save or share from a phone.
+- **Class report** (rank card → research mode → "Class report"): choose several students' exported research files and get a comparison table (solved, hints, minutes) with a ⚠ on missions most of the class is stuck on, plus a CSV. Everything stays in the browser.
+- **Calm mode** (⚙ menu): hides the daily challenge, streak, rank and achievement pop-ups.
+- The header now has two rows: worlds + help / sound / language / ⚙ on top, and the tabs of the active world below. Open-all-missions, export, import and reset moved into the ⚙ menu.

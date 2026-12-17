@@ -1,0 +1,23 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright'); const fs = require('fs'), os = require('os'), path = require('path');
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 1200 } }), p = await ctx.newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p.waitForSelector('.chgrid'); await p.click('[data-ct-packs]'); await p.waitForSelector('[data-pk-sample]');
+  must(await p.locator('[data-pk-pick]').count() === 0, 'no problems to export at first');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-pk-sample]')]); const file = path.join(os.tmpdir(), 'pack_' + Date.now() + '.json'); await dl.saveAs(file);
+  const txt = fs.readFileSync(file, 'utf8'); must(JSON.parse(txt).problems.length === 3, 'sample pack has 3 problems');
+  await p.setInputFiles('[data-pk-file]', file); await p.waitForFunction(() => document.querySelector('[data-pk-text]').value.length > 50);
+  await p.click('[data-pk-load]'); must((await p.locator('[data-pk-added]').getAttribute('data-pk-added')) === '3', 'three problems imported');
+  must(await p.locator('.mitem[data-ct="U1"]').count() === 1 && await p.locator('.mitem[data-ct="U3"]').count() === 1, 'imported problems listed'); must(/Starter pack/.test(await p.locator('.chgrid').first().innerText()), 'grouped under the pack title');
+  await p.click('.mitem[data-ct="U2"]'); await p.waitForSelector('[data-ct-code]');
+  await p.fill('[data-ct-code]', '  IN R0\n  IN R1\n  CMP R0, R1\n  JNC a\n  OUT R1\n  HLT\na:\n  OUT R0\n  HLT\n'); await p.click('[data-ct-submit]'); must(await p.locator('[data-ct-score="100"]').count() === 1, 'imported problem is solvable');
+  await p.click('[data-ct-packs]'); must(await p.locator('[data-pk-pick]').count() === 3, 'three exportable problems');
+  await p.fill('[data-pk-title]', 'My class'); await p.fill('[data-pk-author]', 'Teacher'); await p.uncheck('[data-pk-pick="U3"]');
+  const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('[data-pk-dl]')]); const f2 = path.join(os.tmpdir(), 'pack2_' + Date.now() + '.json'); await dl2.saveAs(f2);
+  const j = JSON.parse(fs.readFileSync(f2, 'utf8')); must(j.problems.length === 2 && j.title === 'My class' && !JSON.stringify(j).includes('"ref"'), 'export has chosen problems and no reference');
+  await p.fill('[data-pk-text]', fs.readFileSync(f2, 'utf8').replace('Teacher', 'Hacker')); await p.click('[data-pk-load]'); must(await p.locator('[data-pk-out] .msg.bad').count() === 1, 'tampered pack rejected');
+  await p.fill('[data-pk-text]', 'hello'); await p.click('[data-pk-load]'); must(await p.locator('[data-pk-out] .msg.bad').count() === 1, 'junk rejected');
+  console.log(errs.length ? errs.join('\n') : 'packs ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

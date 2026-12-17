@@ -1,0 +1,35 @@
+{
+  "L4": {
+    "why": {
+      "en": ["The full adder is the most copied circuit in computing. Every addition your CPU ever does, every address it computes and every pixel brightness it sums goes through chains of full adders (or faster circuits built from the same idea).", "Subtraction, comparison and even multiplication reuse it: <code>A − B</code> is just <code>A + NOT B + 1</code>, and multiplication is repeated shifted addition. Learning this one cell explains a large part of an ALU."],
+      "fa": ["تمام‌جمع‌کننده پرتکرارترین مدار در دنیای محاسبات است. هر جمعی که CPU انجام می‌دهد، هر آدرسی که حساب می‌کند و هر روشنایی پیکسلی که جمع می‌شود از زنجیره‌ای از تمام‌جمع‌کننده‌ها (یا مدارهای سریع‌تری که از همین ایده ساخته شده‌اند) می‌گذرد.", "تفریق، مقایسه و حتی ضرب هم از آن استفاده می‌کنند: <code>A − B</code> همان <code>A + NOT B + 1</code> است و ضرب همان جمع‌های تکراریِ شیفت‌داده‌شده. یادگرفتن همین یک سلول بخش بزرگی از ALU را توضیح می‌دهد."]
+    },
+    "worked": {
+      "t": { "en": "Add 1 + 1 + 1 by hand", "fa": "جمع ۱ + ۱ + ۱ با دست" },
+      "steps": {
+        "en": ["Inputs: A = 1, B = 1, Cin = 1. Three ones are being added, so the true sum is 3.", "First XOR: A ⊕ B = 0. (Two equal bits give 0 with a carry waiting.)", "Sum = (A ⊕ B) ⊕ Cin = 0 ⊕ 1 = 1.", "Carry = A·B + Cin·(A ⊕ B) = 1 + 1·0 = 1.", "Result: Cout Sum = 11 in binary, which is 3. ✓", "Count the gates: two XOR (12 each) + two AND (6 each) + one OR (6) = 42 transistors."],
+        "fa": ["ورودی‌ها: A = 1، B = 1، Cin = 1. سه یک جمع می‌شود پس جواب درست ۳ است.", "اول XOR: A ⊕ B = 0. (دو بیت برابر حاصل ۰ می‌دهند و یک رقم نقلی منتظر می‌ماند.)", "Sum = (A ⊕ B) ⊕ Cin = 0 ⊕ 1 = 1.", "Carry = A·B + Cin·(A ⊕ B) = 1 + 1·0 = 1.", "نتیجه: Cout Sum = 11 دودویی، یعنی ۳. ✓", "گیت‌ها را بشمار: دو XOR (هرکدام ۱۲) + دو AND (هرکدام ۶) + یک OR (۶) = ۴۲ ترانزیستور."]
+      }
+    },
+    "mistakes": {
+      "en": ["Forgetting that the carry out is 1 when <i>any two</i> of the three inputs are 1, not only when all three are.", "Using OR instead of XOR for the sum: 1 + 1 must give sum 0, carry 1.", "Wiring Cin into the first XOR <i>and</i> the final carry from the wrong signal: the two XORs share A ⊕ B."],
+      "fa": ["فراموش‌کردن اینکه رقم نقلی وقتی <i>هر دو</i> ورودی از سه ورودی ۱ باشند ۱ است، نه فقط وقتی هر سه ۱ هستند.", "استفاده از OR به‌جای XOR برای جمع: ۱ + ۱ باید جمع ۰ و رقم نقلی ۱ بدهد.", "وصل‌کردن Cin به XOR اول و گرفتن رقم نقلی نهایی از سیگنال اشتباه: دو XOR، مقدار A ⊕ B را به اشتراک می‌گذارند."]
+    },
+    "further": {
+      "en": ["<b>Contests:</b> bit tricks like <code>x &amp; (x−1)</code> and carry reasoning appear constantly in olympiad problems; try the Contest tab problem P2 (count the ones).", "<b>Speed:</b> a ripple-carry chain waits for each carry. Real CPUs use <i>carry-lookahead</i>, which computes carries in parallel at the cost of more gates: speed against area is the central trade-off of hardware."],
+      "fa": ["<b>مسابقه‌ها:</b> ترفندهای بیتی مثل <code>x &amp; (x−1)</code> و استدلال با رقم نقلی مدام در مسائل المپیاد می‌آیند؛ مسئلهٔ P2 (شمارش یک‌ها) در تب مسابقه را امتحان کن.", "<b>سرعت:</b> زنجیرهٔ ripple-carry منتظر هر رقم نقلی می‌ماند. CPUهای واقعی از <i>carry-lookahead</i> استفاده می‌کنند که رقم‌های نقلی را موازی حساب می‌کند و در عوض گیت بیشتری می‌خواهد: سرعت در برابر مساحت، مبادلهٔ اصلی سخت‌افزار است."]
+    },
+    "try": {
+      "en": "Build it, then find an input where Sum = 0 and Cout = 1. How many such inputs are there? Predict before you test.",
+      "fa": "مدار را بساز و ورودی‌ای پیدا کن که Sum = 0 و Cout = 1 بدهد. چند ورودی چنین‌اند؟ قبل از آزمودن پیش‌بینی کن."
+    },
+    "quiz": [
+      { "q": { "en": "How many of the 8 input combinations give Cout = 1?", "fa": "از ۸ ترکیب ورودی، چندتا Cout = 1 می‌دهند؟" },
+        "o": { "en": ["2", "4", "6"], "fa": ["۲", "۴", "۶"] }, "a": 1,
+        "why": { "en": "Cout = 1 when at least two inputs are 1: 011, 101, 110, 111. That is the majority function.", "fa": "Cout وقتی ۱ است که دست‌کم دو ورودی ۱ باشند: ۰۱۱، ۱۰۱، ۱۱۰، ۱۱۱. این همان تابع اکثریت است." } },
+      { "q": { "en": "Why can a full adder add three bits but a half adder only two?", "fa": "چرا تمام‌جمع‌کننده سه بیت را جمع می‌کند ولی نیم‌جمع‌کننده فقط دو بیت را؟" },
+        "o": { "en": ["It has a carry-in input for the previous position", "It is faster", "It uses NAND gates"], "fa": ["ورودی رقم نقلی از جایگاه قبلی دارد", "سریع‌تر است", "از گیت NAND استفاده می‌کند"] }, "a": 0,
+        "why": { "en": "The extra input Cin is what lets full adders be chained into multi-bit adders.", "fa": "ورودی اضافی Cin باعث می‌شود تمام‌جمع‌کننده‌ها بتوانند به هم زنجیر شوند و جمع‌کنندهٔ چندبیتی بسازند." } }
+    ]
+  }
+}

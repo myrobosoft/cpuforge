@@ -1,0 +1,678 @@
+/* ui_logic.js — Logic Lab: SVG circuit editor + mission checker (Eras 1-2). */
+(function () {
+  'use strict';
+  var App = window.App, h = App.h, t = App.t, Logic = window.Logic, Missions = window.Missions;
+  var VW = 900, VH = 520;
+  var LL = null; // state of the mounted lab
+  App.missionOf.logic = function () { return LL && LL.mid; };
+
+  function dims(n) {
+    switch (n.type) {
+      case 'IN': case 'CLK': return { w: 60, h: 36 };
+      case 'OUT': return { w: 44, h: 44 };
+      case 'HIGH': case 'LOW': return { w: 36, h: 28 };
+      case 'NOT': return { w: 56, h: 40 };
+      case 'DFF': return { w: 76, h: 72 };
+      case 'BLK':
+        var df = Logic.getLib()[n.blk], pins = df ? Math.max(df.ins.length, df.outs.length) : 1;
+        return { w: Math.max(84, 28 + (df ? df.name.length : 3) * 9), h: Math.max(50, 22 * (pins + 1)) };
+      default: return { w: 70, h: 50 };
+    }
+  }
+  function inPort(n, k) { var d = dims(n), c = Logic.pinsOf(n); return { x: n.x, y: n.y + d.h * (k + 1) / (c + 1) }; }
+  function outPort(n, k) { var d = dims(n), c = Logic.outsOf(n); k = k || 0; return { x: n.x + d.w, y: n.y + d.h * (k + 1) / (c + 1) }; }
+  function hasOut(n) { return Logic.outsOf(n) > 0; }
+
+  function curMission() { return LL.mid ? Missions.LOGIC.filter(function (m) { return m.id === LL.mid; })[0] : null; }
+  function solvedStars(id) { var p = App.save.logic[id]; return p ? p.stars : 0; }
+  function unlocked(i) { return Missions.isUnlocked(Missions.LOGIC, i, solvedStars, App.save.unlockAll); }
+
+  function ensureSim() {
+    if (!LL.sim) { try { LL.sim = new Logic.Sim(LL.circuit); } catch (e) { LL.sim = null; } }
+    return LL.sim;
+  }
+  // Undo / redo: `last` is the circuit as of the previous change, so every change pushes it onto the undo stack.
+  var HIST_MAX = 80;
+  function histReset() { LL.undo = []; LL.redo = []; LL.last = Logic.clone(LL.circuit); }
+  function structural() {
+    if (LL.last) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; }
+    LL.last = Logic.clone(LL.circuit); LL.sim = null; LL.result = null; save(); histBtns();
+  }
+  function restore(c) { LL.circuit = c; LL.last = Logic.clone(c); LL.sim = null; LL.result = null; LL.sel = null; save(); histBtns(); drawLive(); }
+  function undo() { if (!LL.undo.length) return; LL.redo.push(Logic.clone(LL.circuit)); restore(LL.undo.pop()); }
+  function redo() { if (!LL.redo.length) return; LL.undo.push(Logic.clone(LL.circuit)); restore(LL.redo.pop()); }
+  function histBtns() {
+    if (!LL.undoBtn) return;
+    LL.undoBtn.disabled = !LL.undo.length; LL.redoBtn.disabled = !LL.redo.length;
+  }
+  function save() { App.save.circuits[LL.mid || 'sandbox'] = Logic.clone(LL.circuit); App.persist(); }
+
+  function autoName(type) {
+    var used = {}; LL.circuit.nodes.forEach(function (n) { if (n.name) used[n.name] = 1; });
+    var i, name;
+    if (type === 'IN') { for (i = 0; i < 26; i++) { name = String.fromCharCode(65 + i); if (!used[name]) return name; } }
+    if (type === 'OUT') { for (i = 1; i < 100; i++) { name = 'Y' + i; if (!used[name]) return name; } }
+    return null;
+  }
+
+  function loadCircuit() {
+    var key = LL.mid || 'sandbox', saved = App.save.circuits[key], c = null;
+    if (saved && saved.nodes && saved.wires) { c = Logic.clone(saved); }
+    if (!c) c = LL.mid ? Missions.boardFor(curMission()) : Logic.create();
+    LL.circuit = c; LL.sim = null; LL.result = null; LL.sel = null; LL.addCount = 0; histReset();
+  }
+
+  // ---------------------------------------------------------------- drawing
+  function drawSvg() {
+    var c = LL.circuit, sim = ensureSim(), out = [], i;
+    function val(id, k) { return sim ? sim.valueOf(id, k) : 0; }
+    function pinVal(n, k) {
+      if (!sim) return 0;
+      if (n.type === 'BLK') { var w = c.wires.filter(function (x) { return x.to === n.id && x.pin === k; })[0]; return w ? val(w.from, w.fp) : 0; }
+      return sim.pin(sim.index[n.id], k);
+    }
+    var byId = {}; c.nodes.forEach(function (n) { byId[n.id] = n; });
+    c.wires.forEach(function (w) {
+      var a = byId[w.from], b = byId[w.to]; if (!a || !b) return;
+      var p1 = outPort(a, w.fp), p2 = inPort(b, w.pin), dx = Math.max(40, Math.abs(p2.x - p1.x) / 2);
+      var d = 'M' + p1.x + ' ' + p1.y + ' C' + (p1.x + dx) + ' ' + p1.y + ' ' + (p2.x - dx) + ' ' + p2.y + ' ' + p2.x + ' ' + p2.y;
+      var cls = 'wire' + (val(a.id, w.fp) ? ' on' : '') + (LL.sel && LL.sel.kind === 'wire' && LL.sel.id === w.id ? ' sel' : '');
+      out.push('<path class="' + cls + '" d="' + d + '"/><path class="wirehit" data-wire="' + w.id + '" d="' + d + '"/>');
+    });
+    c.nodes.forEach(function (n) {
+      var d = dims(n), on = n.type === 'BLK' ? 0 : val(n.id), sel = LL.sel && LL.sel.kind === 'node' && LL.sel.id === n.id;
+      var g = '<g class="node' + (sel ? ' sel' : '') + '" data-node="' + n.id + '" transform="translate(' + n.x + ' ' + n.y + ')">';
+      switch (n.type) {
+        case 'IN':
+          g += '<rect class="' + (n.value ? 'swon' : 'swoff') + '" stroke-width="2" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="18"/>' +
+            '<text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + App.esc(n.name || 'IN') + ' = ' + (n.value ? 1 : 0) + '</text>';
+          break;
+        case 'CLK':
+          g += '<rect class="' + (on ? 'swon' : 'swoff') + '" stroke-width="2" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="6"/>' +
+            '<text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">⏱ ' + App.esc(n.name || 'CLK') + '</text>';
+          break;
+        case 'OUT':
+          g += '<circle class="' + (on ? 'lampon' : 'lampoff') + '" stroke-width="2" cx="' + (d.w / 2) + '" cy="' + (d.h / 2) + '" r="15"/>' +
+            '<text class="pinname" x="' + (d.w / 2) + '" y="' + (d.h + 10) + '" text-anchor="middle">' + App.esc(n.name || 'LED') + '</text>';
+          break;
+        case 'HIGH': case 'LOW':
+          g += '<rect class="nodebody" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="6"/><text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + (n.type === 'HIGH' ? '1' : '0') + '</text>';
+          break;
+        case 'BLK':
+          var bd = Logic.getLib()[n.blk];
+          g += '<rect class="nodebody blk" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="8"/><text class="nodelabel" x="' + (d.w / 2) + '" y="' + (bd ? 12 : d.h / 2) + '">📦 ' + App.esc(bd ? bd.name : '?') + '</text>';
+          if (bd) {
+            bd.ins.forEach(function (pn, k) { g += '<text class="pinname" x="9" y="' + (d.h * (k + 1) / (bd.ins.length + 1) + 4) + '">' + App.esc(pn.name) + '</text>'; });
+            bd.outs.forEach(function (pn, k) { g += '<text class="pinname" text-anchor="end" x="' + (d.w - 9) + '" y="' + (d.h * (k + 1) / (bd.outs.length + 1) + 4) + '">' + App.esc(pn.name) + '</text>'; });
+          }
+          break;
+        default:
+          g += '<rect class="nodebody" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="8"/><text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + n.type + '</text>';
+          if (n.type === 'DFF') {
+            g += '<text class="pinname" x="9" y="' + (d.h / 3 + 4) + '">D</text><text class="pinname" x="9" y="' + (2 * d.h / 3 + 4) + '">&gt;</text><text class="pinname" x="' + (d.w - 14) + '" y="' + (d.h / 2 + 4) + '">Q</text>';
+          }
+      }
+      g += '</g>';
+      out.push(g);
+      // ports are drawn in absolute coordinates so hit areas stay above wires
+      var pc = Logic.pinsOf(n);
+      for (i = 0; i < pc; i++) {
+        var p = inPort(n, i), pv = pinVal(n, i);
+        var hot = LL.wiring && LL.wiring.over === n.id + ':' + i;
+        out.push('<circle class="port' + (pv ? ' on' : '') + (hot ? ' hot' : '') + '" cx="' + p.x + '" cy="' + p.y + '" r="5" pointer-events="none"/>' +
+          '<circle data-in="' + n.id + ':' + i + '" cx="' + p.x + '" cy="' + p.y + '" r="15" fill="transparent"/>');
+      }
+      for (var ko = 0, no = Logic.outsOf(n); ko < no; ko++) {
+        var q = outPort(n, ko), ov = n.type === 'BLK' ? val(n.id, ko) : on;
+        out.push('<circle class="port' + (ov ? ' on' : '') + '" cx="' + q.x + '" cy="' + q.y + '" r="5" pointer-events="none"/>' +
+          '<circle data-out="' + n.id + '" data-fp="' + ko + '" cx="' + q.x + '" cy="' + q.y + '" r="15" fill="transparent"/>');
+      }
+    });
+    if (LL.wiring) {
+      var a = byId[LL.wiring.from];
+      if (a) {
+        var s = outPort(a, LL.wiring.fp), e = LL.wiring.pt;
+        out.push('<path class="wire sel" stroke-dasharray="6 4" d="M' + s.x + ' ' + s.y + ' L' + e.x + ' ' + e.y + '"/>');
+      }
+    }
+    LL.svg.innerHTML = out.join('');
+  }
+
+  function drawStats() {
+    var m = curMission(), cst = Logic.cost(LL.circuit), box = LL.statsBox;
+    box.innerHTML = '';
+    var line = h('div', { class: 'row' },
+      h('b', { text: cst.transistors + ' ' + t('transistors') }),
+      h('span', { class: 'dim', text: '(' + cst.gates + ' ' + t('gates_used') + ')' }));
+    box.appendChild(line);
+    if (m) {
+      var pct = Math.min(100, cst.transistors / (m.par * 1.5) * 100);
+      box.appendChild(h('div', { class: 'meter' }, h('i', { class: cst.transistors > m.par ? 'over' : '', style: 'width:' + pct + '%' })));
+      box.appendChild(h('div', { class: 'dim', style: 'font-size:.8rem', text: t('par') + ': ≤ ' + m.par + ' ' + t('transistors') }));
+    }
+    var sim = ensureSim();
+    if (sim && sim.oscillating) box.appendChild(h('div', { class: 'msg warn', text: t('osc') }));
+  }
+
+  // Tutorial mission: a checklist that ticks itself from the live board state.
+  function drawTutorial() {
+    var box = LL.tutBox, m = curMission(); if (!box) return; box.innerHTML = '';
+    if (!m || !m.tutorial) return;
+    var c = LL.circuit, A = c.nodes.filter(function (n) { return n.name === 'A'; })[0], Y = c.nodes.filter(function (n) { return n.name === 'Y'; })[0];
+    var typeOf = function (id) { var n = Logic.findNode(c, id); return n && n.type; };
+    var s1 = c.nodes.some(function (n) { return n.type === 'NOT'; });
+    var s2 = !!A && c.wires.some(function (w) { return w.from === A.id && typeOf(w.to) === 'NOT'; });
+    var s3 = !!Y && c.wires.some(function (w) { return typeOf(w.from) === 'NOT' && w.to === Y.id; });
+    var sim = ensureSim(), s4 = s2 && s3 && !!A && A.value === 1 && !!sim && sim.get('Y') === 0;
+    var s5 = solvedStars(m.id) > 0;
+    var steps = [
+      [s1, t('tu1')], [s2, t('tu2')], [s3, t('tu3')], [s4, t('tu4')], [s5, t('tu5')]
+    ], cur = steps.findIndex(function (x) { return !x[0]; });
+    var list = h('ol', { class: 'tutlist' });
+    steps.forEach(function (x, i) { list.appendChild(h('li', { class: (x[0] ? 'done' : '') + (i === cur ? ' now' : '') }, h('span', { class: 'ck', text: x[0] ? '✓' : String(i + 1) }), h('span', { text: x[1] }))); });
+    box.appendChild(h('div', { class: 'tutorial', 'data-tut': cur < 0 ? 'done' : String(cur) }, h('h3', { text: '🎓 ' + t('tu_title') }), list,
+      cur < 0 ? h('div', { class: 'keyline', text: t('tu_done') }) : null));
+  }
+
+  function drawLive() {
+    drawSvg(); drawStats(); drawTutorial();
+    if (!LL.mid) drawSandboxTable();
+  }
+
+  function drawSandboxTable() {
+    var box = LL.resBox; box.innerHTML = '';
+    var c = LL.circuit, ins = [], outs = [], hasDff = false;
+    c.nodes.forEach(function (n) {
+      if (n.type === 'IN' && n.name) ins.push(n.name);
+      if (n.type === 'OUT' && n.name) outs.push(n.name);
+      if (n.type === 'DFF' || n.type === 'CLK') hasDff = true;
+    });
+    if (hasDff || !ins.length || !outs.length || ins.length > 6) return;
+    var rows;
+    try { rows = Logic.truthTable(c, ins, outs); } catch (e) { return; }
+    var tb = h('table', { class: 'tbl' });
+    tb.appendChild(h('tr', null, ins.map(function (n) { return h('th', { text: n }); }), outs.map(function (n) { return h('th', { text: n }); })));
+    rows.forEach(function (r) { tb.appendChild(h('tr', null, r.in.concat(r.out).map(function (v) { return h('td', { class: 'm', text: String(v) }); }))); });
+    box.appendChild(h('h3', { text: t('truth') }));
+    box.appendChild(tb);
+  }
+
+  // ---------------------------------------------------------------- interaction
+  function svgPt(e) {
+    var r = LL.svg.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * VW / r.width, y: (e.clientY - r.top) * VH / r.height };
+  }
+  function nodeById(id) { return Logic.findNode(LL.circuit, id); }
+
+  function onDown(e) {
+    var tg = e.target, el;
+    var p = svgPt(e);
+    if ((el = tg.closest('[data-out]'))) {
+      LL.wiring = { from: el.getAttribute('data-out'), fp: +(el.getAttribute('data-fp') || 0), pt: p, over: null };
+      LL.svg.setPointerCapture(e.pointerId); LL.sel = null; drawSvg(); e.preventDefault(); return;
+    }
+    if ((el = tg.closest('[data-in]'))) {
+      var parts = el.getAttribute('data-in').split(':'), pin = +parts[1];
+      var existing = LL.circuit.wires.filter(function (w) { return w.to === parts[0] && w.pin === pin; })[0];
+      if (existing) { // pick the wire up again: re-route it or drop it into empty space to delete it
+        Logic.removeWire(LL.circuit, existing.id);
+        LL.wiring = { from: existing.from, fp: existing.fp || 0, pt: p, over: null };
+        LL.svg.setPointerCapture(e.pointerId); structural(); drawLive(); e.preventDefault();
+      }
+      return;
+    }
+    if ((el = tg.closest('[data-wire]'))) { LL.sel = { kind: 'wire', id: el.getAttribute('data-wire') }; drawSvg(); return; }
+    if ((el = tg.closest('[data-node]'))) {
+      var n = nodeById(el.getAttribute('data-node'));
+      LL.sel = { kind: 'node', id: n.id };
+      LL.drag = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false, sx: p.x, sy: p.y };
+      LL.svg.setPointerCapture(e.pointerId); drawSvg(); e.preventDefault(); return;
+    }
+    LL.sel = null; drawSvg();
+    var w = LL.svg.parentNode; // empty space: on touch screens a drag pans the zoomed board
+    if (e.pointerType !== 'mouse' && w.scrollWidth > w.clientWidth + 2) {
+      LL.pan = { x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop, w: w };
+      try { LL.svg.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
+    }
+  }
+
+  function setZoom(d) {
+    var z = Math.max(1, Math.min(2.4, (App.save.zoom || 1) + d)); App.save.zoom = z; App.persist(); applyZoom();
+  }
+  function applyZoom() { if (LL && LL.svg) LL.svg.style.width = Math.round((App.save.zoom || 1) * 100) + '%'; }
+
+  function edgeScroll(e) { // phones: keep dragging near the edge of a zoomed board to scroll it
+    var w = LL.svg && LL.svg.parentNode; if (!w || w.scrollWidth <= w.clientWidth + 2) return;
+    var r = w.getBoundingClientRect();
+    if (e.clientX < r.left + 24) w.scrollLeft -= 16; else if (e.clientX > r.right - 24) w.scrollLeft += 16;
+  }
+
+  function onMove(e) {
+    if (LL.pan) { LL.pan.w.scrollLeft = LL.pan.sl - (e.clientX - LL.pan.x); LL.pan.w.scrollTop = LL.pan.st - (e.clientY - LL.pan.y); return; }
+    if (LL.wiring || LL.drag) edgeScroll(e);
+    var p = svgPt(e);
+    if (LL.wiring) {
+      LL.wiring.pt = p;
+      var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null;
+      LL.wiring.over = el ? el.getAttribute('data-in') : null;
+      drawSvg();
+    } else if (LL.drag) {
+      var n = nodeById(LL.drag.id), d = dims(n);
+      if (Math.abs(p.x - LL.drag.sx) + Math.abs(p.y - LL.drag.sy) > 4) LL.drag.moved = true;
+      if (LL.drag.moved) {
+        n.x = Math.max(10, Math.min(VW - d.w - 10, Math.round((p.x - LL.drag.dx) / 10) * 10));
+        n.y = Math.max(10, Math.min(VH - d.h - 22, Math.round((p.y - LL.drag.dy) / 10) * 10));
+        drawSvg();
+      }
+    }
+  }
+
+  function onUp(e) {
+    if (LL.pan) { LL.pan = null; return; }
+    if (LL.wiring) {
+      var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null, done = false;
+      if (!el && under && under.closest) { // dropped on a gate body: use the first free input pin
+        var nb = under.closest('[data-node]');
+        if (nb) {
+          var tn = nodeById(nb.getAttribute('data-node')), pc = Logic.pinsOf(tn), free = -1;
+          for (var k = 0; k < pc; k++) if (!LL.circuit.wires.some(function (w) { return w.to === tn.id && w.pin === k; })) { free = k; break; }
+          if (pc > 0) { try { Logic.addWire(LL.circuit, LL.wiring.from, tn.id, free < 0 ? 0 : free, LL.wiring.fp); done = true; } catch (er) { App.toast(er.message); } }
+        }
+      } else if (el) {
+        var q = el.getAttribute('data-in').split(':');
+        try { Logic.addWire(LL.circuit, LL.wiring.from, q[0], +q[1], LL.wiring.fp); done = true; } catch (er2) { App.toast(er2.message); }
+      }
+      LL.wiring = null;
+      structural(); drawLive();
+      return;
+    }
+    if (LL.drag) {
+      var d = LL.drag; LL.drag = null;
+      var n = nodeById(d.id);
+      if (!d.moved) {
+        if (n.type === 'IN') { n.value = n.value ? 0 : 1; var s = ensureSim(); if (s) s.update((function () { var o = {}; o[n.id] = n.value; return o; })()); save(); }
+        else if (n.type === 'CLK') pulse();
+      } else { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; LL.last = Logic.clone(LL.circuit); save(); histBtns(); }
+      drawLive();
+    }
+  }
+
+  function pulse() {
+    var s = ensureSim(); if (!s) return;
+    var clk = LL.circuit.nodes.filter(function (n) { return n.type === 'CLK'; })[0];
+    if (!clk) { App.toast(App.lang === 'fa' ? 'کلاکی روی برد نیست' : 'No clock on the board'); return; }
+    try { s.pulse(clk.id); } catch (e) { /* ignore */ }
+    drawLive();
+  }
+
+  function deleteSel() {
+    if (!LL.sel) return;
+    if (LL.sel.kind === 'wire') Logic.removeWire(LL.circuit, LL.sel.id);
+    else {
+      var n = nodeById(LL.sel.id);
+      if (n && n.locked) { App.toast(App.lang === 'fa' ? 'این قطعه جزو مأموریت است و حذف نمی‌شود' : 'This part belongs to the mission and cannot be deleted'); return; }
+      if (n) Logic.removeNode(LL.circuit, n.id);
+    }
+    LL.sel = null; structural(); drawLive();
+  }
+
+  // First spot on a grid where the new part (plus room for its dots and wires) overlaps nothing.
+  function freeSpot(type, extra) {
+    var d = dims(Object.assign({ type: type }, extra || {})), nodes = LL.circuit.nodes, x, y;
+    for (x = 170; x <= 720; x += 100) {
+      for (y = 30; y <= 450; y += 70) {
+        var clash = nodes.some(function (n) {
+          var e = dims(n);
+          return x < n.x + e.w + 24 && x + d.w + 24 > n.x && y < n.y + e.h + 22 && y + d.h + 22 > n.y;
+        });
+        if (!clash && y + d.h <= VH - 12 && x + d.w <= VW - 12) return { x: x, y: y };
+      }
+    }
+    var k = LL.addCount; // board is full: fall back to a staggered spot
+    return { x: 240 + (k % 6) * 60, y: 70 + (k % 7) * 55 };
+  }
+
+  function addPart(type, extra) {
+    var spot = freeSpot(type, extra), x = spot.x, y = spot.y;
+    LL.addCount++;
+    var props = extra ? Object.assign({}, extra) : {};
+    if (!LL.mid && (type === 'IN' || type === 'OUT')) props.name = autoName(type);
+    if (!LL.mid && type === 'CLK') {
+      if (LL.circuit.nodes.some(function (n) { return n.type === 'CLK'; })) { App.toast(App.lang === 'fa' ? 'یک کلاک کافی است' : 'One clock is enough'); return; }
+      props.name = 'CLK';
+    }
+    var n = Logic.addNode(LL.circuit, type, x, y, props);
+    LL.sel = { kind: 'node', id: n.id };
+    structural(); drawLive();
+  }
+
+  // ---------------------------------------------------------------- checking
+  function check() {
+    var m = curMission(); if (!m) return;
+    var r = Missions.checkLogic(m, LL.circuit);
+    LL.result = r;
+    var n = (r.achievements.correct ? 1 : 0) + (r.achievements.lean ? 1 : 0);
+    var prev = App.save.logic[m.id] || { stars: 0, best: null };
+    if (n >= prev.stars) {
+      App.save.logic[m.id] = { stars: Math.max(n, prev.stars), best: r.ok ? Math.min(prev.best || 1e9, r.transistors) : prev.best };
+    }
+    App.persist();
+    showResult();
+    drawMissionList(); drawTutorial();
+    if (r.ok) { App.toast(t('solved') + ' ' + App.stars(n, 2)); App.won(n, prev.stars); } else App.won(0, 0);
+  }
+
+  function showResult() {
+    var box = LL.resBox, r = LL.result, m = curMission();
+    if (!r) { if (LL.mid) box.innerHTML = ''; return; } // sandbox keeps its live truth table
+    box.innerHTML = '';
+    box.appendChild(h('h3', { text: t('results') || '' }));
+    r.messages.forEach(function (x) { box.appendChild(h('div', { class: 'msg bad', text: App.msg(x) })); });
+    r.warnings.slice(0, 3).forEach(function (x) { box.appendChild(h('div', { class: 'msg warn', text: App.msg(x) })); });
+    if (r.rows.length) {
+      var tb = h('table', { class: 'tbl' }), head = h('tr');
+      if (m.kind === 'comb') {
+        m.inputs.forEach(function (x) { head.appendChild(h('th', { text: x })); });
+        m.outputs.forEach(function (x) { head.appendChild(h('th', { text: x + ' ' + t('expected') })); });
+        m.outputs.forEach(function (x) { head.appendChild(h('th', { text: x + ' ' + t('got') })); });
+        head.appendChild(h('th', { text: '' }));
+        tb.appendChild(head);
+        var shown = r.rows, wrongN = r.rows.filter(function (x) { return !x.ok; }).length;
+        if (r.rows.length > 24) { // big truth tables: show only the first wrong rows
+          shown = r.rows.filter(function (x) { return !x.ok; }).slice(0, 12);
+          box.appendChild(h('div', { class: 'dim', text: r.rows.length + ' ' + t('rows_summary') + (wrongN ? ' · ' + wrongN + ' ' + t('rows_wrong') : ' ✓') }));
+        }
+        shown.forEach(function (row) {
+          tb.appendChild(h('tr', { class: row.ok ? 'pass' : 'fail' },
+            row.in.concat(row.expect, row.got).map(function (v) { return h('td', { class: 'm', text: String(v) }); }),
+            h('td', { text: row.ok ? '✓' : '✗' })));
+        });
+      } else {
+        head.appendChild(h('th', { text: t('step') }));
+        head.appendChild(h('th', { text: 'in' }));
+        m.outputs.forEach(function (x) { head.appendChild(h('th', { text: x })); });
+        head.appendChild(h('th', { text: '' }));
+        tb.appendChild(head);
+        r.rows.forEach(function (row) {
+          var setTxt = Object.keys(row.set).map(function (k) { return k + '=' + row.set[k]; }).join(' ') + (row.clock ? ' ⏱' : '');
+          tb.appendChild(h('tr', { class: row.ok ? 'pass' : 'fail' },
+            h('td', { class: 'm', text: String(row.step) }), h('td', { class: 'm', text: setTxt || '—' }),
+            row.expect.map(function (v, k) { return h('td', { class: 'm', text: v === null ? String(row.got[k]) : (row.got[k] === v ? String(v) : v + ' ≠ ' + row.got[k]) }); }),
+            h('td', { text: row.ok ? '✓' : '✗' })));
+        });
+      }
+      if (tb.children.length > 1) box.appendChild(h('div', { style: 'overflow-x:auto;max-width:100%' }, tb));
+    }
+    if (r.ok) box.appendChild(h('div', { class: 'msg good', text: '✓ ' + t('solved') }));
+    box.appendChild(h('div', null,
+      h('span', { class: 'badge' + (r.achievements.correct ? ' on' : ''), text: (r.achievements.correct ? '★ ' : '☆ ') + t('ach_correct') }),
+      h('span', { class: 'badge' + (r.achievements.lean ? ' on' : ''), text: (r.achievements.lean ? '★ ' : '☆ ') + t('ach_lean') + ' · ' + r.transistors + '/' + m.par })));
+    if (r.ok) {
+      var rec = App.save.logic[m.id], best = rec && rec.best ? rec.best : r.transistors, idx = Missions.LOGIC.indexOf(m), nx = null, j;
+      for (j = idx + 1; j < Missions.LOGIC.length; j++) if (unlocked(j)) { nx = Missions.LOGIC[j]; break; }
+      var pct = Math.max(6, Math.min(100, Math.round(100 * Math.min(best, m.par) / Math.max(best, m.par))));
+      box.appendChild(h('div', { class: 'bestbar', 'data-best': String(best) },
+        h('div', { class: 'dim', style: 'font-size:.82rem', text: t('best_t') + ': ' + best + ' · ' + t('par_t') + ': ' + m.par }),
+        h('div', { class: 'bar' }, h('i', { style: 'width:' + pct + '%' }))));
+      if (nx) box.appendChild(h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'primary', 'data-next': nx.id, text: t('next_m') + ': ' + nx.id + ' · ' + nx.title[App.lang] + ' →', onclick: function () { switchMission(nx.id); } })));
+    }
+  }
+
+  // ---- share a circuit as a text code (copy / paste, no server) ----
+  function shareBox() {
+    var ta = h('textarea', { rows: 3, 'data-code': '1', placeholder: t('cc_ph'), style: 'width:100%;font-family:ui-monospace,monospace;font-size:.78rem;unicode-bidi:plaintext;text-align:start' });
+    var msg = h('div', { class: 'dim', style: 'font-size:.82rem;min-height:1.2em', 'data-ccmsg': '1' });
+    function say(k, bad) { msg.textContent = t(k); msg.style.color = bad ? '#ff8b8b' : ''; }
+    return h('details', { class: 'sharebox', style: 'margin-top:8px' },
+      h('summary', { text: '🔗 ' + t('cc_title') }),
+      h('div', { class: 'row', style: 'margin:6px 0' },
+        h('button', { 'data-cc-copy': '1', text: '📋 ' + t('cc_copy'), onclick: function () {
+          var e = CircuitCode.encode(LL.mid || '', LL.circuit);
+          if (e.error) { say('cc_err_' + e.error, true); return; }
+          ta.value = e.code; ta.select();
+          App.copy(e.code);
+          say('cc_copied');
+        } }),
+        h('button', { 'data-cc-load': '1', text: '📥 ' + t('cc_load'), onclick: function () {
+          var board = LL.mid ? Missions.boardFor(curMission()) : null;
+          var d = CircuitCode.decode(ta.value, LL.mid || '', board);
+          if (!d.ok) { say('cc_err_' + d.error, true); return; }
+          LL.circuit = d.circuit; LL.sel = null; structural(); drawLive(); say('cc_loaded'); App.sfx && App.sfx('ok');
+        } })),
+      ta, msg);
+  }
+
+  // ---------------------------------------------------------------- layout
+  function drawMissionList() {
+    var box = LL.listBox; box.innerHTML = '';
+    box.appendChild(h('button', { class: 'mitem' + (!LL.mid ? ' on' : ''), onclick: function () { switchMission(null); } }, h('span', { text: '🧪 ' + t('sandbox') })));
+    [1, 2, 'B'].forEach(function (era) {
+      box.appendChild(h('h4', { text: t('era' + era) }));
+      Missions.LOGIC.forEach(function (m, i) {
+        if (m.era !== era) return;
+        var ok = unlocked(i), st = solvedStars(m.id);
+        box.appendChild(h('button', {
+          class: 'mitem' + (LL.mid === m.id ? ' on' : '') + (ok ? '' : ' lock'), title: ok ? '' : t('locked'),
+          onclick: function () { if (ok) switchMission(m.id); else App.toast(t('locked')); }
+        }, h('span', { text: (m.optional ? '✦ ' : '') + m.id + ' · ' + m.title[App.lang] }), h('span', { class: 'st', text: ok ? App.stars(st, 2) : '🔒' })));
+      });
+    });
+  }
+
+  function drawBrief() {
+    var m = curMission(), box = LL.briefBox; box.innerHTML = ''; LL.lessonBox.innerHTML = '';
+    var helpBtn = h('button', { class: 'ghost', text: '❓ ' + t('help'), onclick: function () { App.help.open('logic'); } });
+    if (!m) { box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('sandbox') }), helpBtn), h('p', { text: t('sandbox_note') })));
+      box.appendChild(App.synthPanel(function (c) {
+        if (LL.circuit.nodes.length && !window.confirm(t('sy_replace'))) return;
+        LL.circuit = c; LL.sel = null; structural(); drawLive();
+      }));
+      box.appendChild(App.benchPanel(function () { return LL.circuit; }));
+      box.appendChild(App.puzzlePanel(function () { return LL.circuit; }, function (c) { LL.circuit = c; LL.sel = null; structural(); drawLive(); }));
+      box.appendChild(App.aluPanel(function () { return LL.circuit; }));
+      box.appendChild(App.fsmPanel(function (c) {
+        if (LL.circuit.nodes.length && !window.confirm(t('sy_replace'))) return;
+        LL.circuit = c; LL.sel = null; structural(); drawLive();
+      }));
+      return; }
+    var lesson = App.lessons.card('logic', m); LL.lessonBox.appendChild(lesson);
+    var lessonBtn = lesson.tagName === 'DETAILS' ? h('button', { class: 'ghost', 'data-lesson-go': m.id, text: '📘 ' + t('les_go'), onclick: function () { lesson.open = true; lesson.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null;
+    box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: m.id + ' · ' + m.title[App.lang] }), lessonBtn, helpBtn), h('p', { text: m.brief[App.lang] }),
+      h('div', { class: 'dim', style: 'font-size:.82rem', text: t('allowed') + ': ' + m.allowed.join(' ') }),
+      App.help.hintsPanel('logic', m, LL.hintSt)));
+    if (m.id === 'B6') box.appendChild(App.aluPanel(function () { return LL.circuit; }));
+  }
+
+  function drawPalette() {
+    var m = curMission(), box = LL.palBox; box.innerHTML = '';
+    var gates = m ? m.allowed : Object.keys(Logic.GATES);
+    gates.forEach(function (g) { box.appendChild(h('button', { text: g, onclick: function () { addPart(g); } })); });
+    drawBlocksPalette(box);
+    if (m && m.era === 'B') [['HIGH', 'p_high'], ['LOW', 'p_low']].forEach(function (x) { box.appendChild(h('button', { class: 'ghost', text: '+ ' + t(x[1]), onclick: function () { addPart(x[0]); } })); });
+    if (!m) {
+      [['IN', 'p_in'], ['OUT', 'p_out'], ['CLK', 'p_clk'], ['HIGH', 'p_high'], ['LOW', 'p_low']].forEach(function (x) {
+        box.appendChild(h('button', { class: 'ghost', text: '+ ' + t(x[1]), onclick: function () { addPart(x[0]); } }));
+      });
+    }
+  }
+
+  function drawBlocksPalette(box) {
+    var lib = App.save.blocks, ids = Object.keys(lib);
+    box.appendChild(h('div', { class: 'blkrow' },
+      h('b', { text: '📦 ' + t('blk_title') }),
+      h('button', { class: 'ghost', 'data-pack': '1', text: t('blk_pack'), onclick: packCircuit })));
+    ids.forEach(function (id) {
+      var d = lib[id];
+      box.appendChild(h('span', { class: 'blkchip', 'data-blk': id },
+        h('button', { text: '📦 ' + d.name, title: d.ins.map(function (x) { return x.name; }).join(',') + ' → ' + d.outs.map(function (x) { return x.name; }).join(','), onclick: function () { addPart('BLK', { blk: id }); } }),
+        h('button', { class: 'ghost x', text: '✕', title: t('blk_del'), onclick: function () { if (window.confirm(t('blk_del'))) { delete lib[id]; Logic.setLib(lib); App.persist(); structural(); drawPalette(); drawLive(); } } })));
+    });
+    if (!ids.length) box.appendChild(h('span', { class: 'dim blkhint', text: t('blk_hint') }));
+  }
+
+  function packCircuit() {
+    var m = curMission(), def = (m ? m.title[App.lang] : (App.lang === 'fa' ? 'بلوک' : 'Block'));
+    var name = window.prompt(t('blk_name'), def.slice(0, 18)); if (!name) return;
+    try {
+      var b = Logic.makeBlock(LL.circuit, name.trim().slice(0, 24));
+      App.save.blocks[b.id] = b; Logic.setLib(App.save.blocks); App.persist();
+      App.toast(t('blk_saved')); drawPalette();
+    } catch (er) { App.toast(er.code ? t('blk_' + er.code) : er.message); }
+  }
+
+  function switchMission(id) {
+    if (LL.circuit) save();
+    LL.mid = id; App.save.lastLogic = id; LL.hintSt = { level: 0 }; loadCircuit(); histBtns();
+    drawMissionList(); drawBrief(); drawPalette(); drawLive(); showResult();
+    if (id) { LL.resBox.innerHTML = ''; }
+  }
+
+  function mount(root) {
+    Logic.setLib(App.save.blocks);
+    LL = { mid: App.save.lastLogic || null, circuit: null, sim: null, sel: null, wiring: null, drag: null, result: null, addCount: 0, hintSt: { level: 0 } };
+    if (LL.mid && !Missions.LOGIC.some(function (m) { return m.id === LL.mid; })) LL.mid = null;
+    if (!LL.mid && !App.save.lastLogic && !Object.keys(App.save.logic).length) LL.mid = 'T0'; // brand-new player starts with the tutorial
+    var svgNS = 'http://www.w3.org/2000/svg';
+    LL.svg = document.createElementNS(svgNS, 'svg');
+    LL.svg.setAttribute('class', 'cv'); LL.svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
+    LL.svg.setAttribute('tabindex', '0'); LL.svg.setAttribute('role', 'application');
+    LL.svg.setAttribute('aria-label', App.lang === 'en' ? 'Circuit board. Keyboard: [ and ] select a part, arrows move it, Enter flips a switch, W starts a wire, Delete removes, question mark for help.' : 'تختهٔ مدار. کیبورد: [ و ] انتخاب قطعه، فلش‌ها جابه‌جایی، Enter زدن کلید، W شروع سیم، Delete حذف، علامت سؤال برای راهنما.');
+    LL.svg.addEventListener('keydown', onBoardKey);
+    LL.svg.addEventListener('pointerdown', onDown); LL.svg.addEventListener('pointermove', onMove);
+    LL.svg.addEventListener('pointerup', onUp);
+    LL.svg.addEventListener('pointercancel', function () { LL.pan = null; LL.wiring = null; LL.drag = null; drawSvg(); });
+    LL.listBox = h('div', { class: 'mlist' });
+    LL.briefBox = h('div'); LL.lessonBox = h('div', { 'data-lesson-box': '1' }); LL.tutBox = h('div'); LL.palBox = h('div', { class: 'pal' });
+    LL.statsBox = h('div'); LL.resBox = App.live(h('div'));
+    var left = h('div', { class: 'panel' }, h('h3', { text: t('mission') }), LL.listBox);
+    var center = h('div', null,
+      LL.briefBox, LL.tutBox,
+      h('div', { class: 'row', style: 'margin-bottom:6px' }, h('h4', { text: t('palette') }), LL.palBox),
+      h('div', { class: 'cvwrap' }, LL.svg),
+      h('div', { class: 'row zoombar' }, h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }), h('span', { class: 'dim', style: 'font-size:.75rem', text: t('zoom_hint') })),
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        LL.undoBtn = h('button', { class: 'ghost', 'data-undo': '1', title: 'Ctrl+Z', text: '↶ ' + t('undo'), onclick: undo }),
+        LL.redoBtn = h('button', { class: 'ghost', 'data-redo': '1', title: 'Ctrl+Y', text: '↷ ' + t('redo'), onclick: redo }),
+        h('button', { onclick: deleteSel, text: '🗑 ' + t('del') }),
+        h('button', { onclick: pulse, text: '⏱ ' + t('pulse') }),
+        h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? Missions.boardFor(curMission()) : Logic.create(); LL.sel = null; structural(); drawLive(); } }),
+        h('span', { class: 'dim grow', style: 'font-size:.8rem', text: t('hint_wire') })),
+      h('div', { class: 'dim', 'data-hint-kb': '1', style: 'font-size:.76rem;margin-top:4px', text: t('hint_kb') }),
+      shareBox(),
+      LL.lessonBox);
+    var right = h('div', null, h('div', { class: 'panel', 'data-tour': 'stats' }, LL.statsBox,
+      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'primary', text: '✔ ' + t('check'), onclick: check }))),
+    h('div', { class: 'panel', style: 'margin-top:12px' }, LL.resBox));
+    root.appendChild(h('div', { class: 'lab' }, left, center, right));
+    if (!App.save.zoom && window.matchMedia && window.matchMedia('(max-width: 760px)').matches) App.save.zoom = 1.5;
+    applyZoom();
+    loadCircuit(); histBtns(); drawMissionList(); drawBrief(); drawPalette(); drawLive();
+  }
+
+  // ---------------------------------------------------------------- keyboard on the board
+  // Focus the board (Tab), then: [ ] select a part · e / Shift+E select a wire · arrows move (Shift = big step)
+  // Enter / Space flips a switch or pulses the clock · w starts a wire, [ ] pick the target part, Up/Down the pin,
+  // Enter connects, Esc cancels · Delete removes · ? reads the help aloud. Every step is announced.
+  function say2(en, fa) { App.announce(App.lang === 'en' ? en : fa); }
+  function sortedNodes() { return LL.circuit.nodes.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y || (a.id < b.id ? -1 : 1); }); }
+  function describeNode(n) {
+    var ins = Logic.pinsOf(n), wired = LL.circuit.wires.filter(function (w) { return w.to === n.id; }).length, nm = (n.name ? n.name + ' ' : '') + n.type, sim = ensureSim(), v = '';
+    if (sim && n.type !== 'BLK' && Logic.outsOf(n) > 0) v = sim.valueOf(n.id) ? 1 : 0;
+    return App.lang === 'en'
+      ? nm + (ins ? ', ' + wired + ' of ' + ins + ' inputs wired' : '') + (v !== '' ? ', output ' + v : '') + (n.locked ? ', part of the mission' : '')
+      : nm + (ins ? '، ' + wired + ' از ' + ins + ' ورودی وصل است' : '') + (v !== '' ? '، خروجی ' + v : '') + (n.locked ? '، جزو مأموریت' : '');
+  }
+  function cycleNode(dir) {
+    var list = sortedNodes(); if (!list.length) { say2('The board is empty', 'تخته خالی است'); return; }
+    var i = LL.sel && LL.sel.kind === 'node' ? list.findIndex(function (n) { return n.id === LL.sel.id; }) : -1;
+    i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length;
+    LL.sel = { kind: 'node', id: list[i].id }; drawSvg(); App.announce((i + 1) + '/' + list.length + ': ' + describeNode(list[i]));
+  }
+  function cycleWire(dir) {
+    var ws = LL.circuit.wires; if (!ws.length) { say2('No wires yet', 'هنوز سیمی نیست'); return; }
+    var i = LL.sel && LL.sel.kind === 'wire' ? ws.findIndex(function (w) { return w.id === LL.sel.id; }) : -1;
+    i = i < 0 ? (dir > 0 ? 0 : ws.length - 1) : (i + dir + ws.length) % ws.length;
+    var w = ws[i], a = nodeById(w.from), b = nodeById(w.to);
+    LL.sel = { kind: 'wire', id: w.id }; drawSvg();
+    App.announce((i + 1) + '/' + ws.length + ': ' + (a ? (a.name || a.type) : '?') + ' → ' + (b ? (b.name || b.type) : '?') + (App.lang === 'en' ? ', pin ' : '، پایه ') + (w.pin + 1));
+  }
+  function kbMove(dx, dy) {
+    var n = LL.sel && LL.sel.kind === 'node' ? nodeById(LL.sel.id) : null; if (!n) { say2('Select a part first with [ or ]', 'اول با [ یا ] یک قطعه انتخاب کن'); return; }
+    if (n.locked) { say2('This part belongs to the mission and cannot be moved', 'این قطعه جزو مأموریت است و جابه‌جا نمی‌شود'); return; }
+    var d = dims(n), nx = Math.max(10, Math.min(VW - d.w - 10, n.x + dx)), ny = Math.max(10, Math.min(VH - d.h - 22, n.y + dy));
+    if (nx === n.x && ny === n.y) return;
+    if (!LL.kbBurst) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; LL.kbBurst = true; }
+    n.x = nx; n.y = ny; drawSvg();
+    clearTimeout(LL.kbTimer);
+    LL.kbTimer = setTimeout(function () { if (!LL) return; LL.kbBurst = false; LL.last = Logic.clone(LL.circuit); save(); histBtns(); }, 600);
+  }
+  function kbWireTargets() { return sortedNodes().filter(function (n) { return n.id !== LL.wiring.from && Logic.pinsOf(n) > 0; }); }
+  function kbWireShow() {
+    var w = LL.wiring, tn = w.targets[w.ti]; if (!tn) return;
+    var p = inPort(tn, w.pin); w.pt = p; w.over = tn.id + ':' + w.pin; drawSvg();
+    App.announce((App.lang === 'en' ? 'Wire to ' : 'سیم به ') + (tn.name || tn.type) + (App.lang === 'en' ? ', pin ' : '، پایهٔ ') + (w.pin + 1) + (App.lang === 'en' ? ' of ' : ' از ') + Logic.pinsOf(tn));
+  }
+  function kbWireKey(e) {
+    var w = LL.wiring, k = e.key;
+    if (k === 'Escape') { LL.wiring = null; drawSvg(); say2('Wire cancelled', 'سیم لغو شد'); return true; }
+    if (k === ']' || k === 'ArrowRight' || k === '[' || k === 'ArrowLeft') {
+      var dir = (k === ']' || k === 'ArrowRight') ? 1 : -1; w.ti = (w.ti + dir + w.targets.length) % w.targets.length; w.pin = 0; kbWireShow(); return true;
+    }
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      var tn = w.targets[w.ti], pc = Logic.pinsOf(tn); w.pin = (w.pin + (k === 'ArrowDown' ? 1 : pc - 1)) % pc; kbWireShow(); return true;
+    }
+    if (k === 'Enter' || k === ' ') {
+      var t2 = w.targets[w.ti];
+      try { Logic.addWire(LL.circuit, w.from, t2.id, w.pin, w.fp); LL.wiring = null; structural(); drawLive(); say2('Wire connected', 'سیم وصل شد'); }
+      catch (er) { App.announce(er.message); }
+      return true;
+    }
+    return false;
+  }
+  function onBoardKey(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key, step = e.shiftKey ? 50 : 10, handled = true;
+    if (LL.wiring && LL.wiring.kb) { if (kbWireKey(e)) { e.preventDefault(); } return; }
+    if (k === ']' || k === 'PageDown') cycleNode(1);
+    else if (k === '[' || k === 'PageUp') cycleNode(-1);
+    else if (k === 'e') cycleWire(1);
+    else if (k === 'E') cycleWire(-1);
+    else if (k === 'ArrowLeft') kbMove(-step, 0);
+    else if (k === 'ArrowRight') kbMove(step, 0);
+    else if (k === 'ArrowUp') kbMove(0, -step);
+    else if (k === 'ArrowDown') kbMove(0, step);
+    else if (k === 'Enter' || k === ' ') {
+      var n = LL.sel && LL.sel.kind === 'node' ? nodeById(LL.sel.id) : null;
+      if (!n) { say2('Select a part first with [ or ]', 'اول با [ یا ] یک قطعه انتخاب کن'); }
+      else if (n.type === 'IN') { n.value = n.value ? 0 : 1; var sm = ensureSim(); if (sm) sm.update((function () { var o = {}; o[n.id] = n.value; return o; })()); save(); drawLive(); App.announce((n.name || 'IN') + ' = ' + n.value); }
+      else if (n.type === 'CLK') { pulse(); say2('Clock pulse', 'پالس کلاک'); }
+      else say2('Only switches and the clock can be pressed', 'فقط کلیدها و کلاک را می‌شود زد');
+    }
+    else if (k === 'w' || k === 'W') {
+      var src = LL.sel && LL.sel.kind === 'node' ? nodeById(LL.sel.id) : null;
+      if (!src || !hasOut(src)) { say2('Select a part that has an output first', 'اول قطعه‌ای را که خروجی دارد انتخاب کن'); }
+      else {
+        LL.wiring = { from: src.id, fp: 0, pt: outPort(src, 0), over: null, kb: true, targets: [], ti: -1, pin: 0 };
+        LL.wiring.targets = kbWireTargets();
+        if (!LL.wiring.targets.length) { LL.wiring = null; say2('No part to connect to', 'قطعه‌ای برای وصل‌کردن نیست'); }
+        else { LL.wiring.ti = 0; say2('Wiring from ' + (src.name || src.type) + '. [ ] choose the target, Up/Down the pin, Enter connects, Esc cancels.', 'سیم از ' + (src.name || src.type) + '. [ ] هدف، بالا/پایین پایه، Enter وصل می‌کند، Esc لغو.'); kbWireShow(); }
+      }
+    }
+    else if (k === 'Escape') { LL.sel = null; drawSvg(); say2('Selection cleared', 'انتخاب پاک شد'); }
+    else if (k === '?' || k === '/') say2('Keyboard help. Bracket keys select a part, E selects a wire, arrows move the selected part, Enter flips a switch or pulses the clock, W starts a wire from the selected part, Delete removes the selection, Escape clears.', 'راهنمای کیبورد. کلیدهای کروشه قطعه را انتخاب می‌کنند، E سیم را، فلش‌ها قطعهٔ انتخاب‌شده را جابه‌جا می‌کنند، Enter کلید را می‌زند یا کلاک را پالس می‌دهد، W از قطعهٔ انتخاب‌شده سیم شروع می‌کند، Delete حذف می‌کند و Escape انتخاب را پاک می‌کند.');
+    else handled = false;
+    if (handled) e.preventDefault();
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (!LL || App.tab !== 'logic') return;
+    var tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+    var k = (e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { if (e.shiftKey) redo(); else undo(); e.preventDefault(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { redo(); e.preventDefault(); return; }
+    if (e.key === 'Delete' || e.key === 'Backspace') { deleteSel(); e.preventDefault(); }
+  });
+
+  App.logicLab = { mount: mount, unmount: function () { if (LL && LL.circuit) save(); LL = null; } };
+})();

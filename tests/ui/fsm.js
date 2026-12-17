@@ -1,0 +1,21 @@
+'use strict';
+const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 1200 } })).newPage(), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
+  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('.mlist');
+  await p.click('.mlist .mitem >> nth=0'); await p.waitForSelector('[data-fsm]'); await p.click('[data-fs-open]');
+  must(await p.locator('[data-fs-diagram] circle').count() >= 4, 'diagram drawn with 4 states');
+  const ex = await p.locator('[data-fs-expr]').textContent(); must(/D1⁺ = /.test(ex) && /D0⁺ = /.test(ex) && /Z = /.test(ex), 'equations shown: ' + ex);
+  await p.click('[data-fs-preset="light"]'); must(await p.locator('[data-fs-diagram] circle').count() === 3, 'traffic light has 3 states'); must(/Rd|Z = /.test(await p.locator('[data-fs-expr]').textContent()), 'light equations');
+  await p.click('[data-fs-preset="det"]');
+  await p.selectOption('[data-fs-next="0,1"]', '2'); must((await p.locator('[data-fs-next="0,1"]').inputValue()) === '2', 'edit a transition'); await p.click('[data-fs-preset="det"]');
+  await p.selectOption('[data-fs-style]', 'nand'); await p.click('[data-fs-build]'); await p.waitForTimeout(300);
+  must(await p.locator('svg.cv g, svg.cv rect').count() > 8, 'machine drawn on the board');
+  const txt = await p.locator('body').innerText(); must(/CLK/.test(txt) && /Q0/.test(txt), 'CLK and state LEDs present');
+  await p.waitForTimeout(300); await p.reload(); await p.waitForSelector('.mlist'); await p.click('.mlist .mitem >> nth=0'); await p.waitForTimeout(300);
+  must(await p.locator('svg.cv g, svg.cv rect').count() > 8, 'built machine persists');
+  await p.click('[data-fs-open]'); await p.selectOption('[data-fs="ns"]', '8'); await p.selectOption('[data-fs="ni"]', '2'); must(await p.locator('[data-fs-next]').count() === 32, '8 states × 4 input combos');
+  console.log(errs.length ? errs.join('\n') : 'fsm ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
+})();

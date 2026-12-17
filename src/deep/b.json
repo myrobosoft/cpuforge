@@ -1,0 +1,1480 @@
+{
+  "S1": {
+    "why": {
+      "en": [
+        "The cross-coupled loop is the oldest idea of electronic storage. A static RAM cell is, at heart, two inverters feeding each other (a loop with two stable states) plus access transistors; the registers and caches inside a CPU are built from this same trick. Even in software-visible hardware you meet latches: an interrupt <i>pending</i> flag is a set-reset latch that stays 1 until the CPU clears it, so a short pulse is never missed.",
+        "The loop also has a dark side: <b>metastability</b>. If S and R are released at the same instant, or an input changes too close to the moment a loop is deciding, the two gates can hover near the middle voltage for an unpredictable time before one of them wins. You cannot remove this, you can only make it very unlikely, which is why signals that cross between unrelated clocks pass through a chain of two flip-flops (a <i>synchronizer</i>) before the rest of the chip trusts them."
+      ],
+      "fa": [
+        "حلقهٔ بازخوردی قدیمی‌ترین ایده برای ذخیره‌سازی الکترونیکی است. یک خانهٔ حافظهٔ SRAM در اصل دو وارونگر است که به هم بازخورد می‌دهند (حلقه‌ای با دو حالت پایدار) به‌علاوهٔ چند ترانزیستور دسترسی؛ ثبات‌ها و حافظه‌های نهان داخل CPU با همین ترفند ساخته می‌شوند. حتی در سخت‌افزاری که برنامه‌نویس می‌بیند لچ پیدا می‌شود: پرچم <i>در انتظار</i> وقفه یک لچ Set-Reset است که تا وقتی CPU پاکش نکند ۱ می‌ماند، پس یک پالس کوتاه هرگز از دست نمی‌رود.",
+        "این حلقه یک روی تاریک هم دارد: <b>فراپایداری (metastability)</b>. اگر S و R دقیقاً هم‌زمان رها شوند، یا ورودی درست نزدیک لحظه‌ای تغییر کند که حلقه دارد تصمیم می‌گیرد، دو گیت می‌توانند برای مدتی نامعلوم نزدیک ولتاژ میانی بمانند تا یکی برنده شود. این پدیده را نمی‌شود حذف کرد، فقط می‌شود بسیار نامحتمل‌اش کرد؛ برای همین سیگنال‌هایی که از یک کلاک به کلاک نامرتبط دیگر می‌روند از زنجیرهٔ دو فلیپ‌فلاپ (<i>همگام‌ساز</i>) می‌گذرند تا بقیهٔ تراشه به آن‌ها اعتماد کند."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Trace the NOR latch gate by gate",
+        "fa": "ردیابی لچ NOR گیت‌به‌گیت"
+      },
+      "steps": {
+        "en": [
+          "Wiring: <code>Q = NOR(R, Qn)</code> and <code>Qn = NOR(S, Q)</code>. Each gate's output is an input of the other. Start from S = R = 0 with Q = 0, Qn = 1 (a stable state).",
+          "Set S = 1: Qn = NOR(1, 0) = 0. Now Q = NOR(0, 0) = 1. The loop has flipped to Q = 1, Qn = 0.",
+          "Release S back to 0: Qn = NOR(0, 1) = 0 still, so Q = NOR(0, 0) = 1 still. Nothing in the loop forces a change, so <b>1 is remembered</b>. This is the whole secret of memory.",
+          "Raise R = 1: Q = NOR(1, 0) = 0, and then Qn = NOR(0, 0) = 1. Release R: Q = NOR(0, 1) = 0 holds. The loop is now remembering 0.",
+          "Cost: two NOR gates at 4 transistors each = 8 transistors, equal to the mission's par. A NAND version also costs 8 but works with active-low inputs (the hold state is S = R = 1).",
+          "The forbidden case: S = R = 1 forces <i>both</i> Q and Qn to 0, and if both then drop to 0 together the two gates race. Which one wins depends on tiny delay differences."
+        ],
+        "fa": [
+          "سیم‌کشی: <code>Q = NOR(R, Qn)</code> و <code>Qn = NOR(S, Q)</code>. خروجی هر گیت ورودی دیگری است. از S = R = 0 با Q = 0 و Qn = 1 شروع کن (یک حالت پایدار).",
+          "S = 1 کن: Qn = NOR(1, 0) = 0. حالا Q = NOR(0, 0) = 1. حلقه به Q = 1 و Qn = 0 رفته است.",
+          "S را دوباره ۰ کن: Qn = NOR(0, 1) = 0 هنوز، پس Q = NOR(0, 0) = 1 هنوز. هیچ چیز در حلقه مجبور به تغییر نیست و <b>۱ به یاد سپرده می‌شود</b>. کل راز حافظه همین است.",
+          "R = 1 کن: Q = NOR(1, 0) = 0 و بعد Qn = NOR(0, 0) = 1. R را رها کن: Q = NOR(0, 1) = 0 می‌ماند. حلقه حالا ۰ را به یاد دارد.",
+          "هزینه: دو گیت NOR هرکدام ۴ ترانزیستور = ۸ ترانزیستور که با par مأموریت برابر است. نسخهٔ NAND هم ۸ هزینه دارد ولی ورودی‌هایش فعال-پایین‌اند (حالت نگه‌داری S = R = 1 است).",
+          "حالت ممنوع: S = R = 1 هر دو Q و Qn را ۰ می‌کند و اگر بعد هر دو با هم ۰ شوند دو گیت مسابقه می‌دهند. برندهٔ مسابقه به تفاوت‌های ریز تأخیر بستگی دارد."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Connecting a gate's output to its <i>own</i> input instead of to the other gate's input. The two gates must cross-couple, otherwise there is no second stable state.",
+        "Mixing up NOR and NAND polarity: with NANDs the latch sets and resets on a <b>0</b> input, so wiring S straight to an NAND-latch gives inverted behaviour.",
+        "Testing S = R = 1 and expecting a clean answer. Real latches treat it as forbidden, because releasing both together is a coin flip.",
+        "Expecting Q to have a known value at power-up. The loop has two equally stable states, so you must set or reset it first (the mission's first step does exactly that)."
+      ],
+      "fa": [
+        "وصل‌کردن خروجی یک گیت به ورودی <i>خودش</i> به‌جای ورودی گیت دیگر. دو گیت باید ضربدری به هم وصل شوند، وگرنه حالت پایدار دوم وجود ندارد.",
+        "اشتباه گرفتن قطبیت NOR و NAND: در لچ با NAND، ست و ریست با ورودی <b>۰</b> انجام می‌شود، پس وصل‌کردن مستقیم S به لچ NAND رفتار وارونه می‌دهد.",
+        "آزمودن S = R = 1 و انتظار جواب تمیز. لچ‌های واقعی این حالت را ممنوع می‌دانند چون رهاکردن هم‌زمان هر دو شبیه شیر یا خط است.",
+        "انتظار داشتن مقدار مشخص برای Q هنگام روشن‌شدن. حلقه دو حالت پایدار مساوی دارد، پس اول باید آن را ست یا ریست کنی (قدم اول مأموریت دقیقاً همین را می‌کند)."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Next step:</b> add an enable input and you get a gated <i>D latch</i>; put two level-sensitive latches back to back and you get an edge-triggered flip-flop. That is the next mission, S2.",
+        "<b>Security:</b> a cross-coupled loop powers up into a state decided by tiny manufacturing differences. Researchers exploit this to build PUFs (physically unclonable functions): a chip-unique fingerprint used for keys. The flip side: SRAM can keep data for a while after power-off, especially when cold.",
+        "<b>Robotics:</b> an emergency-stop or bump sensor is often latched so a brief touch keeps the robot stopped until a deliberate reset, rather than letting it restart the instant the contact bounces open."
+      ],
+      "fa": [
+        "<b>گام بعد:</b> یک ورودی فعال‌ساز اضافه کنی <i>لچ D</i> می‌شود؛ دو لچ حساس‌به‌سطح را پشت هم بگذاری فلیپ‌فلاپ لبه‌حساس می‌شود. این همان مأموریت بعدی، S2، است.",
+        "<b>امنیت:</b> یک حلقهٔ ضربدری هنگام روشن‌شدن به حالتی می‌رود که تفاوت‌های ریز ساخت تعیین می‌کند. پژوهشگران از این برای ساخت PUF (توابع غیرقابل‌شبیه‌سازی فیزیکی) استفاده می‌کنند: اثر انگشتی یکتا برای هر تراشه که برای کلید به کار می‌رود. روی دیگر سکه: SRAM بعد از قطع برق هم مدتی داده را نگه می‌دارد، به‌خصوص وقتی سرد باشد.",
+        "<b>رباتیک:</b> کلید توقف اضطراری یا حسگر برخورد را اغلب لچ می‌کنند تا یک لمس کوتاه ربات را متوقف نگه دارد تا وقتی عمداً ریست شود، نه اینکه به‌محض باز شدن دوبارهٔ تماس لرزان دوباره راه بیفتد."
+      ]
+    },
+    "try": {
+      "en": "Build it, then replace both NORs with NANDs and swap the meaning of S and R (active-low). Which input pattern is now the 'hold' state, and what do you get when both inputs are 0?",
+      "fa": "مدار را بساز، بعد هر دو NOR را با NAND عوض کن و معنی S و R را جابه‌جا کن (فعال-پایین). حالا چه الگویی حالت «نگه‌داری» است و وقتی هر دو ورودی ۰ باشند چه می‌شود؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "In a NAND-based SR latch, which input pattern means 'hold the stored bit'?",
+          "fa": "در لچ SR ساخته‌شده با NAND، کدام الگوی ورودی یعنی «بیت ذخیره‌شده را نگه دار»؟"
+        },
+        "o": {
+          "en": [
+            "S = 0, R = 0",
+            "S = 1, R = 1",
+            "S = 1, R = 0"
+          ],
+          "fa": [
+            "S = ۰ و R = ۰",
+            "S = ۱ و R = ۱",
+            "S = ۱ و R = ۰"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "A NAND outputs 1 whenever one input is 0, so a 0 forces a gate high (set or reset). With both inputs at 1 each NAND just inverts the other's output, and the loop holds. Pattern 0,0 is the forbidden one.",
+          "fa": "NAND وقتی یک ورودی‌اش ۰ باشد خروجی ۱ می‌دهد، پس ورودی ۰ گیت را به‌زور بالا می‌برد (ست یا ریست). وقتی هر دو ورودی ۱ باشند هر NAND فقط خروجی دیگری را وارونه می‌کند و حلقه نگه می‌دارد. الگوی ۰ و ۰ همان حالت ممنوع است."
+        }
+      },
+      {
+        "q": {
+          "en": "Why is releasing S and R from 1,1 to 0,0 at the same moment a problem in a NOR latch?",
+          "fa": "چرا در لچ NOR رها کردن هم‌زمان S و R از ۱ و ۱ به ۰ و ۰ مشکل ایجاد می‌کند؟"
+        },
+        "o": {
+          "en": [
+            "Both gates start from the same output and race, so the final state is unpredictable",
+            "The gates overheat and burn out",
+            "Q becomes permanently 1"
+          ],
+          "fa": [
+            "هر دو گیت از یک خروجی شروع می‌کنند و مسابقه می‌دهند، پس حالت نهایی پیش‌بینی‌پذیر نیست",
+            "گیت‌ها داغ می‌کنند و می‌سوزند",
+            "Q برای همیشه ۱ می‌شود"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "With S = R = 1 both outputs are 0. When both inputs drop, each gate sees 0,0 and tries to go to 1 at once. Whichever is slightly faster wins, or the loop hovers in a metastable state first.",
+          "fa": "با S = R = ۱ هر دو خروجی ۰ هستند. وقتی هر دو ورودی پایین بیایند هر گیت ۰ و ۰ می‌بیند و می‌خواهد هم‌زمان ۱ شود. هرکدام کمی سریع‌تر باشد برنده می‌شود، یا حلقه اول مدتی در حالت فراپایدار می‌ماند."
+        }
+      },
+      {
+        "q": {
+          "en": "What is the essential difference between combinational logic and a latch?",
+          "fa": "تفاوت اصلی منطق ترکیبی و لچ چیست؟"
+        },
+        "o": {
+          "en": [
+            "A latch uses fewer gates",
+            "A latch's output depends on past inputs because of feedback",
+            "A latch is slower than any gate"
+          ],
+          "fa": [
+            "لچ گیت کمتری دارد",
+            "خروجی لچ به‌خاطر بازخورد به ورودی‌های گذشته هم بستگی دارد",
+            "لچ از هر گیتی کندتر است"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "In combinational logic the same inputs always give the same output. With feedback, the same S = R = 0 can give Q = 0 or Q = 1 depending on history: that history is the stored bit.",
+          "fa": "در منطق ترکیبی ورودی یکسان همیشه خروجی یکسان می‌دهد. با بازخورد، همان S = R = ۰ بسته به تاریخچه می‌تواند Q = ۰ یا Q = ۱ بدهد: همین تاریخچه همان بیت ذخیره‌شده است."
+        }
+      }
+    ]
+  },
+  "S2": {
+    "why": {
+      "en": [
+        "Why have a clock at all? Gates have different delays, so after an input changes, different parts of a circuit settle at different times, and for a moment outputs can show nonsense. A clock turns the problem into a rule: <i>only look at the results once everything has had time to settle</i>. Between edges the logic may do whatever it likes; at the edge every flip-flop samples a calm value. This discipline, <b>synchronous design</b>, is what lets millions of gates cooperate.",
+        "It comes with two timing contracts. The data must be stable for a short <b>setup time</b> before the edge and a short <b>hold time</b> after it. The clock period must therefore be at least the slowest path (the <i>critical path</i>) plus setup time, and that is what limits how fast a chip can be clocked. When an input is not tied to your clock (a human pressing a button), it may change inside the forbidden window, and the flip-flop can go metastable. That is why such signals go through a two-flip-flop synchronizer first."
+      ],
+      "fa": [
+        "اصلاً چرا کلاک داریم؟ گیت‌ها تأخیر متفاوت دارند، پس بعد از تغییر ورودی بخش‌های مختلف مدار در زمان‌های مختلف آرام می‌گیرند و برای لحظه‌ای خروجی‌ها می‌توانند چیزهای بی‌معنی نشان دهند. کلاک مشکل را به یک قانون تبدیل می‌کند: <i>نتیجه‌ها را فقط وقتی نگاه کن که همه فرصت آرام‌گرفتن داشته‌اند</i>. بین دو لبه منطق هرچه می‌خواهد بکند؛ در لبه هر فلیپ‌فلاپ یک مقدار آرام را نمونه می‌گیرد. این انضباط، یعنی <b>طراحی همگام</b>، کاری می‌کند که میلیون‌ها گیت با هم همکاری کنند.",
+        "این کار دو قرارداد زمانی دارد. داده باید یک <b>زمان آماده‌سازی (setup)</b> کوتاه پیش از لبه و یک <b>زمان نگه‌داشت (hold)</b> کوتاه بعد از آن ثابت باشد. پس دورهٔ کلاک باید دست‌کم برابر کندترین مسیر (<i>مسیر بحرانی</i>) به‌علاوهٔ زمان setup باشد و همین سرعت کلاک تراشه را محدود می‌کند. وقتی ورودی به کلاک تو وابسته نیست (مثلاً دست آدمی که دکمه می‌زند) ممکن است درست در بازهٔ ممنوع عوض شود و فلیپ‌فلاپ فراپایدار شود. برای همین چنین سیگنال‌هایی اول از همگام‌ساز دو‌فلیپ‌فلاپی رد می‌شوند."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Toggle flip-flop, tick by tick",
+        "fa": "فلیپ‌فلاپ T، تیک‌به‌تیک"
+      },
+      "steps": {
+        "en": [
+          "Build: <code>D = T XOR Q</code>, with Q fed back into the XOR. Cost: 1 XOR (12) + 1 DFF (20) = 32 transistors, exactly the mission's par.",
+          "Start Q = 0, set T = 1 and tick: D = 1 XOR 0 = 1, so Q becomes 1. Tick again with T still 1: D = 1 XOR 1 = 0, so Q goes back to 0.",
+          "Set T = 0 and tick: D = 0 XOR Q = Q, so the flip-flop reloads its own value and holds. XOR with 0 is the identity, so T = 0 means 'keep'.",
+          "Set T = 1, tick: Q = 1. Set T = 0, tick: Q stays 1 (it reloaded itself). Set T = 1, tick: Q = 0. This is exactly the mission's six steps.",
+          "Key detail: the DFF samples D <i>before</i> Q changes. The new Q value goes back through the XOR only for the <i>next</i> edge, so the feedback loop does not oscillate. Remove the flip-flop and an XOR looped on itself with T = 1 would flip as fast as its gate delay allows.",
+          "Frequency view: with T = 1 the output changes once per tick, so a full 0-1-0 cycle takes two ticks. A 1 kHz clock gives a 500 Hz output. This <i>divide-by-two</i> is how clocks are slowed down."
+        ],
+        "fa": [
+          "ساخت: <code>D = T XOR Q</code> که Q به XOR برگردانده می‌شود. هزینه: ۱ XOR (۱۲) + ۱ DFF (۲۰) = ۳۲ ترانزیستور، دقیقاً par مأموریت.",
+          "با Q = 0 شروع کن، T = 1 بگذار و تیک بزن: D = 1 XOR 0 = 1، پس Q می‌شود ۱. دوباره تیک بزن با T = 1: D = 1 XOR 1 = 0 و Q به ۰ برمی‌گردد.",
+          "T = 0 بگذار و تیک بزن: D = 0 XOR Q = Q، پس فلیپ‌فلاپ مقدار خودش را دوباره می‌گیرد و نگه می‌دارد. XOR با ۰ همانی است، پس T = 0 یعنی «نگه‌دار».",
+          "T = 1 و تیک: Q = 1. T = 0 و تیک: Q همان ۱ می‌ماند (خودش را دوباره بارگیری کرد). T = 1 و تیک: Q = 0. این دقیقاً شش قدم مأموریت است.",
+          "نکتهٔ کلیدی: DFF مقدار D را <i>پیش از</i> تغییر Q نمونه می‌گیرد. مقدار جدید Q فقط برای لبهٔ <i>بعدی</i> از XOR می‌گذرد، پس حلقهٔ بازخورد نوسان نمی‌کند. اگر فلیپ‌فلاپ را برداری، XOR‌ی که با T = 1 به خودش برگشته به سرعتی که تأخیر گیت‌هایش اجازه دهد وارونه می‌شود.",
+          "از نگاه بسامد: با T = 1 خروجی در هر تیک یک بار عوض می‌شود، پس یک چرخهٔ کامل ۰-۱-۰ دو تیک طول می‌کشد. کلاک ۱ کیلوهرتز خروجی ۵۰۰ هرتز می‌دهد. این <i>تقسیم بر دو</i> راه معمول کندکردن کلاک است."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Wiring D = T (without Q). The flip-flop then <i>copies</i> T instead of toggling, so Q follows T rather than flipping when T = 1.",
+        "Using D = NOT Q. That toggles on every tick no matter what T is, so the T = 0 steps fail. T has to gate the flip.",
+        "Using OR or AND instead of XOR in the feedback. With OR, once Q is 1 it can never return to 0; with AND, Q can never become 1 from 0.",
+        "Expecting Q to react as soon as T changes. Nothing happens until the next clock edge; between edges Q is frozen."
+      ],
+      "fa": [
+        "سیم‌کشی D = T (بدون Q). آن‌وقت فلیپ‌فلاپ T را <i>کپی</i> می‌کند نه اینکه وارونه شود، پس Q دنبال T می‌رود به‌جای اینکه با T = 1 وارونه شود.",
+        "استفاده از D = NOT Q. این در هر تیک وارونه می‌کند و به T کاری ندارد، پس قدم‌های T = 0 رد می‌شوند. T باید وارونگی را مجاز یا ممنوع کند.",
+        "استفاده از OR یا AND به‌جای XOR در بازخورد. با OR وقتی Q ۱ شد هرگز به ۰ برنمی‌گردد؛ با AND هرگز از ۰ به ۱ نمی‌رود.",
+        "انتظار اینکه Q به‌محض تغییر T واکنش نشان دهد. تا لبهٔ بعدی کلاک هیچ اتفاقی نمی‌افتد؛ بین دو لبه Q یخ‌زده است."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Power:</b> a CMOS gate burns most of its dynamic energy when it switches, roughly proportional to the clock frequency. Chips therefore <i>gate the clock</i> of idle blocks to save power. Next mission S3 chains toggles into a counter.",
+        "<b>Security:</b> clock glitching is a known fault-injection attack on microcontrollers. An attacker injects a clock pulse that is too short, so setup time is violated and some flip-flops capture a wrong value, for example skipping a security check instruction.",
+        "<b>Robotics:</b> buttons and switches bounce for a few milliseconds. A common fix samples the pin on a slow clock and accepts a change only after several equal samples: a tiny state machine plus a divided clock, exactly what this lesson builds."
+      ],
+      "fa": [
+        "<b>توان:</b> گیت CMOS بیشتر انرژی پویای خود را موقع کلید زدن مصرف می‌کند که تقریباً با بسامد کلاک متناسب است. برای همین تراشه‌ها کلاک بخش‌های بی‌کار را <i>قطع می‌کنند</i> تا برق صرفه‌جویی شود. مأموریت بعدی، S3، چند فلیپ‌فلاپ T را به شمارنده زنجیر می‌کند.",
+        "<b>امنیت:</b> تزریق خطای کلاک (clock glitching) حمله‌ای شناخته‌شده به ریزکنترلگرهاست. مهاجم پالس کلاکی بسیار کوتاه می‌دهد تا زمان setup رعایت نشود و بعضی فلیپ‌فلاپ‌ها مقدار غلط بگیرند، مثلاً پریدن از روی دستور بررسی امنیتی.",
+        "<b>رباتیک:</b> دکمه‌ها و کلیدها چند میلی‌ثانیه می‌لرزند (bounce). راه‌حل رایج این است که پایه را با کلاک کند نمونه بگیرند و تغییر را فقط بعد از چند نمونهٔ برابر بپذیرند: یک ماشین حالت کوچک با کلاک تقسیم‌شده، دقیقاً آنچه این درس می‌سازد."
+      ]
+    },
+    "try": {
+      "en": "Keep T = 1 and watch Q over 8 ticks. Now predict: if you chain a second T flip-flop whose clock is the first one's Q, how often does the second one change?",
+      "fa": "T را ۱ نگه دار و Q را در ۸ تیک ببین. حالا پیش‌بینی کن: اگر فلیپ‌فلاپ T دومی بگذاری که کلاکش Q اولی باشد، هر چند تیک یک بار تغییر می‌کند؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "A T flip-flop has T = 1 and is driven by a 1 MHz clock. What is the frequency of Q?",
+          "fa": "یک فلیپ‌فلاپ T با T = ۱ از کلاک ۱ مگاهرتز می‌گیرد. بسامد Q چقدر است؟"
+        },
+        "o": {
+          "en": [
+            "2 MHz",
+            "1 MHz",
+            "500 kHz"
+          ],
+          "fa": [
+            "۲ مگاهرتز",
+            "۱ مگاهرتز",
+            "۵۰۰ کیلوهرتز"
+          ]
+        },
+        "a": 2,
+        "why": {
+          "en": "Q flips once per clock edge, so one full cycle (0 then 1 then 0) needs two clock cycles. The output frequency is half the input frequency.",
+          "fa": "Q در هر لبه یک بار وارونه می‌شود، پس یک چرخهٔ کامل (۰ سپس ۱ سپس ۰) دو چرخهٔ کلاک می‌خواهد. بسامد خروجی نصف ورودی است."
+        }
+      },
+      {
+        "q": {
+          "en": "What can happen if D changes inside the setup/hold window around a clock edge?",
+          "fa": "اگر D درون بازهٔ setup/hold اطراف لبهٔ کلاک تغییر کند چه می‌شود؟"
+        },
+        "o": {
+          "en": [
+            "Q always takes the old value safely",
+            "The flip-flop may become metastable and settle to an unpredictable value",
+            "The clock edge is ignored for ever"
+          ],
+          "fa": [
+            "Q همیشه به‌طور مطمئن مقدار قبلی را می‌گیرد",
+            "فلیپ‌فلاپ ممکن است فراپایدار شود و به مقداری پیش‌بینی‌ناپذیر برسد",
+            "لبهٔ کلاک برای همیشه نادیده گرفته می‌شود"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "The internal loop is caught between sampling the old and new value. It may hover near the middle voltage for a while and then fall either way, which is why timing rules must be respected or the signal must be synchronized.",
+          "fa": "حلقهٔ داخلی بین نمونه‌گرفتن مقدار قدیم و جدید گیر می‌کند. ممکن است مدتی نزدیک ولتاژ میانی بماند و بعد به هر سو بیفتد. برای همین باید قواعد زمانی رعایت شود یا سیگنال همگام‌سازی گردد."
+        }
+      },
+      {
+        "q": {
+          "en": "What limits how fast a synchronous circuit can be clocked?",
+          "fa": "چه چیزی سرعت کلاک یک مدار همگام را محدود می‌کند؟"
+        },
+        "o": {
+          "en": [
+            "The number of flip-flops only",
+            "The slowest signal path between flip-flops plus setup time",
+            "The speed of the slowest gate in the whole chip, whether on a path or not"
+          ],
+          "fa": [
+            "فقط تعداد فلیپ‌فلاپ‌ها",
+            "کندترین مسیر سیگنال بین فلیپ‌فلاپ‌ها به‌علاوهٔ زمان setup",
+            "سرعت کندترین گیت کل تراشه، چه روی مسیر باشد چه نه"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "Every tick, signals must travel from one flip-flop through logic to the next and settle before the following edge. The longest such path (critical path) sets the minimum clock period.",
+          "fa": "در هر تیک سیگنال‌ها باید از یک فلیپ‌فلاپ از میان منطق بگذرند و پیش از لبهٔ بعدی به فلیپ‌فلاپ بعدی برسند و آرام بگیرند. بلندترین چنین مسیری (مسیر بحرانی) کمینهٔ دورهٔ کلاک را تعیین می‌کند."
+        }
+      }
+    ]
+  },
+  "S3": {
+    "why": {
+      "en": [
+        "Counters are everywhere. The program counter steps through instructions; timers count clock ticks to measure time; display hardware counts pixels and lines; serial links count bits to know where a byte ends; encoders on robot wheels count shaft pulses. Almost any time hardware must do something 'every N ticks' or 'N times', a counter is doing the counting.",
+        "There are two ways to build one. In a <b>ripple counter</b> each stage is clocked by the previous stage's output: very few parts, but the change ripples down the chain, delays add up and for a moment the output shows wrong numbers (going from 0111 to 1000 it can pass through 0110, 0100 and 0000). In a <b>synchronous counter</b>, like the one you build here, every flip-flop shares one clock and the carry logic decides ahead of time which bits flip, so all change together. Where only one bit may change at a time (for example FIFO pointers that cross clock domains), designers use <b>Gray code</b>, where consecutive counts differ in one bit."
+      ],
+      "fa": [
+        "شمارنده‌ها همه‌جا هستند. شمارندهٔ برنامه دستورها را یکی‌یکی جلو می‌رود؛ تایمرها تیک‌های کلاک را می‌شمارند تا زمان را اندازه بگیرند؛ سخت‌افزار نمایشگر پیکسل‌ها و خط‌ها را می‌شمارد؛ پیوندهای سریال بیت‌ها را می‌شمارند تا بدانند بایت کجا تمام می‌شود؛ انکودر چرخ ربات پالس‌های محور را می‌شمارد. تقریباً هر جا سخت‌افزار باید «هر N تیک» یا «N بار» کاری بکند، یک شمارنده می‌شمارد.",
+        "دو راه ساخت وجود دارد. در <b>شمارندهٔ ریپل (ripple)</b> هر طبقه با خروجی طبقهٔ قبل کلاک می‌گیرد: قطعهٔ خیلی کم، ولی تغییر در زنجیره موج می‌اندازد، تأخیرها جمع می‌شوند و برای لحظه‌ای خروجی عددهای غلط نشان می‌دهد (در رفتن از ۰۱۱۱ به ۱۰۰۰ ممکن است از ۰۱۱۰، ۰۱۰۰ و ۰۰۰۰ بگذرد). در <b>شمارندهٔ همگام</b>، مثل آنچه اینجا می‌سازی، همهٔ فلیپ‌فلاپ‌ها یک کلاک دارند و منطق رقم نقلی از قبل تصمیم می‌گیرد کدام بیت‌ها عوض شوند، پس همه با هم تغییر می‌کنند. جایی که فقط یک بیت اجازهٔ تغییر دارد (مثلاً اشاره‌گرهای FIFO که از یک دامنهٔ کلاک به دیگری می‌روند) طراحان از <b>کد گری</b> استفاده می‌کنند که در آن دو عدد متوالی فقط در یک بیت فرق دارند."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Design and trace a 2-bit counter",
+        "fa": "طراحی و ردیابی یک شمارندهٔ ۲ بیتی"
+      },
+      "steps": {
+        "en": [
+          "Look at the sequence you need: 00 → 01 → 10 → 11 → 00. Bit 0 flips every tick, so <code>D0 = NOT Q0</code> (a NOT: 2 transistors).",
+          "Bit 1 flips only when Q0 is 1, so <code>D1 = Q1 XOR Q0</code> (an XOR: 12 transistors). This is the toggle-flip-flop rule from S2 with T = Q0.",
+          "Cost: NOT 2 + XOR 12 + 2 DFF 40 = 54 transistors. The mission's par is 60, so this is already below it.",
+          "Trace from 00: D0 = 1, D1 = 0 xor 0 = 0, so the next state is 01. From 01: D0 = 0, D1 = 0 xor 1 = 1, so 10. From 10: D0 = 1, D1 = 1 xor 0 = 1, so 11. From 11: D0 = 0, D1 = 1 xor 1 = 0, so 00. The cycle closes.",
+          "Note that all D values are computed from the <i>old</i> Q values and latched together at the edge. That is why bit 1 'sees' the old Q0 and flips at the same moment Q0 does.",
+          "Timing check: Q0 has period 2 ticks, Q1 has period 4. With a 1 kHz clock Q0 is 500 Hz and Q1 is 250 Hz. An n-bit counter's top bit divides the clock by 2<sup>n</sup>."
+        ],
+        "fa": [
+          "دنبالهٔ لازم را ببین: ۰۰ ← ۰۱ ← ۱۰ ← ۱۱ ← ۰۰. بیت ۰ در هر تیک وارونه می‌شود، پس <code>D0 = NOT Q0</code> (یک NOT: ۲ ترانزیستور).",
+          "بیت ۱ فقط وقتی Q0 برابر ۱ است وارونه می‌شود، پس <code>D1 = Q1 XOR Q0</code> (یک XOR: ۱۲ ترانزیستور). این همان قانون فلیپ‌فلاپ T در S2 با T = Q0 است.",
+          "هزینه: NOT ۲ + XOR ۱۲ + دو DFF ۴۰ = ۵۴ ترانزیستور. par مأموریت ۶۰ است، پس همین حالا زیر آن هستیم.",
+          "ردیابی از ۰۰: D0 = ۱ و D1 = 0 xor 0 = ۰ پس حالت بعدی ۰۱. از ۰۱: D0 = ۰ و D1 = 0 xor 1 = ۱ پس ۱۰. از ۱۰: D0 = ۱ و D1 = 1 xor 0 = ۱ پس ۱۱. از ۱۱: D0 = ۰ و D1 = 1 xor 1 = ۰ پس ۰۰. چرخه بسته می‌شود.",
+          "توجه کن که همهٔ مقدارهای D از مقدارهای <i>قدیمی</i> Q حساب می‌شوند و با هم در لبه ذخیره می‌شوند. برای همین بیت ۱ مقدار قدیمی Q0 را «می‌بیند» و همان لحظه‌ای که Q0 عوض می‌شود عوض می‌شود.",
+          "بررسی زمانی: Q0 دورهٔ ۲ تیک دارد و Q1 دورهٔ ۴ تیک. با کلاک ۱ کیلوهرتز، Q0 برابر ۵۰۰ هرتز و Q1 برابر ۲۵۰ هرتز است. بالاترین بیت یک شمارندهٔ n بیتی کلاک را بر 2<sup>n</sup> تقسیم می‌کند."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Using <code>D1 = Q0</code>. That is a shift, not a count: the sequence becomes 00, 01, 10, 01, 10, ... and never reaches 11.",
+        "Using <code>D1 = Q1 OR Q0</code>. Once Q1 is 1 it can never return to 0, so the counter sticks at 10 and 11 and never wraps back to 00.",
+        "Reading the outputs in the wrong order. The mission lists Q1 then Q0, so Q0 is the <i>least</i> significant bit that changes every tick.",
+        "Adding extra logic to handle the wrap from 11 to 00. Not needed: with only two bits the carry out of the top bit is simply dropped, and 11 + 1 = 00 happens by itself."
+      ],
+      "fa": [
+        "استفاده از <code>D1 = Q0</code>. این شیفت است نه شمارش: دنباله می‌شود ۰۰، ۰۱، ۱۰، ۰۱، ۱۰، ... و هرگز به ۱۱ نمی‌رسد.",
+        "استفاده از <code>D1 = Q1 OR Q0</code>. وقتی Q1 یک شد دیگر هرگز ۰ نمی‌شود، پس شمارنده روی ۱۰ و ۱۱ گیر می‌کند و به ۰۰ برنمی‌گردد.",
+        "خواندن خروجی‌ها به ترتیب اشتباه. مأموریت Q1 و بعد Q0 را فهرست کرده، پس Q0 بیتِ <i>کم‌ارزش‌تر</i> است که در هر تیک عوض می‌شود.",
+        "افزودن منطق اضافه برای دورزدن از ۱۱ به ۰۰. لازم نیست: با دو بیت فقط رقم نقلی بیت بالا دور ریخته می‌شود و ۱۱ + ۱ = ۰۰ خودبه‌خود رخ می‌دهد."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Next:</b> mission B3 scales this to 4 bits with a reset. Bit k flips when all lower bits are 1, the same carry idea as in the adder, but with a constant 1 added.",
+        "<b>Contests:</b> counters are modular arithmetic in hardware. 'Find the period of a sequence' and cycle-detection problems use the same wrap-around thinking as <code>(x + 1) % 16</code>.",
+        "<b>Robotics and security:</b> wheel encoders feed counters to measure distance and speed. In counter-mode encryption a counter is fed to a cipher to make a key stream, and reusing a counter value reuses the key stream, a classic implementation mistake."
+      ],
+      "fa": [
+        "<b>بعدی:</b> مأموریت B3 این را با ریست به ۴ بیت گسترش می‌دهد. بیت k وقتی عوض می‌شود که همهٔ بیت‌های پایین‌تر ۱ باشند، همان ایدهٔ رقم نقلی در جمع‌کننده ولی با عدد ثابت ۱.",
+        "<b>مسابقه‌ها:</b> شمارنده‌ها حساب پیمانه‌ای در سخت‌افزارند. مسائلی مثل «دورهٔ یک دنباله را پیدا کن» و تشخیص چرخه همان تفکر دورزدن <code>(x + 1) % 16</code> را به کار می‌برند.",
+        "<b>رباتیک و امنیت:</b> انکودر چرخ‌ها به شمارنده می‌رسند تا مسافت و سرعت اندازه‌گیری شود. در رمزنگاری حالت شمارنده، یک شمارنده به رمزنگار داده می‌شود تا کلیدجریان بسازد و استفادهٔ دوبارهٔ یک مقدار شمارنده کلیدجریان را تکرار می‌کند، یک اشتباه پیاده‌سازی کلاسیک."
+      ]
+    },
+    "try": {
+      "en": "Reorder the output pins so the counter shows 00, 10, 01, 11 using no extra gates. Is that a Gray code? Now think: what would a 3-bit Gray sequence look like?",
+      "fa": "ترتیب پایه‌های خروجی را طوری عوض کن که شمارنده ۰۰، ۱۰، ۰۱، ۱۱ را نشان دهد، بدون هیچ گیت اضافه. آیا این کد گری است؟ حالا فکر کن: یک دنبالهٔ گری ۳ بیتی چه شکلی است؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "A 4-bit counter is clocked at 1 MHz. How often does its top bit (Q3) complete a full 0-1-0 cycle?",
+          "fa": "یک شمارندهٔ ۴ بیتی با کلاک ۱ مگاهرتز کار می‌کند. بالاترین بیت (Q3) با چه بسامدی یک چرخهٔ کامل ۰-۱-۰ را کامل می‌کند؟"
+        },
+        "o": {
+          "en": [
+            "62.5 kHz",
+            "250 kHz",
+            "125 kHz"
+          ],
+          "fa": [
+            "۶۲٫۵ کیلوهرتز",
+            "۲۵۰ کیلوهرتز",
+            "۱۲۵ کیلوهرتز"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "Q3 repeats every 16 ticks (2 to the power 4). 1 MHz divided by 16 is 62.5 kHz.",
+          "fa": "Q3 هر ۱۶ تیک تکرار می‌شود (۲ به توان ۴). یک مگاهرتز تقسیم بر ۱۶ می‌شود ۶۲٫۵ کیلوهرتز."
+        }
+      },
+      {
+        "q": {
+          "en": "Why do designers prefer Gray code counters for pointers that cross clock domains?",
+          "fa": "چرا طراحان برای اشاره‌گرهایی که از یک دامنهٔ کلاک به دیگری می‌روند شمارندهٔ کد گری را ترجیح می‌دهند؟"
+        },
+        "o": {
+          "en": [
+            "It uses fewer flip-flops",
+            "Only one bit changes per step, so a misread value is off by at most one count",
+            "It counts faster than binary"
+          ],
+          "fa": [
+            "فلیپ‌فلاپ کمتری می‌خواهد",
+            "در هر گام فقط یک بیت عوض می‌شود، پس مقدار اشتباه‌خوانده‌شده حداکثر یک واحد خطا دارد",
+            "از دودویی سریع‌تر می‌شمارد"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "If several bits change at once, the other clock may sample some old and some new bits and see a number that was never valid (0111 to 1000 could be read as 1111). With one changing bit the sample is either the old or the new number.",
+          "fa": "اگر چند بیت هم‌زمان عوض شوند، کلاک دیگر ممکن است بعضی بیت‌های قدیم و بعضی جدید را نمونه بگیرد و عددی ببیند که هرگز معتبر نبوده (۰۱۱۱ به ۱۰۰۰ ممکن است ۱۱۱۱ خوانده شود). با یک بیت متغیر نمونه یا عدد قدیم است یا عدد جدید."
+        }
+      },
+      {
+        "q": {
+          "en": "What is the main drawback of a ripple counter compared with a synchronous one?",
+          "fa": "عیب اصلی شمارندهٔ ریپل در مقایسه با همگام چیست؟"
+        },
+        "o": {
+          "en": [
+            "It needs more transistors",
+            "Stage delays accumulate and the outputs briefly show wrong values",
+            "It can only count to 3"
+          ],
+          "fa": [
+            "ترانزیستور بیشتری می‌خواهد",
+            "تأخیر طبقه‌ها جمع می‌شود و خروجی‌ها برای لحظه‌ای مقدار غلط نشان می‌دهند",
+            "فقط تا ۳ می‌شمارد"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "Each stage waits for the one before it to toggle, so the later bits change a little late. During that gap the outputs form transient numbers, which can cause glitches in anything that reads them.",
+          "fa": "هر طبقه منتظر وارونه‌شدن طبقهٔ قبلی می‌ماند، پس بیت‌های بالاتر کمی دیرتر تغییر می‌کنند. در این فاصله خروجی‌ها عددهای گذرا می‌سازند که برای هر مداری که آن‌ها را می‌خواند می‌تواند باعث پرش‌های ناخواسته شود."
+        }
+      }
+    ]
+  },
+  "S4": {
+    "why": {
+      "en": [
+        "Wires are expensive, and a lot of communication sends one bit at a time: UART, SPI, I2C, USB, Ethernet. At the receiving end a shift register collects the arriving bits one per tick and, after 8 ticks, presents a whole byte in parallel to the rest of the chip. The reverse (a parallel load followed by shifting out) sends bytes. Shift registers also build delay lines and the <i>pipeline</i> idea: data moves exactly one stage per clock.",
+        "Feed back some bits through an XOR and a shift register becomes an <b>LFSR</b> (linear feedback shift register), a tiny pseudo-random generator. LFSRs produce test patterns for chips, scramble data on links and compute CRC checksums that catch transmission errors. Because LFSRs are linear, a stream built only from one is not secure: a few known output bits are enough to recover the whole thing, which is a known lesson in cryptography. Finally, a shift register is the textbook case of <b>hold time</b>: each flip-flop must keep seeing the <i>old</i> value of the one before it just after the clock edge, or the bit would race through several stages in a single tick."
+      ],
+      "fa": [
+        "سیم گران است و بخش بزرگی از ارتباطات هر بار یک بیت می‌فرستد: UART، SPI، I2C، USB، اترنت. در سمت گیرنده یک ثبات شیفت بیت‌های رسیده را یکی در هر تیک جمع می‌کند و بعد از ۸ تیک یک بایت کامل را موازی به بقیهٔ تراشه می‌دهد. برعکسش (بارگیری موازی و بعد شیفت‌دادن به بیرون) بایت می‌فرستد. ثبات‌های شیفت خط تأخیر و ایدهٔ <i>خط لوله (pipeline)</i> را هم می‌سازند: داده در هر کلاک دقیقاً یک طبقه جلو می‌رود.",
+        "اگر چند بیت را از طریق XOR به ورودی برگردانی، ثبات شیفت به <b>LFSR</b> (ثبات شیفت با بازخورد خطی) تبدیل می‌شود، یک مولد شبه‌تصادفی کوچک. LFSR الگوی آزمون برای تراشه‌ها می‌سازد، داده را روی پیوندها درهم می‌کند (scramble) و کد CRC را حساب می‌کند که خطای انتقال را می‌گیرد. چون LFSR خطی است، جریانی که فقط از یکی ساخته شود امن نیست: چند بیت شناخته‌شدهٔ خروجی برای بازیابی کل آن کافی است، که درسی شناخته‌شده در رمزنگاری است. و در پایان، ثبات شیفت نمونهٔ درسی <b>زمان نگه‌داشت (hold)</b> است: هر فلیپ‌فلاپ باید درست بعد از لبهٔ کلاک هنوز مقدار <i>قدیمی</i> قبلی را ببیند، وگرنه بیت در یک تیک از چند طبقه می‌پرد."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Shift in 1, 0, 1, 1, 0, 0",
+        "fa": "شیفت‌دادن ۱، ۰، ۱، ۱، ۰، ۰"
+      },
+      "steps": {
+        "en": [
+          "Wiring: D goes into DFF0, Q0 into DFF1, Q1 into DFF2, Q2 into DFF3; all four share the clock. Cost: 4 flip-flops = 80 transistors, no gates at all (the mission's par).",
+          "Start 0000 (written as Q0 Q1 Q2 Q3). Tick with D = 1: every DFF takes the value of its left neighbour at the same time, so Q0 Q1 Q2 Q3 = 1000.",
+          "Tick with D = 0: the 1 moves to Q1, giving 0100. Tick with D = 1: new bit enters, old ones move on: 1010. Tick with D = 1: 1101.",
+          "Tick with D = 0: 0110. Tick with D = 0: 0011. These are the mission's six steps. Read Q3 Q2 Q1 Q0 and you see the bits in the order they were sent, 1 then 0 then 1 then 1 then 0 then 0, the oldest at the left end.",
+          "Delay: the first 1 entered at tick 1 and reached Q3 at tick 4. A shift register of n stages delays a signal by exactly n ticks, which is how pipelines and delay lines work.",
+          "Why no race: all four DFFs sample their D <i>before</i> any Q changes, so the 1 moves exactly one place per tick, never two."
+        ],
+        "fa": [
+          "سیم‌کشی: D به DFF0، Q0 به DFF1، Q1 به DFF2 و Q2 به DFF3 می‌رود و هر چهار کلاک مشترک دارند. هزینه: ۴ فلیپ‌فلاپ = ۸۰ ترانزیستور و هیچ گیتی (par مأموریت).",
+          "با ۰۰۰۰ شروع کن (به شکل Q0 Q1 Q2 Q3). تیک با D = ۱: هر DFF هم‌زمان مقدار همسایهٔ چپش را می‌گیرد، پس Q0 Q1 Q2 Q3 = ۱۰۰۰.",
+          "تیک با D = ۰: آن ۱ به Q1 می‌رود و می‌شود ۰۱۰۰. تیک با D = ۱: بیت تازه وارد می‌شود و قدیمی‌ها جلو می‌روند: ۱۰۱۰. تیک با D = ۱: ۱۱۰۱.",
+          "تیک با D = ۰: ۰۱۱۰. تیک با D = ۰: ۰۰۱۱. این‌ها شش قدم مأموریت‌اند. Q3 Q2 Q1 Q0 را بخوانی بیت‌ها را به ترتیب فرستاده‌شدن می‌بینی، ۱ بعد ۰ بعد ۱ بعد ۱ بعد ۰ بعد ۰، با قدیمی‌ترین در سمت چپ.",
+          "تأخیر: اولین ۱ در تیک ۱ وارد شد و در تیک ۴ به Q3 رسید. ثبات شیفت n طبقه‌ای سیگنال را دقیقاً n تیک به تأخیر می‌اندازد، همان‌طور که خط لوله و خط تأخیر کار می‌کنند.",
+          "چرا مسابقه نیست: هر چهار DFF مقدار D خود را <i>پیش از</i> تغییر هر Q نمونه می‌گیرند، پس ۱ در هر تیک دقیقاً یک خانه جلو می‌رود نه دو خانه."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Feeding the input D to <i>every</i> flip-flop. All four then copy the same bit and the pattern never travels.",
+        "Chaining in the wrong direction (Q3 into DFF0). The bits move the opposite way and the mission's Q0..Q3 order is reversed.",
+        "Believing a bit rushes through all four stages in one tick, as it would through four wires. A flip-flop only passes on what it held <i>before</i> the edge, so one stage per tick.",
+        "Confusing which end is newest. Q0 holds the latest bit; Q3 holds the oldest of the last four."
+      ],
+      "fa": [
+        "وصل‌کردن ورودی D به <i>همهٔ</i> فلیپ‌فلاپ‌ها. آن‌وقت هر چهار یک بیت را کپی می‌کنند و الگو هرگز حرکت نمی‌کند.",
+        "زنجیر در جهت اشتباه (Q3 به DFF0). بیت‌ها در جهت مخالف می‌روند و ترتیب Q0..Q3 مأموریت برعکس می‌شود.",
+        "باور به اینکه یک بیت مثل عبور از چهار سیم در یک تیک از هر چهار طبقه می‌گذرد. فلیپ‌فلاپ فقط چیزی را که <i>پیش از</i> لبه داشت منتقل می‌کند، پس در هر تیک یک طبقه.",
+        "اشتباه در اینکه کدام سر تازه‌ترین است. Q0 آخرین بیت را دارد؛ Q3 قدیمی‌ترین از چهار بیت آخر را."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Programming:</b> shifts are the fast way to multiply and divide by powers of two and to pack flags into integers, a staple of bit-mask dynamic programming in contests (<code>1 &lt;&lt; k</code>). Your CPU's SHL/SHR do this.",
+        "<b>LFSR experiment:</b> feed D = Q2 XOR Q3 back in and start from a non-zero state. Computing it by hand, this 4-bit loop visits all 15 non-zero states before repeating. All-zero is a trap state (XOR of zeros is zero).",
+        "<b>Robotics and security:</b> shifting recent sensor samples through a register is the base of simple digital filters and of debouncing (accept a change only when the last N samples agree). Serial protocols like UART and SPI are shift registers plus a small state machine."
+      ],
+      "fa": [
+        "<b>برنامه‌نویسی:</b> شیفت راه سریع ضرب و تقسیم بر توان‌های دو و جاسازی پرچم‌ها در عدد صحیح است، از ابزارهای اصلی DP روی بیت‌ماسک در مسابقه‌ها (<code>1 &lt;&lt; k</code>). دستورهای SHL/SHR در CPU تو همین را می‌کنند.",
+        "<b>آزمایش LFSR:</b> D = Q2 XOR Q3 را برگردان و از حالتی غیرصفر شروع کن. با محاسبهٔ دستی این حلقهٔ ۴ بیتی همهٔ ۱۵ حالت غیرصفر را می‌گردد و بعد تکرار می‌شود. حالت تمام‌صفر تله است (XOR صفرها صفر است).",
+        "<b>رباتیک و امنیت:</b> شیفت‌دادن نمونه‌های اخیر حسگر در یک ثبات پایهٔ فیلترهای دیجیتال ساده و ضدلرزش (debounce) است (تغییر را فقط وقتی بپذیر که N نمونهٔ آخر هم‌نظر باشند). پروتکل‌های سریال مثل UART و SPI یک ثبات شیفت به‌علاوهٔ یک ماشین حالت کوچک‌اند."
+      ]
+    },
+    "try": {
+      "en": "Send D = 1 once, then D = 0 forever. After how many ticks has the single 1 left the register completely? Then add the LFSR feedback in the sandbox and count its period.",
+      "fa": "یک بار D = ۱ بفرست و بعد برای همیشه D = ۰. بعد از چند تیک آن یک ۱ کاملاً از ثبات خارج می‌شود؟ بعد بازخورد LFSR را در محیط آزاد اضافه کن و دورهٔ آن را بشمار."
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "In a 4-stage shift register, a 1 enters at tick 1. At which tick does it first appear at Q3 (the last stage)?",
+          "fa": "در یک ثبات شیفت ۴ طبقه، یک ۱ در تیک ۱ وارد می‌شود. اولین‌بار در کدام تیک به Q3 (آخرین طبقه) می‌رسد؟"
+        },
+        "o": {
+          "en": [
+            "Tick 1",
+            "Tick 3",
+            "Tick 4"
+          ],
+          "fa": [
+            "تیک ۱",
+            "تیک ۳",
+            "تیک ۴"
+          ]
+        },
+        "a": 2,
+        "why": {
+          "en": "It reaches Q0 at tick 1 and moves one stage per tick: Q1 at tick 2, Q2 at tick 3, Q3 at tick 4.",
+          "fa": "در تیک ۱ به Q0 می‌رسد و در هر تیک یک طبقه جلو می‌رود: تیک ۲ به Q1، تیک ۳ به Q2 و تیک ۴ به Q3."
+        }
+      },
+      {
+        "q": {
+          "en": "The 8-bit value 10110100 is shifted right by one place (logical shift, a 0 enters on the left). What is the result?",
+          "fa": "مقدار ۸ بیتی ۱۰۱۱۰۱۰۰ یک خانه به راست شیفت داده می‌شود (شیفت منطقی، ۰ از چپ وارد می‌شود). نتیجه چیست؟"
+        },
+        "o": {
+          "en": [
+            "01011010",
+            "11011010",
+            "01101000"
+          ],
+          "fa": [
+            "۰۱۰۱۱۰۱۰",
+            "۱۱۰۱۱۰۱۰",
+            "۰۱۱۰۱۰۰۰"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "Every bit moves one place right and a 0 enters at the left: 10110100 becomes 01011010. As numbers, 180 becomes 90, half of it.",
+          "fa": "هر بیت یک خانه به راست می‌رود و ۰ از چپ وارد می‌شود: ۱۰۱۱۰۱۰۰ می‌شود ۰۱۰۱۱۰۱۰. به‌صورت عدد، ۱۸۰ می‌شود ۹۰ یعنی نصف آن."
+        }
+      },
+      {
+        "q": {
+          "en": "Why does a bit not race through all stages when the clock ticks?",
+          "fa": "چرا وقتی کلاک می‌زند بیت از همهٔ طبقه‌ها یک‌جا رد نمی‌شود؟"
+        },
+        "o": {
+          "en": [
+            "Each flip-flop samples its input just before the edge, so it passes on the old value",
+            "The wires between stages are very long",
+            "Only the first flip-flop receives the clock"
+          ],
+          "fa": [
+            "هر فلیپ‌فلاپ ورودی‌اش را درست پیش از لبه نمونه می‌گیرد، پس مقدار قدیمی را منتقل می‌کند",
+            "سیم‌های بین طبقه‌ها خیلی بلندند",
+            "فقط فلیپ‌فلاپ اول کلاک می‌گیرد"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "All flip-flops capture at the same edge from the values that existed just before it. New outputs appear only after the edge, so each bit advances exactly one stage (provided hold time is met).",
+          "fa": "همهٔ فلیپ‌فلاپ‌ها در همان لبه از مقدارهایی که درست پیش از آن بودند نمونه می‌گیرند. خروجی‌های جدید فقط بعد از لبه ظاهر می‌شوند، پس هر بیت دقیقاً یک طبقه جلو می‌رود (به شرط رعایت زمان hold)."
+        }
+      }
+    ]
+  },
+  "S5": {
+    "why": {
+      "en": [
+        "State machines are how hardware (and software) <i>does things in order</i>. The control unit of a CPU steps through fetch, decode and execute; a UART receiver moves through idle, start bit, data bits, stop bit; a vending machine goes from idle to coins inserted to dispensing. In software, parsers, regular expressions, game AI and network protocol handlers are the same idea, and so are robot behaviours: a line-following robot may switch between searching, following and avoiding by exactly such a machine.",
+        "Two design choices matter. In a <b>Moore machine</b> (like your traffic light) outputs depend only on the current state, so they change cleanly right after a clock edge; in a <b>Mealy machine</b> outputs also depend on inputs and can react earlier but may glitch. And you choose a state <i>encoding</i>: dense binary (n flip-flops for 2<sup>n</sup> states, smaller but needs decoding) or <b>one-hot</b> (one flip-flop per state, more flip-flops but almost no decoding, popular in fast designs). Whatever you pick, decide what happens in <i>unused</i> states: a stray glitch or injected fault can push a machine into one, and safe designs make every such state lead back to a known state."
+      ],
+      "fa": [
+        "ماشین حالت راهی است که سخت‌افزار (و نرم‌افزار) <i>کارها را به ترتیب انجام می‌دهد</i>. واحد کنترل CPU مراحل واکشی، رمزگشایی و اجرا را می‌رود؛ گیرندهٔ UART از بی‌کاری به بیت شروع، بیت‌های داده و بیت پایان می‌رود؛ دستگاه فروش خودکار از بی‌کار به سکه‌انداخته‌شده به تحویل کالا می‌رود. در نرم‌افزار، تجزیه‌گرها (parser)، عبارت‌های منظم، هوش بازی‌ها و پردازندهٔ پروتکل‌های شبکه همین ایده‌اند، و رفتار ربات هم همین‌طور: یک ربات دنبال‌کنندهٔ خط ممکن است با دقیقاً چنین ماشینی بین جست‌وجو، دنبال‌کردن و پرهیز از مانع جابه‌جا شود.",
+        "دو انتخاب طراحی مهم است. در <b>ماشین مور (Moore)</b> (مثل چراغ راهنمای تو) خروجی فقط به حالت فعلی بستگی دارد و درست بعد از لبهٔ کلاک تمیز عوض می‌شود؛ در <b>ماشین میلی (Mealy)</b> خروجی به ورودی هم بستگی دارد و می‌تواند زودتر واکنش نشان دهد ولی ممکن است پرش ناخواسته بزند. و <i>کدگذاری</i> حالت‌ها را هم باید انتخاب کنی: دودویی فشرده (n فلیپ‌فلاپ برای 2<sup>n</sup> حالت، کوچک‌تر ولی نیازمند رمزگشایی) یا <b>one-hot</b> (یک فلیپ‌فلاپ برای هر حالت، فلیپ‌فلاپ بیشتر ولی تقریباً بدون رمزگشایی، رایج در طراحی‌های سریع). هرچه انتخاب کنی، تکلیف حالت‌های <i>استفاده‌نشده</i> را روشن کن: یک پرش ناخواسته یا خطای تزریقی می‌تواند ماشین را به یکی از آن‌ها ببرد و طراحی‌های ایمن کاری می‌کنند هر چنین حالتی به یک حالت شناخته‌شده برگردد."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Design the traffic light in four steps",
+        "fa": "طراحی چراغ راهنما در چهار گام"
+      },
+      "steps": {
+        "en": [
+          "States and codes (Q1 Q0): Green = 00, Yellow = 01, Red = 10. Two flip-flops give four codes, so 11 is left over. The flip-flops start at 0, so the machine starts in Green as required.",
+          "Next-state table: 00 to 01, 01 to 10, 10 to 00. For the spare state, choose 11 to 00 so the machine recovers on its own. Reading columns: <code>D1 = Q0 AND NOT Q1</code> (1 only in state 01) and <code>D0 = NOR(Q1, Q0)</code> (1 only in state 00).",
+          "Outputs: Green is on only in state 00, which is <code>NOR(Q1, Q0)</code>, the very same signal as D0. Yellow is on only in state 01, the same as D1. Red can simply be <code>Q1</code> (a bare wire) because Q1 = 1 in state 10 (and also in the unused 11).",
+          "Cost: NOT 2 + AND 6 + NOR 4 = 12 transistors of logic, plus 2 DFF = 40, a total of 52. The mission's par is 90, because a simple textbook decoder uses separate gates for each lamp. Sharing D signals as outputs is a typical optimisation.",
+          "Trace (G Y R): start 100. Tick: Q = 01, so 010. Tick: Q = 10, so 001. Tick: Q = 00, so 100 again. Exactly one lamp is on in every state.",
+          "Fault check: if a glitch forces Q = 11, the lamps show 001 (red) and the next tick goes to 00 (green). Without the 11 row in the table the next state would be arbitrary, perhaps stuck forever."
+        ],
+        "fa": [
+          "حالت‌ها و کدها (Q1 Q0): سبز = ۰۰، زرد = ۰۱، قرمز = ۱۰. دو فلیپ‌فلاپ چهار کد می‌دهند، پس ۱۱ اضافه می‌ماند. فلیپ‌فلاپ‌ها از ۰ شروع می‌کنند، پس ماشین طبق خواسته با سبز شروع می‌شود.",
+          "جدول حالت بعدی: ۰۰ به ۰۱، ۰۱ به ۱۰، ۱۰ به ۰۰. برای حالت اضافه، ۱۱ را به ۰۰ ببر تا ماشین خودش بهبود یابد. با خواندن ستون‌ها: <code>D1 = Q0 AND NOT Q1</code> (فقط در حالت ۰۱ برابر ۱) و <code>D0 = NOR(Q1, Q0)</code> (فقط در حالت ۰۰ برابر ۱).",
+          "خروجی‌ها: سبز فقط در حالت ۰۰ روشن است یعنی <code>NOR(Q1, Q0)</code>، همان سیگنال D0. زرد فقط در حالت ۰۱ است، همان D1. قرمز می‌تواند فقط <code>Q1</code> باشد (یک سیم ساده) چون Q1 در حالت ۱۰ (و حالت استفاده‌نشدهٔ ۱۱) برابر ۱ است.",
+          "هزینه: NOT ۲ + AND ۶ + NOR ۴ = ۱۲ ترانزیستور منطق، به‌علاوهٔ ۲ DFF = ۴۰، جمعاً ۵۲. par مأموریت ۹۰ است چون رمزگشای ساده و کتابی برای هر لامپ گیت جدا می‌گذارد. استفادهٔ دوبارهٔ سیگنال‌های D به‌عنوان خروجی بهینه‌سازی رایجی است.",
+          "ردیابی (G Y R): شروع ۱۰۰. تیک: Q = ۰۱ پس ۰۱۰. تیک: Q = ۱۰ پس ۰۰۱. تیک: Q = ۰۰ پس دوباره ۱۰۰. در هر حالت دقیقاً یک لامپ روشن است.",
+          "بررسی خطا: اگر یک پرش ناخواسته Q را ۱۱ کند، لامپ‌ها ۰۰۱ (قرمز) نشان می‌دهند و تیک بعد به ۰۰ (سبز) می‌رود. بدون سطر ۱۱ در جدول، حالت بعدی دلخواه می‌شد و شاید برای همیشه گیر می‌کرد."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Leaving the unused state 11 undefined. It never happens in normal use, but after a glitch the machine may get stuck in it or show two lamps at once.",
+        "Decoding outputs so two lamps can be on together (for example Red = Q1 and Yellow = Q0 alone). In 11 both would light. Check that exactly one output is 1 in every <i>reachable</i> state.",
+        "Forgetting the starting state. The simulator starts all flip-flops at 0, so Green must be code 00; if Green is another code, the first row is wrong.",
+        "Writing next-state logic that depends on the outputs of the same gates in a loop without a flip-flop in between. Each feedback path must pass through a DFF, otherwise it is combinational feedback, not state."
+      ],
+      "fa": [
+        "رهاکردن حالت استفاده‌نشدهٔ ۱۱ بدون تعریف. در کار عادی هرگز رخ نمی‌دهد، ولی بعد از یک پرش ناخواسته ماشین ممکن است در آن گیر کند یا دو لامپ را هم‌زمان روشن کند.",
+        "رمزگشایی خروجی‌ها طوری که دو لامپ هم‌زمان روشن شوند (مثلاً قرمز = Q1 و زرد = فقط Q0). در ۱۱ هر دو روشن می‌شوند. بررسی کن که در هر حالت <i>دست‌یافتنی</i> دقیقاً یک خروجی ۱ باشد.",
+        "فراموش‌کردن حالت شروع. شبیه‌ساز همهٔ فلیپ‌فلاپ‌ها را از ۰ شروع می‌کند، پس سبز باید کد ۰۰ باشد؛ اگر سبز کد دیگری باشد سطر اول غلط است.",
+        "نوشتن منطق حالت بعدی که بدون فلیپ‌فلاپ در میانه به خروجی همان گیت‌ها در حلقه وابسته است. هر مسیر بازخورد باید از یک DFF بگذرد، وگرنه بازخورد ترکیبی است نه حالت."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Next:</b> era 3 builds a CPU whose control unit is a bigger state machine, and the Contest tab practises the same table-driven thinking in code.",
+        "<b>Security:</b> protocol and file parsers are state machines, and many vulnerabilities live in state/input combinations the author did not handle. Hardware fault injection (voltage or clock glitches) aims to knock a machine into an illegal or skipped state, which is why secure designs add recovery and checking logic.",
+        "<b>Robotics and contests:</b> a behaviour like search, approach, grab, retreat is a state machine with sensor events as inputs. In contests, problems like 'process a string with a few modes' are solved with a small <code>state</code> variable and a transition table, exactly like this circuit."
+      ],
+      "fa": [
+        "<b>بعدی:</b> دورهٔ ۳ یک CPU می‌سازد که واحد کنترلش ماشین حالت بزرگ‌تری است و تب مسابقه همین تفکر جدول‌محور را در کد تمرین می‌کند.",
+        "<b>امنیت:</b> تجزیه‌گرهای پروتکل و فایل ماشین حالت‌اند و بسیاری از آسیب‌پذیری‌ها در ترکیب حالت و ورودی‌هایی هستند که نویسنده در نظر نگرفته است. تزریق خطای سخت‌افزاری (پرش ولتاژ یا کلاک) هدفش انداختن ماشین به حالت غیرمجاز یا پریدن از یک حالت است و برای همین طراحی‌های امن منطق بهبود و بررسی اضافه می‌کنند.",
+        "<b>رباتیک و مسابقه‌ها:</b> رفتاری مثل جست‌وجو، نزدیک‌شدن، برداشتن و عقب‌نشینی یک ماشین حالت است که رویدادهای حسگر ورودی آن‌اند. در مسابقه‌ها مسائلی مثل «رشته‌ای را با چند حالت پردازش کن» با یک متغیر <code>state</code> و جدول گذار حل می‌شوند، دقیقاً مثل این مدار."
+      ]
+    },
+    "try": {
+      "en": "Change the cycle to Green, Yellow, Red, Red+Yellow (as some countries do) by using all four codes. Which outputs now need new gates?",
+      "fa": "چرخه را به سبز، زرد، قرمز، قرمز+زرد تغییر بده (مثل بعضی کشورها) و از هر چهار کد استفاده کن. کدام خروجی‌ها حالا گیت جدید می‌خواهند؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "A machine needs 5 distinct states. What is the minimum number of flip-flops with binary encoding?",
+          "fa": "یک ماشین ۵ حالت متفاوت لازم دارد. با کدگذاری دودویی حداقل چند فلیپ‌فلاپ لازم است؟"
+        },
+        "o": {
+          "en": [
+            "2",
+            "3",
+            "5"
+          ],
+          "fa": [
+            "۲",
+            "۳",
+            "۵"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "Two flip-flops give only 4 codes; three give 8, enough for 5. (One-hot would use 5 flip-flops but needs almost no decoding.)",
+          "fa": "دو فلیپ‌فلاپ فقط ۴ کد می‌دهند؛ سه تا ۸ کد دارند که برای ۵ کافی است. (one-hot از ۵ فلیپ‌فلاپ استفاده می‌کند ولی تقریباً رمزگشایی نمی‌خواهد.)"
+        }
+      },
+      {
+        "q": {
+          "en": "In a Moore machine, what do the outputs depend on?",
+          "fa": "در ماشین مور خروجی‌ها به چه چیزی بستگی دارند؟"
+        },
+        "o": {
+          "en": [
+            "Only the current state",
+            "Only the current inputs",
+            "The clock period"
+          ],
+          "fa": [
+            "فقط حالت فعلی",
+            "فقط ورودی‌های فعلی",
+            "دورهٔ کلاک"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "In a Moore machine the output is a function of the state alone, so it changes only just after a clock edge. In a Mealy machine it also depends on the inputs.",
+          "fa": "در ماشین مور خروجی تابعی از حالت به‌تنهایی است، پس فقط درست بعد از لبهٔ کلاک عوض می‌شود. در ماشین میلی به ورودی‌ها هم بستگی دارد."
+        }
+      },
+      {
+        "q": {
+          "en": "Why should you define the next state of codes that should never occur (like 11 here)?",
+          "fa": "چرا باید حالت بعدیِ کدهایی که نباید رخ دهند (مثل ۱۱ در اینجا) را تعریف کنی؟"
+        },
+        "o": {
+          "en": [
+            "The simulator refuses to run otherwise",
+            "A glitch or fault could enter that state, and the machine must recover instead of getting stuck",
+            "It lowers the transistor count"
+          ],
+          "fa": [
+            "وگرنه شبیه‌ساز اجرا نمی‌شود",
+            "یک پرش یا خطا ممکن است ماشین را به آن حالت ببرد و ماشین باید بهبود یابد نه اینکه گیر کند",
+            "تعداد ترانزیستور را کم می‌کند"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "Unused states are unreachable only if everything works perfectly. Noise, radiation or an attacker's glitch can flip a flip-flop; a defined way back to a known state keeps the system safe.",
+          "fa": "حالت‌های استفاده‌نشده فقط وقتی دست‌نیافتنی‌اند که همه‌چیز کامل کار کند. نویز، تابش یا پرش مهاجم می‌تواند یک فلیپ‌فلاپ را بپراند؛ مسیر بازگشت تعریف‌شده به حالت شناخته‌شده سیستم را ایمن نگه می‌دارد."
+        }
+      }
+    ]
+  },
+  "B1": {
+    "why": {
+      "en": [
+        "No chip designer draws a 64-bit adder transistor by transistor. They define a small, verified cell once, name it, and instantiate it many times; in hardware languages this is a module with a loop that creates 64 copies. Layers of abstraction (gates, cells, blocks, units, a CPU) are what makes billion-transistor chips designable by people at all. Packing the full adder into a block is the same move.",
+        "A ripple-carry adder is the simplest way to chain those cells, and it shows a hardware trade-off: it is small, but the carry has to pass through every stage. Each full adder adds about two gate delays to the carry path (an AND and then an OR), so a 4-bit adder is fast and a 64-bit one is about sixteen times slower. Real ALUs use <i>carry-lookahead</i> or <i>carry-select</i> schemes that compute carries in parallel at the cost of extra gates, a choice between area and speed."
+      ],
+      "fa": [
+        "هیچ طراح تراشه‌ای یک جمع‌کنندهٔ ۶۴ بیتی را ترانزیستور‌به‌ترانزیستور نمی‌کشد. یک سلول کوچک و راستی‌آزمایی‌شده را یک بار تعریف می‌کند، نامش را می‌گذارد و چندین بار از آن نمونه می‌گیرد؛ در زبان‌های توصیف سخت‌افزار این یک ماژول با حلقه‌ای است که ۶۴ نسخه می‌سازد. لایه‌های انتزاع (گیت، سلول، بلوک، واحد، CPU) کاری می‌کنند که تراشه‌هایی با میلیاردها ترانزیستور اصلاً برای انسان قابل‌طراحی باشند. بسته‌بندی تمام‌جمع‌کننده در یک بلوک همین حرکت است.",
+        "جمع‌کنندهٔ ripple-carry ساده‌ترین راه زنجیرکردن آن سلول‌هاست و یک مبادلهٔ سخت‌افزاری را نشان می‌دهد: کوچک است ولی رقم نقلی باید از همهٔ طبقه‌ها بگذرد. هر تمام‌جمع‌کننده حدود دو تأخیر گیت به مسیر رقم نقلی اضافه می‌کند (یک AND و بعد یک OR)، پس جمع‌کنندهٔ ۴ بیتی سریع است و ۶۴ بیتی حدود شانزده برابر کندتر. ALUهای واقعی از طرح‌های <i>carry-lookahead</i> یا <i>carry-select</i> استفاده می‌کنند که رقم‌های نقلی را موازی حساب می‌کنند و در عوض گیت بیشتری می‌خواهند، انتخابی میان مساحت و سرعت."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Add 7 + 5 through four chained full adders",
+        "fa": "جمع ۷ + ۵ از میان چهار تمام‌جمع‌کننده"
+      },
+      "steps": {
+        "en": [
+          "Inputs: A = 0111 (7) and B = 0101 (5), so A3..A0 = 0,1,1,1 and B3..B0 = 0,1,0,1. The true sum is 12 = 01100.",
+          "Bit 0: A0 = 1, B0 = 1, Cin = 0. Sum = 0, carry = 1. (1 + 1 = 10 in binary.)",
+          "Bit 1: A1 = 1, B1 = 0, Cin = 1 (carry from bit 0). Sum = 0, carry = 1. Bit 2: A2 = 1, B2 = 1, Cin = 1: three ones, so sum = 1, carry = 1.",
+          "Bit 3: A3 = 0, B3 = 0, Cin = 1. Sum = 1, carry = 0. The final carry out is C = 0.",
+          "Read the result as C S3 S2 S1 S0 = 0 1 1 0 0 = 12. ✓ Notice the carry travelled through all four stages: bit 0's carry decided bit 1, whose carry decided bit 2, and so on.",
+          "Cost with the game's model: 4 full adders at 42 transistors each (2 XOR + 2 AND + 1 OR) = 168, equal to par. Blocks do not make circuits cheaper, they make them reusable. Worst case for speed: 1111 + 0001 makes the carry cross all four stages."
+        ],
+        "fa": [
+          "ورودی‌ها: A = ۰۱۱۱ (۷) و B = ۰۱۰۱ (۵)، یعنی A3..A0 = ۰،۱،۱،۱ و B3..B0 = ۰،۱،۰،۱. جمع درست ۱۲ = ۰۱۱۰۰ است.",
+          "بیت ۰: A0 = ۱، B0 = ۱، Cin = ۰. جمع = ۰ و رقم نقلی = ۱. (۱ + ۱ = ۱۰ دودویی.)",
+          "بیت ۱: A1 = ۱، B1 = ۰، Cin = ۱ (از بیت ۰). جمع = ۰ و رقم نقلی = ۱. بیت ۲: A2 = ۱، B2 = ۱، Cin = ۱: سه یک، پس جمع = ۱ و رقم نقلی = ۱.",
+          "بیت ۳: A3 = ۰، B3 = ۰، Cin = ۱. جمع = ۱ و رقم نقلی = ۰. رقم نقلی نهایی C = ۰ است.",
+          "نتیجه را به‌صورت C S3 S2 S1 S0 = ۰ ۱ ۱ ۰ ۰ = ۱۲ بخوان. ✓ ببین که رقم نقلی از هر چهار طبقه گذشت: رقم نقلی بیت ۰ بیت ۱ را تعیین کرد، رقم نقلی آن بیت ۲ را و همین‌طور ادامه.",
+          "هزینه در مدل بازی: ۴ تمام‌جمع‌کننده هرکدام ۴۲ ترانزیستور (۲ XOR + ۲ AND + ۱ OR) = ۱۶۸ که با par برابر است. بلوک مدار را ارزان‌تر نمی‌کند، قابل‌استفادهٔ دوباره می‌کند. بدترین حالت برای سرعت: ۱۱۱۱ + ۰۰۰۱ که رقم نقلی را از هر چهار طبقه می‌گذراند."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Leaving the first stage's Cin unconnected or driven by something else. Bit 0 has no carry in, so its Cin must be a constant 0.",
+        "Chaining the wrong carry: each stage's Cin must be the Cout of the stage <i>below</i> it (lower bit), and C is the Cout of the top stage (bit 3).",
+        "Mixing bit order. A3 is the most significant bit, so pair A0 with B0 in the first slice and A3 with B3 in the last; crossing them still adds, but to the wrong numbers.",
+        "Saving the block with the pins in a different order from how you wire them later, so A, B and Cin end up swapped. Check the pin labels after placing each block."
+      ],
+      "fa": [
+        "رهاکردن Cin طبقهٔ اول بدون اتصال یا وصل‌کردنش به چیز دیگر. بیت ۰ رقم نقلی ورودی ندارد، پس Cin آن باید ثابت ۰ باشد.",
+        "زنجیرکردن رقم نقلی اشتباه: Cin هر طبقه باید Cout طبقهٔ <i>پایین‌تر</i> باشد و C همان Cout طبقهٔ بالا (بیت ۳) است.",
+        "قاطی‌کردن ترتیب بیت‌ها. A3 پرارزش‌ترین بیت است، پس A0 را با B0 در برش اول و A3 را با B3 در آخرین برش جفت کن؛ اگر درهم شوند باز هم جمع می‌کند ولی عددهای اشتباه را.",
+        "ذخیرهٔ بلوک با ترتیب پایه‌هایی که با ترتیب سیم‌کشی بعدی نمی‌خواند، که A و B و Cin جابه‌جا می‌شوند. بعد از گذاشتن هر بلوک برچسب پایه‌ها را بررسی کن."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Subtraction:</b> feed B inverted and set the first Cin to 1 and the same adder computes A − B (two's complement). Next, B4 puts an adder inside an ALU.",
+        "<b>Security and contests:</b> a 4-bit adder wraps 15 + 1 to 0, exactly like a C integer overflow, a classic source of vulnerabilities (a size check that wraps around). Many contest tricks use the same wrap-around, for example unsigned subtraction.",
+        "<b>Trade-off:</b> carry-lookahead computes 'will this group generate or pass a carry?' for blocks of bits in parallel. You pay extra gates for a much shorter critical path, which is the central area against speed bargain of CPU design."
+      ],
+      "fa": [
+        "<b>تفریق:</b> B را وارونه بده و اولین Cin را ۱ کن تا همین جمع‌کننده A − B را حساب کند (مکمل ۲). بعد از این، B4 یک جمع‌کننده را داخل ALU می‌گذارد.",
+        "<b>امنیت و مسابقه‌ها:</b> جمع‌کنندهٔ ۴ بیتی ۱۵ + ۱ را به ۰ می‌رساند، دقیقاً مثل سرریز عدد صحیح در C که منبع کلاسیک آسیب‌پذیری‌هاست (بررسی اندازه‌ای که دور می‌زند). بسیاری از ترفندهای مسابقه از همین دورزدن بهره می‌برند، مثلاً تفریق بدون‌علامت.",
+        "<b>مبادله:</b> carry-lookahead برای گروه‌هایی از بیت‌ها به‌طور موازی حساب می‌کند «آیا این گروه رقم نقلی تولید یا عبور می‌دهد؟». برای مسیر بحرانی بسیار کوتاه‌تر گیت اضافه می‌پردازی، که همان معامله اصلی مساحت در برابر سرعت در طراحی CPU است."
+      ]
+    },
+    "try": {
+      "en": "Find the input pair (A, B) that makes the carry take the longest path through all four stages, and one that makes it stop right at bit 0. How many different (A, B) pairs produce C = 1?",
+      "fa": "جفت ورودی (A, B) را پیدا کن که رقم نقلی را بلندترین مسیر از هر چهار طبقه ببرد، و یکی که آن را همان بیت ۰ متوقف کند. چند جفت (A, B) مختلف C = ۱ می‌دهند؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "Using the same 4 full adders, how can you compute A − B?",
+          "fa": "با همین ۴ تمام‌جمع‌کننده چطور می‌توان A − B را حساب کرد؟"
+        },
+        "o": {
+          "en": [
+            "Swap A and B",
+            "Invert every bit of B and set the first Cin to 1",
+            "Set all Cin to 0 and drop the carry"
+          ],
+          "fa": [
+            "A و B را جابه‌جا کنیم",
+            "همهٔ بیت‌های B را وارونه کنیم و اولین Cin را ۱ بگذاریم",
+            "همهٔ Cin را ۰ بگذاریم و رقم نقلی را دور بریزیم"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "In two's complement, −B = NOT B + 1. So A − B = A + NOT B + 1, and the +1 can enter as the first carry in.",
+          "fa": "در مکمل ۲، −B = NOT B + 1. پس A − B = A + NOT B + 1 و آن ۱ می‌تواند به‌عنوان اولین رقم نقلی ورودی وارد شود."
+        }
+      },
+      {
+        "q": {
+          "en": "A ripple-carry adder is widened from 4 to 32 bits. Roughly what happens to the worst-case carry delay?",
+          "fa": "جمع‌کنندهٔ ripple-carry از ۴ به ۳۲ بیت گسترش می‌یابد. تأخیر بدترین حالت رقم نقلی تقریباً چه می‌شود؟"
+        },
+        "o": {
+          "en": [
+            "It stays the same",
+            "It grows about 8 times",
+            "It grows by 4 times only if the sum is large"
+          ],
+          "fa": [
+            "همان می‌ماند",
+            "حدود ۸ برابر می‌شود",
+            "فقط وقتی جمع بزرگ باشد ۴ برابر می‌شود"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "The carry passes through every stage in the worst case (for example 11...1 + 1), so delay grows in proportion to the number of bits: 32 / 4 = 8.",
+          "fa": "در بدترین حالت (مثلاً ۱۱…۱ + ۱) رقم نقلی از همهٔ طبقه‌ها می‌گذرد، پس تأخیر متناسب با تعداد بیت‌ها زیاد می‌شود: ۳۲ تقسیم بر ۴ می‌شود ۸."
+        }
+      },
+      {
+        "q": {
+          "en": "You pack a full adder into a block. How does that change the transistor count in the game's checker?",
+          "fa": "یک تمام‌جمع‌کننده را در بلوک بسته‌بندی می‌کنی. این در بررسی‌کنندهٔ بازی تعداد ترانزیستور را چه می‌کند؟"
+        },
+        "o": {
+          "en": [
+            "It counts as 0, since a block is free",
+            "Each copy still counts all the gates inside it",
+            "It counts once, however many copies you place"
+          ],
+          "fa": [
+            "صفر حساب می‌شود چون بلوک رایگان است",
+            "هر نسخه همچنان همهٔ گیت‌های داخلش را حساب می‌کند",
+            "یک بار حساب می‌شود، هر چند نسخه که بگذاری"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "Abstraction saves design effort, not silicon: four copies are four real adders. That is why the total is 4 x 42 = 168.",
+          "fa": "انتزاع تلاش طراحی را کم می‌کند نه سیلیکون را: چهار نسخه چهار جمع‌کنندهٔ واقعی است. برای همین جمع کل ۴ × ۴۲ = ۱۶۸ می‌شود."
+        }
+      }
+    ]
+  },
+  "B2": {
+    "why": {
+      "en": [
+        "A flip-flop alone would load a new value at every tick, which is useless when you want to <i>keep</i> a number while the rest of the machine works on something else. A register with a load-enable is the answer, and it is the single most common block in a CPU: general-purpose registers, the instruction register, the program counter, pipeline stages and peripheral control registers are all banks of such bits. A register file is just many of these plus read multiplexers.",
+        "There are two ways to get 'hold'. The mux-feedback way you build here keeps the clock running everywhere, so it is simple and safe for timing. The alternative, <i>clock gating</i>, switches the clock off for a register that is not loading, which saves power (idle flip-flops do not switch) but must be done carefully: a glitch on a gated clock is a spurious edge that loads garbage. Also, when D arrives close to the clock edge, setup and hold rules from S2 apply to the register as a whole, so a fast bank needs all bits to see the same clock at the same time (low clock skew)."
+      ],
+      "fa": [
+        "یک فلیپ‌فلاپ تنها در هر تیک مقدار تازه‌ای بارگیری می‌کند که وقتی می‌خواهی عددی را <i>نگه داری</i> و بقیهٔ ماشین سراغ کار دیگری برود بی‌فایده است. ثبات با فعال‌ساز بارگیری پاسخ است و رایج‌ترین بلوک CPU: ثبات‌های همه‌منظوره، ثبات دستور، شمارندهٔ برنامه، طبقه‌های خط لوله و ثبات‌های کنترل لوازم جانبی همه ردیفی از چنین بیت‌هایند. یک فایل ثبات فقط تعداد زیادی از آن‌ها به‌علاوهٔ مولتی‌پلکسرهای خواندن است.",
+        "برای «نگه‌داشتن» دو راه هست. راه بازخورد با مولتی‌پلکسر که اینجا می‌سازی کلاک را همه‌جا روشن نگه می‌دارد، پس ساده و برای زمان‌بندی امن است. راه دیگر، <i>قطع کلاک (clock gating)</i> است که کلاک ثباتی را که بارگیری نمی‌کند خاموش می‌کند و برق صرفه‌جویی می‌شود (فلیپ‌فلاپ‌های بی‌کار کلید نمی‌زنند) ولی باید با دقت انجام شود: یک پرش ناخواسته روی کلاک قطع‌شده لبه‌ای دروغین است که آشغال بارگیری می‌کند. همچنین وقتی D نزدیک لبهٔ کلاک می‌رسد، قواعد setup و hold از S2 برای کل ثبات اعمال می‌شود، پس یک بانک سریع لازم دارد همهٔ بیت‌ها کلاک را هم‌زمان ببینند (انحراف کلاک کم)."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "One register bit, then four",
+        "fa": "یک بیت ثبات، بعد چهار بیت"
+      },
+      "steps": {
+        "en": [
+          "The data-path: <code>D_in = (D AND LD) OR (Q AND NOT LD)</code>. That is a 2-to-1 multiplexer: LD = 1 selects the new data, LD = 0 selects Q (the stored value). A mux costs NOT 2 + AND 6 + AND 6 + OR 6 = 20 transistors.",
+          "One bit = mux (20) + DFF (20) = 40 transistors. Four bits sharing LD and CLK = 160, equal to par. The block approach means you wire one bit once and copy it.",
+          "Trace the mission: start 0000. Tick with D = 1010 (10), LD = 1: each bit's mux passes D, so Q = 1010. Tick with D = 0101, LD = 0: each mux passes its own Q, so Q is still 1010.",
+          "Tick with D = 0101, LD = 1: Q = 0101 (5). Tick with D = 1111, LD = 1: Q = 1111. Tick with D = 0000, LD = 0: still 1111. Tick with D = 1001, LD = 1: Q = 1001 (9).",
+          "Look at what the flip-flop sees when LD = 0: D_in = Q, so on the edge it copies the value it already holds. Nothing changes, but the circuit is still 'reloading' every tick (which costs power; clock gating avoids that).",
+          "Why a mux and not AND: if you used D_in = D AND LD, then LD = 0 would put 0 into D_in and the register would <i>clear</i> instead of hold."
+        ],
+        "fa": [
+          "مسیر داده: <code>D_in = (D AND LD) OR (Q AND NOT LD)</code>. این یک مولتی‌پلکسر ۲ به ۱ است: LD = ۱ داده‌ٔ جدید و LD = ۰ مقدار Q (ذخیره‌شده) را انتخاب می‌کند. هزینهٔ مولتی‌پلکسر: NOT ۲ + AND ۶ + AND ۶ + OR ۶ = ۲۰ ترانزیستور.",
+          "یک بیت = مولتی‌پلکسر (۲۰) + DFF (۲۰) = ۴۰ ترانزیستور. چهار بیت با LD و CLK مشترک = ۱۶۰ که برابر par است. روش بلوک یعنی یک بیت را یک بار سیم‌کشی می‌کنی و کپی می‌کنی.",
+          "مأموریت را ردیابی کن: شروع ۰۰۰۰. تیک با D = ۱۰۱۰ (۱۰) و LD = ۱: مولتی‌پلکسر هر بیت D را رد می‌کند، پس Q = ۱۰۱۰. تیک با D = ۰۱۰۱ و LD = ۰: هر مولتی‌پلکسر Q خودش را رد می‌کند، پس Q هنوز ۱۰۱۰ است.",
+          "تیک با D = ۰۱۰۱ و LD = ۱: Q = ۰۱۰۱ (۵). تیک با D = ۱۱۱۱ و LD = ۱: Q = ۱۱۱۱. تیک با D = ۰۰۰۰ و LD = ۰: هنوز ۱۱۱۱. تیک با D = ۱۰۰۱ و LD = ۱: Q = ۱۰۰۱ (۹).",
+          "ببین فلیپ‌فلاپ وقتی LD = ۰ است چه می‌بیند: D_in = Q، پس در لبه همان مقداری را که دارد کپی می‌کند. چیزی عوض نمی‌شود ولی مدار هنوز در هر تیک «دوباره بارگیری» می‌کند (که برق مصرف می‌کند؛ قطع کلاک از آن جلوگیری می‌کند).",
+          "چرا مولتی‌پلکسر و نه AND: اگر D_in = D AND LD می‌گذاشتی، با LD = ۰ مقدار ۰ به D_in می‌رفت و ثبات به‌جای نگه‌داشتن <i>پاک می‌شد</i>."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Using only <code>D AND LD</code>: when LD = 0 the register clears to 0 instead of holding.",
+        "Feeding the mux's 'hold' input from D instead of from the flip-flop's own Q. The register would then always load, and LD would do nothing.",
+        "Swapping the mux inputs, so LD = 1 holds and LD = 0 loads. Test the mission step 'LD = 0 keeps 10' to catch it.",
+        "Giving each bit its own LD wire or forgetting to share CLK, so a bit sometimes loads and its neighbour does not. All four slices share LD and the clock."
+      ],
+      "fa": [
+        "استفاده فقط از <code>D AND LD</code>: وقتی LD = ۰ ثبات به‌جای نگه‌داشتن به ۰ پاک می‌شود.",
+        "وصل‌کردن ورودی «نگه‌دار» مولتی‌پلکسر به D به‌جای Q خود فلیپ‌فلاپ. آن‌وقت ثبات همیشه بارگیری می‌کند و LD هیچ کاری نمی‌کند.",
+        "جابه‌جاکردن ورودی‌های مولتی‌پلکسر، که LD = ۱ نگه می‌دارد و LD = ۰ بارگیری می‌کند. قدم مأموریت «LD = ۰ مقدار ۱۰ را نگه می‌دارد» این را می‌گیرد.",
+        "دادن LD جدا به هر بیت یا فراموش‌کردن اشتراک CLK، که یک بیت گاهی بارگیری می‌کند و همسایه‌اش نه. هر چهار برش LD و کلاک را مشترک دارند."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Next:</b> B3 turns a register into a counter by feeding it its own value plus one, and B5 arranges many registers into addressable RAM.",
+        "<b>Security:</b> power draw depends on how many bits flip when a register loads (its Hamming distance), which is the basis of power-analysis side-channel attacks on cryptographic hardware. Fault injection can also make a register fail to load, skipping an update.",
+        "<b>Robotics:</b> a controller often keeps a 'last sensor reading' in a register so it can compare it with the next one (for speed or edge detection); the register is the memory of change."
+      ],
+      "fa": [
+        "<b>بعدی:</b> B3 با برگرداندن مقدار خود ثبات به‌اضافهٔ یک آن را به شمارنده تبدیل می‌کند و B5 ثبات‌های زیادی را در RAM آدرس‌پذیر مرتب می‌کند.",
+        "<b>امنیت:</b> توان مصرفی به این بستگی دارد که هنگام بارگیری ثبات چند بیت عوض می‌شوند (فاصلهٔ همینگ آن)، که پایهٔ حمله‌های کانال جانبی تحلیل توان به سخت‌افزار رمزنگاری است. تزریق خطا هم می‌تواند باعث شود ثبات بارگیری نکند و به‌روزرسانی از دست برود.",
+        "<b>رباتیک:</b> کنترلر اغلب «آخرین خوانش حسگر» را در یک ثبات نگه می‌دارد تا با خوانش بعدی مقایسه کند (برای سرعت یا لبه‌یابی)؛ ثبات حافظهٔ تغییر است."
+      ]
+    },
+    "try": {
+      "en": "Add a second control input so the register can also clear to 0000 (priority over load). How many extra gates per bit does it cost, and does the order of priority matter?",
+      "fa": "یک ورودی کنترل دوم اضافه کن تا ثبات بتواند به ۰۰۰۰ هم پاک شود (با اولویت بیشتر از بارگیری). برای هر بیت چند گیت اضافه می‌شود و آیا ترتیب اولویت مهم است؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "A 4-bit register has LD = 0 and the clock ticks. How many flip-flops 'see' a new value on D_in different from their Q?",
+          "fa": "ثبات ۴ بیتی LD = ۰ دارد و کلاک می‌زند. چند فلیپ‌فلاپ در D_in مقداری متفاوت از Q خود می‌بینند؟"
+        },
+        "o": {
+          "en": [
+            "Zero",
+            "All four",
+            "Only those where D is 1"
+          ],
+          "fa": [
+            "صفر",
+            "هر چهار",
+            "فقط آن‌هایی که D برابر ۱ است"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "With LD = 0 each mux sends Q to D_in, so every flip-flop reloads its own value. Nothing differs, so nothing changes.",
+          "fa": "با LD = ۰ هر مولتی‌پلکسر Q را به D_in می‌فرستد، پس هر فلیپ‌فلاپ مقدار خودش را دوباره می‌گیرد. هیچ تفاوتی نیست، پس چیزی عوض نمی‌شود."
+        }
+      },
+      {
+        "q": {
+          "en": "Why can clock gating save power compared with the mux-feedback register?",
+          "fa": "چرا قطع کلاک نسبت به ثبات با بازخورد مولتی‌پلکسری می‌تواند برق صرفه‌جویی کند؟"
+        },
+        "o": {
+          "en": [
+            "Idle flip-flops get no clock edge, so their internal nodes do not switch",
+            "It uses fewer gates than a plain wire",
+            "It makes the clock faster"
+          ],
+          "fa": [
+            "فلیپ‌فلاپ‌های بی‌کار لبهٔ کلاک نمی‌گیرند، پس گره‌های داخلی‌شان کلید نمی‌زنند",
+            "گیت کمتری از یک سیم ساده می‌خواهد",
+            "کلاک را سریع‌تر می‌کند"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "In CMOS most dynamic power is spent when nodes switch. Without clock edges the flip-flops and their clock wiring stay still; the price is the risk of clock glitches and more careful timing.",
+          "fa": "در CMOS بیشتر توان پویا هنگام کلید زدن گره‌ها مصرف می‌شود. بدون لبهٔ کلاک فلیپ‌فلاپ‌ها و سیم کلاکشان ساکن می‌مانند؛ بهایش خطر پرش روی کلاک و زمان‌بندی دقیق‌تر است."
+        }
+      },
+      {
+        "q": {
+          "en": "Which expression is a correct 1-bit register input with load-enable LD?",
+          "fa": "کدام عبارت ورودی درست یک ثبات یک‌بیتی با فعال‌ساز بارگیری LD است؟"
+        },
+        "o": {
+          "en": [
+            "D_in = D AND LD",
+            "D_in = (D AND LD) OR (Q AND NOT LD)",
+            "D_in = D OR Q"
+          ],
+          "fa": [
+            "D_in = D AND LD",
+            "D_in = (D AND LD) OR (Q AND NOT LD)",
+            "D_in = D OR Q"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "It is a 2-to-1 mux that selects D when LD = 1 and Q when LD = 0. The AND-only version clears on LD = 0; the OR version can never return a stored 1 to 0.",
+          "fa": "این یک مولتی‌پلکسر ۲ به ۱ است که با LD = ۱ مقدار D و با LD = ۰ مقدار Q را برمی‌گزیند. نسخهٔ فقط-AND با LD = ۰ پاک می‌کند؛ نسخهٔ OR هرگز ۱ ذخیره‌شده را به ۰ برنمی‌گرداند."
+        }
+      }
+    ]
+  },
+  "B3": {
+    "why": {
+      "en": [
+        "The 4-bit counter with reset is the program counter in miniature, and it also shows why a <b>reset</b> exists in every design. Flip-flops power up in an unknown state, so before anything else the machine must be forced into a known one. A <i>synchronous</i> reset (like yours) acts only on a clock edge and is easy to time; an <i>asynchronous</i> reset acts immediately but must be released carefully, because releasing it close to a clock edge risks the same metastability as any other signal.",
+        "Notice the carry chain hiding inside: bit 3 flips only when Q2, Q1 and Q0 are all 1, an AND of the lower bits, exactly the propagate/carry idea of the adder with 1 added. In a wide counter this long AND becomes the critical path, so designers split it into groups or use <b>prescaler</b> tricks, and for pointers crossed between clocks they switch to Gray code. Wraparound is also real: 16 ticks and you are back to 0, which is why timers that count milliseconds in a 32-bit register overflow after about 49.7 days of continuous counting, a bug every embedded programmer eventually meets."
+      ],
+      "fa": [
+        "شمارندهٔ ۴ بیتی با ریست همان شمارندهٔ برنامه در مقیاس کوچک است و نشان می‌دهد چرا <b>ریست</b> در هر طراحی وجود دارد. فلیپ‌فلاپ‌ها هنگام روشن‌شدن در حالت نامعلوم‌اند، پس پیش از هر کار دیگر ماشین باید به حالت معلوم برود. ریست <i>همگام</i> (مثل مال تو) فقط در لبهٔ کلاک اثر می‌کند و زمان‌بندی‌اش آسان است؛ ریست <i>ناهمگام</i> فوری اثر می‌کند ولی رهاکردنش باید با دقت باشد چون رهاکردن نزدیک لبهٔ کلاک همان خطر فراپایداری هر سیگنال دیگر را دارد.",
+        "زنجیرهٔ رقم نقلی را ببین که در درون پنهان است: بیت ۳ فقط وقتی عوض می‌شود که Q2، Q1 و Q0 همه ۱ باشند، یک AND از بیت‌های پایین، دقیقاً ایدهٔ انتشار رقم نقلی در جمع‌کننده با عدد ۱. در شمارندهٔ پهن این AND بلند مسیر بحرانی می‌شود، پس طراحان آن را به گروه‌ها می‌شکنند یا از ترفندهای <b>prescaler</b> استفاده می‌کنند، و برای اشاره‌گرهای میان کلاک‌ها به کد گری می‌روند. دورزدن هم واقعی است: بعد از ۱۶ تیک دوباره به ۰ برمی‌گردی، و برای همین تایمری که میلی‌ثانیه را در ثبات ۳۲ بیتی می‌شمارد بعد از حدود ۴۹٫۷ روز شمارش پیوسته سرریز می‌کند، باگی که هر برنامه‌نویس سیستم‌های نهفته بالاخره به آن می‌رسد."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Build it cheaper and trace a reset",
+        "fa": "ساخت ارزان‌تر و ردیابی یک ریست"
+      },
+      "steps": {
+        "en": [
+          "Toggle rules: bit 0 always flips, bit 1 flips if Q0, bit 2 if Q1·Q0, bit 3 if Q2·Q1·Q0. Each D is 'Q XOR (toggle condition)', and for reset every D must be forced to 0 when RST = 1.",
+          "A neat trick: <code>(X XOR t) AND NOT RST = NOR(XNOR(X, t), RST)</code>, because NOR(a, b) = NOT a AND NOT b and NOT XNOR = XOR. That is one XNOR (12) plus one NOR (4) = 16 instead of XOR + NOT + AND (20).",
+          "Costs: bit 0 is just <code>NOR(Q0, RST)</code> = 4. Bit 1 = 16. Bit 2 = AND(Q1, Q0) 6 + 16 = 22. Bit 3 = AND(Q2, that carry) 6 + 16 = 22. Logic = 64, plus 4 DFF = 80, total 144, under the mission's par of 152.",
+          "Trace 0000 with RST = 0: 0001, 0010, 0011, ..., each tick adds one. At 0110 (6) raise RST = 1 and tick: every D is forced to 0, so the next state is 0000 even though the counter 'wanted' to go to 0111.",
+          "Release RST = 0: 0001, 0010, ... up to 1111 (15) and one more tick gives 0000: the last carry is dropped. The mission checks 19 ordinary ticks and then a reset in the middle of counting, so both behaviours must work.",
+          "Check one tricky tick: from 0111, bit 3's condition Q2·Q1·Q0 = 1, so D3 = 0 XOR 1 = 1; D2 = 1 XOR (Q1·Q0 = 1) = 0; D1 = 1 XOR 1 = 0; D0 = NOT 1 = 0. Result 1000, a 'ripple' of carries computed in one step."
+        ],
+        "fa": [
+          "قواعد وارونگی: بیت ۰ همیشه عوض می‌شود، بیت ۱ اگر Q0، بیت ۲ اگر Q1·Q0 و بیت ۳ اگر Q2·Q1·Q0. هر D برابر «Q XOR (شرط وارونگی)» است و برای ریست هر D باید وقتی RST = ۱ به ۰ مجبور شود.",
+          "یک ترفند خوب: <code>(X XOR t) AND NOT RST = NOR(XNOR(X, t), RST)</code>، چون NOR(a, b) = NOT a AND NOT b و NOT XNOR همان XOR است. این یک XNOR (۱۲) به‌علاوهٔ یک NOR (۴) = ۱۶ است به‌جای XOR + NOT + AND (۲۰).",
+          "هزینه‌ها: بیت ۰ فقط <code>NOR(Q0, RST)</code> = ۴. بیت ۱ = ۱۶. بیت ۲ = AND(Q1, Q0) ۶ + ۱۶ = ۲۲. بیت ۳ = AND(Q2، آن رقم نقلی) ۶ + ۱۶ = ۲۲. منطق = ۶۴، به‌علاوهٔ ۴ DFF = ۸۰، جمعاً ۱۴۴ که زیر par ۱۵۲ مأموریت است.",
+          "ردیابی ۰۰۰۰ با RST = ۰: ۰۰۰۱، ۰۰۱۰، ۰۰۱۱، ...، هر تیک یکی اضافه می‌شود. در ۰۱۱۰ (۶) RST = ۱ کن و تیک بزن: هر D به ۰ مجبور می‌شود، پس حالت بعدی ۰۰۰۰ است با اینکه شمارنده «می‌خواست» به ۰۱۱۱ برود.",
+          "RST = ۰ را رها کن: ۰۰۰۱، ۰۰۱۰، ... تا ۱۱۱۱ (۱۵) و یک تیک دیگر ۰۰۰۰ می‌دهد: آخرین رقم نقلی دور ریخته می‌شود. مأموریت ۱۹ تیک عادی و بعد ریست وسط شمارش را می‌آزماید، پس هر دو رفتار باید کار کنند.",
+          "یک تیک سخت را بررسی کن: از ۰۱۱۱، شرط بیت ۳ یعنی Q2·Q1·Q0 = ۱ است، پس D3 = 0 XOR 1 = ۱؛ D2 = 1 XOR (Q1·Q0 = 1) = ۰؛ D1 = 1 XOR 1 = ۰؛ D0 = NOT 1 = ۰. نتیجه ۱۰۰۰ است، «موجی» از رقم‌های نقلی که در یک گام حساب شد."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Forgetting that reset must reach <i>every</i> D input, including bit 3. A counter that resets only its low bits goes to a wrong number when reset in the middle of counting.",
+        "Using the toggle condition of the wrong bit: bit 2 must use Q1·Q0, not just Q1. Counting then skips values (for example 0010 to 0100 without 0011).",
+        "Treating reset as asynchronous. In this mission RST waits for the clock edge: the counter must show 0000 only <i>after</i> the tick, not instantly when RST rises.",
+        "Adding logic to wrap 1111 to 0000. It is free: the carry out of bit 3 is simply not connected."
+      ],
+      "fa": [
+        "فراموش‌کردن اینکه ریست باید به <i>هر</i> ورودی D برسد، از جمله بیت ۳. شمارنده‌ای که فقط بیت‌های پایین را ریست کند وقتی وسط شمارش ریست شود عدد غلط می‌دهد.",
+        "استفاده از شرط وارونگی بیت اشتباه: بیت ۲ باید Q1·Q0 را بگیرد نه فقط Q1. آن‌وقت شمارش مقدارها را می‌پرد (مثلاً ۰۰۱۰ به ۰۱۰۰ بدون ۰۰۱۱).",
+        "ناهمگام فرض‌کردن ریست. در این مأموریت RST منتظر لبهٔ کلاک می‌ماند: شمارنده باید فقط <i>بعد از</i> تیک ۰۰۰۰ را نشان دهد نه فوراً با بالا رفتن RST.",
+        "افزودن منطق برای دورزدن ۱۱۱۱ به ۰۰۰۰. رایگان است: رقم نقلی بیت ۳ فقط وصل نمی‌شود."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>Next:</b> the CPU lab's program counter is this counter plus a load input (a jump), the exact combination of B2 and B3.",
+        "<b>Programming:</b> a counter wrapping at 16 is <code>x = (x + 1) &amp; 15</code>, and 'count modulo N' for N not a power of two needs a compare-and-reset. The 49.7-day timer rollover is one of the classic embedded bugs; the fix is comparing time differences with unsigned arithmetic.",
+        "<b>Robotics and security:</b> a watchdog timer is a counter the program must keep resetting; if the software hangs, the counter reaches its limit and resets the whole system. Attackers on embedded devices sometimes try to disable or starve such counters."
+      ],
+      "fa": [
+        "<b>بعدی:</b> شمارندهٔ برنامه در آزمایشگاه CPU همین شمارنده به‌علاوهٔ یک ورودی بارگیری (پرش) است، ترکیب دقیق B2 و B3.",
+        "<b>برنامه‌نویسی:</b> شمارنده‌ای که در ۱۶ دور می‌زند <code>x = (x + 1) &amp; 15</code> است و «شمارش به پیمانهٔ N» برای N که توان ۲ نیست مقایسه و ریست می‌خواهد. سرریز تایمر ۴۹٫۷ روزه از باگ‌های کلاسیک سیستم‌های نهفته است؛ راه‌حل مقایسهٔ اختلاف زمان‌ها با حساب بدون‌علامت است.",
+        "<b>رباتیک و امنیت:</b> تایمر نگهبان (watchdog) شمارنده‌ای است که برنامه باید مدام ریستش کند؛ اگر نرم‌افزار قفل کند شمارنده به حدش می‌رسد و کل سیستم را ریست می‌کند. مهاجمان در دستگاه‌های نهفته گاهی سعی می‌کنند چنین شمارنده‌هایی را غیرفعال کنند یا گرسنه نگه دارند."
+      ]
+    },
+    "try": {
+      "en": "Make the counter count only 0 to 9 (a decade counter) using one extra AND-based detector for 1001 that forces the next state to 0000. How many gates does that add?",
+      "fa": "شمارنده را طوری بساز که فقط از ۰ تا ۹ بشمارد (شمارندهٔ دهدهی) با یک آشکارساز مبتنی بر AND برای ۱۰۰۱ که حالت بعدی را ۰۰۰۰ کند. این چند گیت اضافه می‌کند؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "The counter shows 0111 and RST = 0. What are the toggle conditions that fire on the next tick?",
+          "fa": "شمارنده ۰۱۱۱ را نشان می‌دهد و RST = ۰. روی تیک بعد کدام شرط‌های وارونگی فعال می‌شوند؟"
+        },
+        "o": {
+          "en": [
+            "Only bit 0",
+            "Bits 0, 1, 2 and 3 all flip",
+            "Bits 0, 1 and 2 flip back to 0 and bit 3 flips to 1, all four change"
+          ],
+          "fa": [
+            "فقط بیت ۰",
+            "بیت‌های ۰، ۱، ۲ و ۳ همه وارونه می‌شوند",
+            "بیت‌های ۰، ۱ و ۲ به ۰ برمی‌گردند و بیت ۳ ۱ می‌شود، هر چهار عوض می‌شوند"
+          ]
+        },
+        "a": 2,
+        "why": {
+          "en": "Q0, Q1·Q0 and Q2·Q1·Q0 are all 1, so bits 0 to 3 all toggle: three 1s become 0 and the 0 becomes 1, giving 1000. This is the worst glitch case for a ripple counter.",
+          "fa": "Q0، Q1·Q0 و Q2·Q1·Q0 همه ۱ هستند، پس بیت‌های ۰ تا ۳ همه وارونه می‌شوند: سه ۱ می‌شوند ۰ و ۰ می‌شود ۱ و ۱۰۰۰ به دست می‌آید. این بدترین حالت پرش‌های ناخواسته برای شمارندهٔ ریپل است."
+        }
+      },
+      {
+        "q": {
+          "en": "A 32-bit millisecond counter overflows after roughly how long?",
+          "fa": "یک شمارندهٔ ۳۲ بیتی میلی‌ثانیه تقریباً بعد از چه مدتی سرریز می‌کند؟"
+        },
+        "o": {
+          "en": [
+            "About 49.7 days",
+            "About 4.9 days",
+            "About 136 years"
+          ],
+          "fa": [
+            "حدود ۴۹٫۷ روز",
+            "حدود ۴٫۹ روز",
+            "حدود ۱۳۶ سال"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "2^32 ms is about 4.29 billion ms, which is 4.29 million seconds, about 49.7 days. (136 years would be the same counter counting whole seconds.)",
+          "fa": "۲ به توان ۳۲ میلی‌ثانیه حدود ۴٫۲۹ میلیارد میلی‌ثانیه است، یعنی ۴٫۲۹ میلیون ثانیه، حدود ۴۹٫۷ روز. (۱۳۶ سال برای همین شمارنده است وقتی ثانیه می‌شمارد.)"
+        }
+      },
+      {
+        "q": {
+          "en": "In a synchronous reset, when does the counter actually return to 0000?",
+          "fa": "در ریست همگام، شمارنده واقعاً چه موقع به ۰۰۰۰ برمی‌گردد؟"
+        },
+        "o": {
+          "en": [
+            "Instantly when RST rises",
+            "On the next clock edge while RST = 1",
+            "Only when RST is released"
+          ],
+          "fa": [
+            "فوراً با بالا رفتن RST",
+            "در لبهٔ کلاک بعدی، وقتی RST = ۱ است",
+            "فقط وقتی RST رها می‌شود"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "RST only forces the D inputs to 0. The flip-flops copy D at the clock edge, so the state clears on the next edge. An asynchronous reset would clear immediately.",
+          "fa": "RST فقط ورودی‌های D را ۰ می‌کند. فلیپ‌فلاپ‌ها D را در لبهٔ کلاک می‌گیرند، پس حالت در لبهٔ بعدی پاک می‌شود. ریست ناهمگام فوراً پاک می‌کرد."
+        }
+      }
+    ]
+  },
+  "B4": {
+    "why": {
+      "en": [
+        "The ALU is where a CPU actually computes, and its design principle is surprisingly brute-force: compute <i>all</i> the candidate results at the same time, then let a multiplexer pick one according to the opcode. It wastes some power (unused units still switch) but is fast, because no result has to wait for a decision. Adders, bitwise AND, OR and XOR are the core; shifters, comparators and multipliers are added around them in the same style.",
+        "Two real-world details matter. First, ALUs produce <b>flags</b> next to the result: carry out, zero, negative and overflow. These are what conditional jumps test (the CPU lab's BEQ-like instructions use exactly such a flag). Second, the speed of an ALU is set by its slowest unit (almost always the adder's carry chain), so the clock period is chosen to fit it. A design that does a subtraction by inverting B and adding 1 shares the adder for both operations, saving a lot of hardware."
+      ],
+      "fa": [
+        "ALU جایی است که CPU واقعاً محاسبه می‌کند و اصل طراحی‌اش به‌طرز شگفت‌آوری زورکی است: <i>همهٔ</i> نتیجه‌های ممکن را هم‌زمان حساب کن و بعد بگذار یک مولتی‌پلکسر طبق کد عمل یکی را برگزیند. کمی برق هدر می‌رود (واحدهای بلااستفاده هم کلید می‌زنند) ولی سریع است چون هیچ نتیجه‌ای منتظر تصمیم نمی‌ماند. جمع‌کننده و AND، OR و XOR بیتی هستهٔ آن‌اند؛ شیفتر، مقایسه‌گر و ضرب‌کننده به همین سبک دورش اضافه می‌شوند.",
+        "دو جزئیات دنیای واقعی مهم است. اول، ALUها کنار نتیجه <b>پرچم</b> هم تولید می‌کنند: رقم نقلی خروجی، صفر، منفی و سرریز. دستورهای پرش شرطی همین‌ها را بررسی می‌کنند (دستورهای شبیه BEQ در آزمایشگاه CPU دقیقاً از چنین پرچمی استفاده می‌کنند). دوم، سرعت ALU را کندترین واحدش تعیین می‌کند (تقریباً همیشه زنجیرهٔ رقم نقلی جمع‌کننده) و دورهٔ کلاک برای جا شدن آن انتخاب می‌شود. طراحی‌ای که تفریق را با وارونه‌کردن B و جمع‌کردن ۱ انجام می‌دهد جمع‌کننده را برای هر دو عمل به اشتراک می‌گذارد و سخت‌افزار زیادی صرفه‌جویی می‌کند."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "One input pair through all four operations",
+        "fa": "یک جفت ورودی از میان هر چهار عمل"
+      },
+      "steps": {
+        "en": [
+          "Take A = 0110 (6) and B = 0011 (3). The slice computes everything in parallel: p = A XOR B, g = A AND B, o = A OR B, and sum = p XOR Cin with a carry chain.",
+          "OP = 00 (ADD): 6 + 3 = 9 = 1001. Per bit from bit 0: 0+1 = 1 carry 0; 1+1 = 0 carry 1; 1+0+1 = 0 carry 1; 0+0+1 = 1. Y = 1001. ✓",
+          "OP = 01 (AND): bitwise 0110 AND 0011 = 0010. OP = 10 (OR): 0110 OR 0011 = 0111. OP = 11 (XOR): 0110 XOR 0011 = 0101.",
+          "Same inputs, four answers, only OP1 OP0 changed. Inside each slice, three 2-to-1 muxes form a 4-to-1 selector: OP0 chooses between sum/AND and between OR/XOR, then OP1 chooses between those two results.",
+          "Carry is dropped on purpose: 1111 + 0001 with OP = 00 gives 0000 (the carry would be a fifth bit). Many CPUs keep that dropped bit as a <i>carry flag</i> instead of discarding it.",
+          "Cost per slice: the par suggests about 106 transistors per slice (an adder cell with XOR, AND and OR logic, the g, o and p signals, and three muxes), so the 4-bit ALU is 424. The adder-only B1 was 168: the extra 256 is the price of flexibility."
+        ],
+        "fa": [
+          "A = ۰۱۱۰ (۶) و B = ۰۰۱۱ (۳) را بگیر. برش همه‌چیز را موازی حساب می‌کند: p = A XOR B، g = A AND B، o = A OR B و sum = p XOR Cin با یک زنجیرهٔ رقم نقلی.",
+          "OP = ۰۰ (جمع): ۶ + ۳ = ۹ = ۱۰۰۱. به تفکیک بیت از بیت ۰: ۰+۱ = ۱ نقلی ۰؛ ۱+۱ = ۰ نقلی ۱؛ ۱+۰+۱ = ۰ نقلی ۱؛ ۰+۰+۱ = ۱. Y = ۱۰۰۱. ✓",
+          "OP = ۰۱ (AND): بیت‌به‌بیت ۰۱۱۰ AND ۰۰۱۱ = ۰۰۱۰. OP = ۱۰ (OR): ۰۱۱۰ OR ۰۰۱۱ = ۰۱۱۱. OP = ۱۱ (XOR): ۰۱۱۰ XOR ۰۰۱۱ = ۰۱۰۱.",
+          "ورودی یکسان، چهار جواب، فقط OP1 OP0 عوض شده. درون هر برش سه مولتی‌پلکسر ۲ به ۱ یک انتخابگر ۴ به ۱ می‌سازند: OP0 بین sum/AND و بین OR/XOR انتخاب می‌کند، بعد OP1 بین آن دو نتیجه.",
+          "رقم نقلی عمداً دور ریخته می‌شود: ۱۱۱۱ + ۰۰۰۱ با OP = ۰۰ می‌دهد ۰۰۰۰ (رقم نقلی بیت پنجم می‌شد). بسیاری از CPUها آن بیت دور ریخته را به‌جای حذف به‌صورت <i>پرچم رقم نقلی</i> نگه می‌دارند.",
+          "هزینهٔ هر برش: par حدود ۱۰۶ ترانزیستور برای هر برش را پیشنهاد می‌کند (سلول جمع‌کننده با منطق XOR و AND و OR، سیگنال‌های g و o و p و سه مولتی‌پلکسر)، پس ALU ۴ بیتی ۴۲۴ است. B1 که فقط جمع‌کننده بود ۱۶۸ بود: ۲۵۶ اضافه بهای انعطاف است."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Using OP bits to <i>turn units on and off</i> (clock them or cut their inputs) instead of selecting with a mux. All units should always run; only the mux decides.",
+        "Getting the mux order wrong: OP = 01 must give AND and OP = 10 must give OR. Test all four codes on one input pair like the worked example.",
+        "Forgetting the carry chain still has to pass through every slice for ADD. Then bits 1..3 of the sum look right only when no carry is needed.",
+        "Using the carry into the next slice from OR/AND/XOR operations by accident: the carry chain belongs to the adder only, and the mux selects the operation result, not the carry."
+      ],
+      "fa": [
+        "استفاده از بیت‌های OP برای <i>روشن و خاموش‌کردن واحدها</i> (کلاک‌دادن یا قطع ورودی‌شان) به‌جای انتخاب با مولتی‌پلکسر. همهٔ واحدها باید همیشه کار کنند؛ فقط مولتی‌پلکسر تصمیم می‌گیرد.",
+        "اشتباه در ترتیب مولتی‌پلکسر: OP = ۰۱ باید AND و OP = ۱۰ باید OR بدهد. هر چهار کد را روی یک جفت ورودی مثل مثال بیازما.",
+        "فراموش‌کردن اینکه زنجیرهٔ رقم نقلی برای ADD باید از هر برش بگذرد. آن‌وقت بیت‌های ۱ تا ۳ جمع فقط وقتی درست‌اند که رقم نقلی لازم نباشد.",
+        "گرفتن اشتباهی رقم نقلی برش بعدی از عمل‌های OR/AND/XOR: زنجیرهٔ رقم نقلی فقط متعلق به جمع‌کننده است و مولتی‌پلکسر نتیجهٔ عمل را برمی‌گزیند نه رقم نقلی را."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>CPU lab:</b> this circuit is the ALU behind ADD, AND, OR and XOR in the next era. A real instruction decoder turns the opcode into OP1 OP0 for you.",
+        "<b>Hardware trade-offs:</b> computing everything then selecting (a multiplexer) is fast and wasteful; sharing one unit across operations (like add/subtract) saves area but needs control. Large processors have separate ALUs for integers, floating-point and address calculations, so several instructions can run at once.",
+        "<b>Contests and security:</b> bitwise tricks (x &amp; (x−1), XOR swap, masks) are the daily bread of olympiad problems. In CTF challenges, small ALU emulators and custom VMs are common: knowing exactly how a wrapped 4/8/16-bit result and flags behave is what solves them."
+      ],
+      "fa": [
+        "<b>آزمایشگاه CPU:</b> این مدار همان ALU پشت ADD، AND، OR و XOR در دورهٔ بعد است. رمزگشای دستور واقعی کد عمل را برایت به OP1 OP0 تبدیل می‌کند.",
+        "<b>مبادله‌های سخت‌افزاری:</b> محاسبهٔ همه‌چیز و بعد انتخاب (مولتی‌پلکسر) سریع و پرهدر است؛ به اشتراک‌گذاشتن یک واحد برای چند عمل (مثل جمع/تفریق) مساحت را کم می‌کند ولی کنترل می‌خواهد. پردازنده‌های بزرگ ALUهای جدا برای عدد صحیح، ممیز شناور و محاسبهٔ آدرس دارند تا چند دستور هم‌زمان اجرا شوند.",
+        "<b>مسابقه و امنیت:</b> ترفندهای بیتی (x &amp; (x−1)، جابه‌جایی با XOR، ماسک‌ها) نان روزانهٔ مسائل المپیاد است. در مسابقه‌های CTF شبیه‌ساز ALU کوچک و ماشین مجازی سفارشی رایج است: دانستن دقیق رفتار نتیجهٔ دورزده‌شدهٔ ۴/۸/۱۶ بیتی و پرچم‌ها همان چیزی است که آن‌ها را حل می‌کند."
+      ]
+    },
+    "try": {
+      "en": "Add a fifth operation, subtract (A − B), by inverting B and setting the first Cin to 1 when a new control bit is on. Which existing blocks can you reuse, and what is the extra cost?",
+      "fa": "عمل پنجم، تفریق (A − B)، را با وارونه‌کردن B و ۱ کردن اولین Cin وقتی یک بیت کنترل جدید روشن است اضافه کن. کدام بلوک‌های موجود را می‌توانی دوباره به کار ببری و هزینهٔ اضافه چقدر است؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "A = 1010, B = 0110. What is Y for OP = 10 (OR)?",
+          "fa": "A = ۱۰۱۰ و B = ۰۱۱۰. برای OP = ۱۰ (OR) خروجی Y چیست؟"
+        },
+        "o": {
+          "en": [
+            "1110",
+            "0010",
+            "1100"
+          ],
+          "fa": [
+            "۱۱۱۰",
+            "۰۰۱۰",
+            "۱۱۰۰"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "Bit by bit: 1 or 0 = 1, 0 or 1 = 1, 1 or 1 = 1, 0 or 0 = 0, giving 1110. (0010 would be AND, and 1100 would be XOR.)",
+          "fa": "بیت‌به‌بیت: ۱ یا ۰ = ۱، ۰ یا ۱ = ۱، ۱ یا ۱ = ۱، ۰ یا ۰ = ۰ و می‌شود ۱۱۱۰. (۰۰۱۰ می‌شد AND و ۱۱۰۰ می‌شد XOR.)"
+        }
+      },
+      {
+        "q": {
+          "en": "Why does a 4-bit ALU with ADD give 1111 + 0001 = 0000?",
+          "fa": "چرا ALU ۴ بیتی با ADD برای ۱۱۱۱ + ۰۰۰۱ جواب ۰۰۰۰ می‌دهد؟"
+        },
+        "o": {
+          "en": [
+            "The adder is broken",
+            "The true sum 10000 needs 5 bits and the carry out is dropped",
+            "ADD is defined to clear the result when both are non-zero"
+          ],
+          "fa": [
+            "جمع‌کننده خراب است",
+            "جمع درست ۱۰۰۰۰ پنج بیت می‌خواهد و رقم نقلی خروجی دور ریخته می‌شود",
+            "ADD طوری تعریف شده که وقتی هر دو غیرصفرند نتیجه را پاک کند"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "15 + 1 = 16 = 10000, but only four result bits exist. Real ALUs usually output the lost bit as a carry flag so software can detect the wraparound.",
+          "fa": "۱۵ + ۱ = ۱۶ = ۱۰۰۰۰ ولی فقط چهار بیت نتیجه وجود دارد. ALUهای واقعی معمولاً بیت از دست رفته را به‌صورت پرچم رقم نقلی بیرون می‌دهند تا نرم‌افزار دورزدن را تشخیص دهد."
+        }
+      },
+      {
+        "q": {
+          "en": "Why compute all operations in parallel instead of enabling only the selected one?",
+          "fa": "چرا همهٔ عمل‌ها را موازی حساب می‌کنیم به‌جای اینکه فقط عمل انتخاب‌شده فعال شود؟"
+        },
+        "o": {
+          "en": [
+            "It is always cheaper in transistors",
+            "No result waits for the opcode decision, so the ALU is fast; the cost is some wasted power",
+            "Gates cannot be switched off"
+          ],
+          "fa": [
+            "همیشه از نظر ترانزیستور ارزان‌تر است",
+            "هیچ نتیجه‌ای منتظر تصمیم کد عمل نمی‌ماند پس ALU سریع است؛ بهایش کمی توان هدررفته است",
+            "گیت را نمی‌شود خاموش کرد"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "The units run concurrently and the mux just selects, adding only a little delay. Power gating could switch idle units off, but that adds control complexity and wake-up delay.",
+          "fa": "واحدها هم‌زمان کار می‌کنند و مولتی‌پلکسر فقط انتخاب می‌کند و تأخیر کمی اضافه می‌کند. قطع توان می‌تواند واحدهای بی‌کار را خاموش کند ولی پیچیدگی کنترل و تأخیر بیدار شدن اضافه می‌کند."
+        }
+      }
+    ]
+  },
+  "B5": {
+    "why": {
+      "en": [
+        "Every kind of memory you use, from the cache in a CPU to a gigabyte DRAM stick, follows this structure: an array of cells, an <b>address decoder</b> that picks exactly one row or word, a <b>write enable</b> that says 'store now', and a <b>read path</b> that brings the selected cell's value out. Real RAM only changes how a cell is built. SRAM (caches, registers) uses a small latch, a few transistors per bit; DRAM stores a bit as charge on a tiny capacitor with one access transistor, which is far denser and cheaper but leaks and must be <i>refreshed</i> periodically.",
+        "The mission's tiny RAM already contains the key design decisions. Each cell needs its own select line, so the decoder grows with the number of words, which is why big memories are organized as 2-D grids (row decoder plus column mux) instead of one line per word. Reading here is <i>asynchronous</i> (Q follows the address immediately), while writing is <i>synchronous</i>; real chips usually register the read as well to keep timing clean. And because a CPU instruction like LD or ST takes the address from a register, the width of that register decides how much memory the machine can address: 4 address bits gives 16 words."
+      ],
+      "fa": [
+        "هر نوع حافظه‌ای که استفاده می‌کنی، از حافظهٔ نهان CPU تا یک رم DRAM چندگیگابایتی، از همین ساختار پیروی می‌کند: آرایه‌ای از خانه‌ها، یک <b>رمزگشای آدرس</b> که دقیقاً یک سطر یا کلمه را برمی‌گزیند، یک <b>فعال‌ساز نوشتن</b> که می‌گوید «حالا ذخیره کن» و یک <b>مسیر خواندن</b> که مقدار خانهٔ انتخاب‌شده را بیرون می‌آورد. RAM واقعی فقط ساخت خانه را عوض می‌کند. SRAM (حافظهٔ نهان، ثبات‌ها) از یک لچ کوچک با چند ترانزیستور برای هر بیت استفاده می‌کند؛ DRAM هر بیت را به‌صورت بار روی یک خازن بسیار کوچک با یک ترانزیستور دسترسی نگه می‌دارد که خیلی فشرده‌تر و ارزان‌تر است ولی نشت می‌کند و باید به‌طور دوره‌ای <i>تازه‌سازی (refresh)</i> شود.",
+        "RAM کوچک مأموریت از همین حالا تصمیم‌های کلیدی طراحی را دارد. هر خانه خط انتخاب خودش را می‌خواهد، پس رمزگشا با تعداد کلمات بزرگ می‌شود و برای همین حافظه‌های بزرگ به‌صورت شبکهٔ دوبعدی (رمزگشای سطر به‌علاوهٔ مولتی‌پلکسر ستون) سازمان می‌یابند نه یک خط برای هر کلمه. خواندن اینجا <i>ناهمگام</i> است (Q فوراً دنبال آدرس می‌رود) ولی نوشتن <i>همگام</i> است؛ تراشه‌های واقعی معمولاً خواندن را هم ثبت می‌کنند تا زمان‌بندی تمیز بماند. و چون دستوری مثل LD یا ST آدرس را از یک ثبات می‌گیرد، پهنای آن ثبات تعیین می‌کند ماشین چقدر حافظه را می‌تواند آدرس‌دهی کند: ۴ بیت آدرس ۱۶ کلمه می‌دهد."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "Write, read and protect four cells",
+        "fa": "نوشتن، خواندن و محافظت چهار خانه"
+      },
+      "steps": {
+        "en": [
+          "Structure: decoder dec_k = (A1 A0 equals k) gives one active line out of four. SEL_k = WE AND dec_k. Each cell is a DFF with <code>D_in = (D AND SEL_k) OR (Q AND NOT SEL_k)</code>, a register bit with load-enable. Output <code>Q = OR over k of (cell_k AND dec_k)</code>.",
+          "Cost count: 4 cells x 40 (mux 20 + DFF 20) = 160; decoder: 2 NOT (4) + 4 AND (24) = 28; the four SEL ANDs = 24; read path: 4 AND (24) + 3 OR (18) = 42. Total 160 + 28 + 24 + 42 = 254, exactly the mission's par.",
+          "Mission step: A = 10, D = 1, WE = 1, tick. dec_2 = 1, so SEL_2 = 1: cell 2 loads 1. The other SELs are 0, so cells 0, 1 and 3 keep their 0. Reading address 10 now gives Q = 1.",
+          "Next: A = 00, D = 1, WE = 1, tick. Cell 0 becomes 1 while cell 2 stays 1. Then WE = 0 and A = 01: Q = cell 1 = 0. A = 10 with WE = 0: Q = 1 again. Reading needed no clock, only the address changed.",
+          "Overwrite: A = 10, D = 0, WE = 1, tick: cell 2 becomes 0. Cell 0 (A = 00) still reads 1. Writes are addressed, so each cell remembers independently.",
+          "Protection: with WE = 0, even if D = 1 and the clock ticks at address 11, SEL_3 = 0 and cell 3 stays 0. That is the last mission step: WE gates every write."
+        ],
+        "fa": [
+          "ساختار: رمزگشا dec_k = (A1 A0 برابر k است) یک خط فعال از چهار خط می‌دهد. SEL_k = WE AND dec_k. هر خانه یک DFF با <code>D_in = (D AND SEL_k) OR (Q AND NOT SEL_k)</code> است، یعنی یک بیت ثبات با فعال‌ساز بارگیری. خروجی <code>Q = OR روی k از (cell_k AND dec_k)</code>.",
+          "شمارش هزینه: ۴ خانه × ۴۰ (مولتی‌پلکسر ۲۰ + DFF ۲۰) = ۱۶۰؛ رمزگشا: ۲ NOT (۴) + ۴ AND (۲۴) = ۲۸؛ چهار AND برای SEL = ۲۴؛ مسیر خواندن: ۴ AND (۲۴) + ۳ OR (۱۸) = ۴۲. جمع ۱۶۰ + ۲۸ + ۲۴ + ۴۲ = ۲۵۴، دقیقاً par مأموریت.",
+          "قدم مأموریت: A = ۱۰، D = ۱، WE = ۱، تیک. dec_2 = ۱ پس SEL_2 = ۱: خانهٔ ۲ مقدار ۱ را بارگیری می‌کند. بقیهٔ SELها ۰ هستند، پس خانه‌های ۰، ۱ و ۳ همان ۰ را نگه می‌دارند. حالا خواندن آدرس ۱۰ می‌دهد Q = ۱.",
+          "بعد: A = ۰۰، D = ۱، WE = ۱، تیک. خانهٔ ۰ می‌شود ۱ در حالی که خانهٔ ۲ همان ۱ می‌ماند. بعد WE = ۰ و A = ۰۱: Q = خانهٔ ۱ = ۰. A = ۱۰ با WE = ۰: دوباره Q = ۱. خواندن کلاک نخواست، فقط آدرس عوض شد.",
+          "بازنویسی: A = ۱۰، D = ۰، WE = ۱، تیک: خانهٔ ۲ می‌شود ۰. خانهٔ ۰ (A = ۰۰) هنوز ۱ می‌خواند. نوشتن آدرس‌دار است، پس هر خانه مستقل به یاد می‌سپارد.",
+          "محافظت: با WE = ۰، حتی اگر D = ۱ باشد و روی آدرس ۱۱ کلاک بزند، SEL_3 = ۰ است و خانهٔ ۳ همان ۰ می‌ماند. این قدم آخر مأموریت است: WE هر نوشتن را مجاز می‌کند."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Forgetting to AND the decoder lines with WE. Then every clock tick writes D into the addressed cell, even when you only wanted to read.",
+        "Sending the same SEL to all four cells (no decoder). A write then overwrites every word at once and the memory is just one bit stored four times.",
+        "Reading through a flip-flop or the clock. In this mission Q must follow the address immediately, without waiting for a tick; a read path is only a decoder-and-mux.",
+        "Using a decoder with an incorrect polarity (for example, the line for address 01 coming from A1 A0 = 10). Check all four addresses: each decoded line must be 1 for exactly one address."
+      ],
+      "fa": [
+        "فراموش‌کردن AND کردن خطوط رمزگشا با WE. آن‌وقت هر تیک کلاک D را در خانهٔ آدرس‌شده می‌نویسد، حتی وقتی فقط می‌خواستی بخوانی.",
+        "فرستادن یک SEL به هر چهار خانه (بدون رمزگشا). آن‌وقت یک نوشتن همهٔ کلمات را هم‌زمان بازنویسی می‌کند و حافظه فقط یک بیت است که چهار بار ذخیره شده.",
+        "خواندن از طریق فلیپ‌فلاپ یا کلاک. در این مأموریت Q باید فوراً دنبال آدرس برود، بدون انتظار برای تیک؛ مسیر خواندن فقط رمزگشا و مولتی‌پلکسر است.",
+        "استفاده از رمزگشا با قطبیت نادرست (مثلاً خط آدرس ۰۱ که از A1 A0 = ۱۰ بیاید). هر چهار آدرس را بررسی کن: هر خط رمزگشایی‌شده باید دقیقاً برای یک آدرس ۱ باشد."
+      ]
+    },
+    "further": {
+      "en": [
+        "<b>CPU lab:</b> LD and ST are exactly address-then-read and address-then-write with WE. A CPU with an n-bit address register can reach 2<sup>n</sup> words.",
+        "<b>Security:</b> memory is the target of many attacks. Rowhammer exploits the physical density of DRAM: repeatedly reading neighbouring rows can flip bits in a row that was never written. Buffer overflows are software mistakes where an address computation lets a write land in the wrong cell. Keeping WE and the address logic right is a security matter.",
+        "<b>Contests and robotics:</b> a table indexed by an integer is an array, i.e. RAM, and lookups cost one step like reading here. Robots use RAM for maps, buffers and sensor logs, while the real-time deadline decides whether a slower DRAM or a fast SRAM buffer is needed."
+      ],
+      "fa": [
+        "<b>آزمایشگاه CPU:</b> LD و ST دقیقاً آدرس‌دادن و بعد خواندن، و آدرس‌دادن و بعد نوشتن با WE هستند. CPU با ثبات آدرس n بیتی به 2<sup>n</sup> کلمه می‌رسد.",
+        "<b>امنیت:</b> حافظه هدف بسیاری از حمله‌هاست. Rowhammer از چگالی فیزیکی DRAM بهره می‌برد: خواندن مکرر سطرهای همسایه می‌تواند بیت‌هایی را در سطری که هرگز نوشته نشده بپراند. سرریز بافر اشتباه نرم‌افزاری است که در آن محاسبهٔ آدرس اجازه می‌دهد نوشتن در خانهٔ اشتباه بنشیند. درست‌بودن WE و منطق آدرس یک مسئلهٔ امنیتی است.",
+        "<b>مسابقه و رباتیک:</b> جدولی که با یک عدد صحیح اندیس می‌خورد آرایه است، یعنی همان RAM، و جست‌وجو مثل خواندن اینجا یک گام هزینه دارد. ربات‌ها RAM را برای نقشه، بافر و ثبت حسگر به کار می‌برند و ضرب‌الاجل بی‌درنگ تعیین می‌کند DRAM کندتر کافی است یا بافر SRAM سریع لازم است."
+      ]
+    },
+    "try": {
+      "en": "Grow the RAM to 8 words by adding address bit A2. How do the decoder, the SEL gates and the read path change, and which part grows fastest with the number of words?",
+      "fa": "RAM را با افزودن بیت آدرس A2 به ۸ کلمه برسان. رمزگشا، گیت‌های SEL و مسیر خواندن چطور تغییر می‌کنند و کدام بخش با تعداد کلمات سریع‌تر بزرگ می‌شود؟"
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "How many words can a RAM with a 6-bit address select?",
+          "fa": "یک RAM با آدرس ۶ بیتی چند کلمه را می‌تواند انتخاب کند؟"
+        },
+        "o": {
+          "en": [
+            "36",
+            "64",
+            "128"
+          ],
+          "fa": [
+            "۳۶",
+            "۶۴",
+            "۱۲۸"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "n address bits give 2 to the power n combinations: 2^6 = 64. Each added bit doubles the number of words.",
+          "fa": "n بیت آدرس ۲ به توان n ترکیب می‌دهد: ۲ به توان ۶ = ۶۴. هر بیت اضافه تعداد کلمات را دو برابر می‌کند."
+        }
+      },
+      {
+        "q": {
+          "en": "Why does DRAM need refreshing but SRAM does not?",
+          "fa": "چرا DRAM به تازه‌سازی نیاز دارد ولی SRAM ندارد؟"
+        },
+        "o": {
+          "en": [
+            "DRAM stores a bit as charge that slowly leaks; an SRAM cell is a feedback loop that holds itself",
+            "DRAM uses a slower clock",
+            "SRAM cells never use power"
+          ],
+          "fa": [
+            "DRAM بیت را به‌صورت باری نگه می‌دارد که آرام نشت می‌کند؛ خانهٔ SRAM حلقهٔ بازخوردی است که خودش را نگه می‌دارد",
+            "DRAM کلاک کندتری دارد",
+            "خانه‌های SRAM هرگز برق مصرف نمی‌کنند"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "The capacitor in a DRAM cell discharges through leakage, so every row is read and rewritten periodically. An SRAM cell is a latch like in S1 and keeps its value as long as power is on (though it uses more transistors per bit).",
+          "fa": "خازن خانهٔ DRAM از راه نشتی تخلیه می‌شود، پس هر سطر دوره‌ای خوانده و بازنویسی می‌شود. خانهٔ SRAM لچی مثل S1 است و تا وقتی برق هست مقدارش را نگه می‌دارد (هرچند ترانزیستور بیشتری برای هر بیت می‌خواهد)."
+        }
+      },
+      {
+        "q": {
+          "en": "WE = 1, address = 01, D = 1 but the clock never ticks. What happens to cell 1?",
+          "fa": "WE = ۱، آدرس = ۰۱ و D = ۱ ولی کلاک هرگز نمی‌زند. چه بر سر خانهٔ ۱ می‌آید؟"
+        },
+        "o": {
+          "en": [
+            "It becomes 1 immediately",
+            "It keeps its old value, because writing happens only on the clock edge",
+            "It toggles repeatedly"
+          ],
+          "fa": [
+            "فوراً ۱ می‌شود",
+            "مقدار قدیمی‌اش را نگه می‌دارد چون نوشتن فقط در لبهٔ کلاک رخ می‌دهد",
+            "مدام وارونه می‌شود"
+          ]
+        },
+        "a": 1,
+        "why": {
+          "en": "SEL and D only set up the multiplexer in front of the flip-flop. The flip-flop samples D_in at the clock edge, so without an edge no write occurs, though reading the cell is unaffected.",
+          "fa": "SEL و D فقط مولتی‌پلکسر جلوی فلیپ‌فلاپ را آماده می‌کنند. فلیپ‌فلاپ D_in را در لبهٔ کلاک نمونه می‌گیرد، پس بدون لبه نوشتنی رخ نمی‌دهد، هرچند خواندن خانه اثر نمی‌پذیرد."
+        }
+      }
+    ]
+  },
+  "B6": {
+    "why": {
+      "en": [
+        "The ALU you built in B4 could add, but a real CPU also needs <b>subtraction</b> and the <b>carry flag</b>: the flag is how a program asks “was A smaller than B?” and decides to branch. Without C there is no CMP, no loop that counts down and no comparison of big numbers.",
+        "This mission is also the first time your gates leave the lab: once it passes, the circuit becomes the arithmetic unit of a 4-bit CPU you designed. Its transistor count becomes part of that CPU's price and its longest gate path sets how fast the clock can run."
+      ],
+      "fa": [
+        "ALU مرحلهٔ B4 فقط جمع می‌کرد، ولی یک CPU واقعی به <b>تفریق</b> و <b>پرچم رقم نقلی</b> هم نیاز دارد: برنامه با همین پرچم می‌پرسد «A از B کوچک‌تر بود؟» و شاخه می‌زند. بدون C نه CMP داریم، نه حلقهٔ شمارش معکوس و نه مقایسهٔ عددهای بزرگ.",
+        "این مأموریت اولین باری است که گیت‌های تو از آزمایشگاه بیرون می‌روند: وقتی قبول شد، مدار تو واحد حساب یک CPU چهاربیتیِ طراحی‌شدهٔ خودت می‌شود. تعداد ترانزیستورهایش جزو قیمت آن CPU می‌شود و طولانی‌ترین مسیر گیتش سرعت کلاک را تعیین می‌کند."
+      ]
+    },
+    "worked": {
+      "t": {
+        "en": "3 − 5 through the adder-subtractor",
+        "fa": "۳ − ۵ از میان جمع‌وتفریق‌کننده"
+      },
+      "steps": {
+        "en": [
+          "Take A = 0011 (3), B = 0101 (5), OP = 001 (SUB). The control SUB = 1 is XORed into every B bit, so the adder sees NOT B = 1010.",
+          "The first carry-in is also SUB = 1. So the adder computes 0011 + 1010 + 1 = 1110 (14) with no carry out of bit 3.",
+          "Y = 1110 = 14, which is 3 − 5 + 16 in 4 bits. The carry out is 0, and the borrow flag C is its complement: C = 1 means A < B.",
+          "Now OP = 000 (ADD) with A = 15, B = 1: SUB = 0, so B is not flipped, the sum is 0000 and the carry out is 1, so C = 1 here too — but now it means overflow, not borrow.",
+          "For OP = 101, 110 or 111 the select lines for every result are 0, so Y and C are all zeros."
+        ],
+        "fa": [
+          "A = ۰۰۱۱ (۳)، B = ۰۱۰۱ (۵) و OP = ۰۰۱ (SUB) را بگیر. کنترل SUB = ۱ با هر بیت B از XOR می‌گذرد، پس جمع‌کننده NOT B = ۱۰۱۰ را می‌بیند.",
+          "رقم نقلی ورودی اول هم SUB = ۱ است. پس جمع‌کننده ۰۰۱۱ + ۱۰۱۰ + ۱ = ۱۱۱۰ (۱۴) را حساب می‌کند و رقم نقلی از بیت ۳ بیرون نمی‌آید.",
+          "Y = ۱۱۱۰ = ۱۴ است، یعنی ۳ − ۵ + ۱۶ در ۴ بیت. رقم نقلی خروجی ۰ است و پرچم قرض C متمم آن است: C = ۱ یعنی A < B.",
+          "حالا OP = ۰۰۰ (ADD) با A = ۱۵ و B = ۱: SUB = ۰ است، پس B وارونه نمی‌شود، جمع ۰۰۰۰ می‌شود و رقم نقلی ۱ است، پس C اینجا هم ۱ است — ولی حالا معنایش سرریز است نه قرض.",
+          "برای OP = ۱۰۱ و ۱۱۰ و ۱۱۱ خط انتخاب همهٔ نتیجه‌ها ۰ است، پس Y و C همه صفرند."
+        ]
+      }
+    },
+    "mistakes": {
+      "en": [
+        "Using the raw carry out as the borrow flag: for subtraction the carry out means <i>no borrow</i>, so C must be its complement.",
+        "Forgetting the +1: A + NOT B is one too small; the SUB signal must also enter the first carry-in.",
+        "Letting unused op codes fall through to the OR or XOR result — the checker tests all 2048 rows, including 101, 110 and 111."
+      ],
+      "fa": [
+        "استفاده از رقم نقلی خام به‌جای پرچم قرض: در تفریق رقم نقلی یعنی <i>قرض نداشتیم</i>، پس C باید متمم آن باشد.",
+        "فراموش کردن +۱: A + NOT B یکی کمتر است؛ سیگنال SUB باید به رقم نقلی ورودی اول هم برود.",
+        "رها کردن کدهای عمل بلااستفاده روی نتیجهٔ OR یا XOR — داور هر ۲۰۴۸ ردیف را می‌آزماید، از جمله ۱۰۱ و ۱۱۰ و ۱۱۱."
+      ]
+    },
+    "further": {
+      "en": [
+        "Compare your transistor count and gate depth with a carry-lookahead adder: fewer levels, many more gates. Speed and size trade off.",
+        "Real flags also include <b>Z</b> (result zero) and <b>N</b> (sign bit). In this game's CPU they are derived from Y3..Y0 outside the ALU."
+      ],
+      "fa": [
+        "تعداد ترانزیستور و عمق گیت مدارت را با یک جمع‌کنندهٔ carry-lookahead مقایسه کن: سطح کمتر ولی گیت بسیار بیشتر. سرعت و اندازه با هم معامله می‌شوند.",
+        "پرچم‌های واقعی <b>Z</b> (نتیجه صفر) و <b>N</b> (بیت علامت) را هم دارند. در CPU این بازی از Y3..Y0 بیرون از ALU ساخته می‌شوند."
+      ]
+    },
+    "try": {
+      "en": "After it passes, seat it as your CPU's ALU, set the CPU to 4 bits and re-run a counting-down loop from the CPU lab. Compare the cost panel (transistors, MHz) with the built-in ALU.",
+      "fa": "بعد از قبولی، آن را به‌عنوان ALU پردازنده‌ات بنشان، CPU را روی ۴ بیت بگذار و یک حلقهٔ شمارش معکوس را در آزمایشگاه CPU دوباره اجرا کن. پنل هزینه (ترانزیستور، مگاهرتز) را با ALU توکار مقایسه کن."
+    },
+    "quiz": [
+      {
+        "q": {
+          "en": "In your ALU, A = 4 and B = 4 with OP = 001. What are Y and C?",
+          "fa": "در ALU تو A = ۴ و B = ۴ با OP = ۰۰۱ است. Y و C چیست؟"
+        },
+        "o": {
+          "en": [
+            "Y = 0, C = 0",
+            "Y = 0, C = 1",
+            "Y = 8, C = 0"
+          ],
+          "fa": [
+            "Y = ۰، C = ۰",
+            "Y = ۰، C = ۱",
+            "Y = ۸، C = ۰"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "4 − 4 = 0 and there is no borrow, so C = 0. C is 1 only when A < B.",
+          "fa": "۴ − ۴ = ۰ و قرضی نداریم، پس C = ۰. C فقط وقتی ۱ است که A < B باشد."
+        }
+      },
+      {
+        "q": {
+          "en": "What does the CPU's transistor count pay for after you seat your own ALU?",
+          "fa": "بعد از نشاندن ALU خودت، هزینهٔ ترانزیستوری CPU چه چیزی را می‌پردازد؟"
+        },
+        "o": {
+          "en": [
+            "The real gates of your circuit",
+            "A fixed built-in price",
+            "Nothing, ALUs are free"
+          ],
+          "fa": [
+            "گیت‌های واقعی مدار تو",
+            "یک قیمت ثابت توکار",
+            "هیچ، ALU رایگان است"
+          ]
+        },
+        "a": 0,
+        "why": {
+          "en": "The cost panel uses the circuit's own transistor count, and its clock follows the longest gate path of your circuit.",
+          "fa": "پنل هزینه تعداد ترانزیستور خود مدار را به‌کار می‌برد و کلاکش از طولانی‌ترین مسیر گیت مدار تو می‌آید."
+        }
+      }
+    ]
+  }
+}
