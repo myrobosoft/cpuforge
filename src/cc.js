@@ -872,17 +872,20 @@
   // ------------------------------------------------------------------ public API
   function compile(src, target, opts) {
     try {
-      var srcLines = String(src).split('\n'), P0 = check(parse(lex(String(src))), srcLines), g, a;
+      // opts.parse(src) -> items lets another front end (the Python subset, py.js) reuse check() and both back-ends
+      var front = (opts && typeof opts.parse === 'function') ? opts.parse : function (s) { return parse(lex(s)); };
+      var srcLines = String(src).split('\n'), P0 = check(front(String(src)), srcLines), g, a;
+      function tag(x) { if (opts && opts.langName) x.asm = x.asm.replace('CPU Forge C compiler', 'CPU Forge ' + opts.langName + ' compiler'); return x; } // the header comment names the language the learner wrote
       if (target === 'arm') {
-        g = genArm(P0, srcLines); a = ARM.assemble(g.asm);
+        g = tag(genArm(P0, srcLines)); a = ARM.assemble(g.asm);
         if (!a.ok) return { ok: false, errors: [err(0, 'internal', { why: (a.errors[0] && a.errors[0].en || '') + ' (line ' + (a.errors[0] && a.errors[0].line) + ')' })] };
         return { ok: true, asm: g.asm, target: 'arm', info: { vars: g.vars, helpers: g.helpers, long: false, bytes: a.size, words: a.size / 4 } };
       }
       // `rjmp`/`brXX` have a limited reach: if the assembler says a target is too far, build again with long jumps
       var long = !!(opts && opts.forceLong); // (the tests force long jumps to exercise that code path on every program)
-      g = genAvr(P0, srcLines, long); a = AVR.assemble(g.asm);
+      g = tag(genAvr(P0, srcLines, long)); a = AVR.assemble(g.asm);
       if (!a.ok && a.errors && a.errors.some(function (e) { return /too far/i.test(e.en || ''); })) {
-        P0 = check(parse(lex(String(src))), srcLines); g = genAvr(P0, srcLines, true); a = AVR.assemble(g.asm); long = true;
+        P0 = check(front(String(src)), srcLines); g = tag(genAvr(P0, srcLines, true)); a = AVR.assemble(g.asm); long = true;
       }
       if (!a.ok) return { ok: false, errors: [err(0, 'internal', { why: (a.errors[0] && (a.errors[0].en || '') || '') + ' (line ' + (a.errors[0] && a.errors[0].line) + ')' })] };
       return { ok: true, asm: g.asm, info: { vars: g.vars, helpers: g.helpers, long: long, bytes: a.size * 2, words: a.size } };

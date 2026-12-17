@@ -293,6 +293,15 @@
     if (e.key === '?' && App.help && !document.querySelector('.modal')) { App.help.open(); e.preventDefault(); }
   });
 
+  // About block inside the settings menu: who made the game, which version, where the source lives. Data comes from
+  // package.json through build.js (window.APP_INFO), so there is one place to edit.
+  function aboutBlock() {
+    var I = window.APP_INFO || {}, kids = [h('b', { text: 'ⓘ ' + t('about') + ' · ' + (I.name || 'CPU Forge') })];
+    if (I.version) kids.push(h('div', { class: 'dim', 'data-about-ver': '1', text: t('about_ver') + ' ' + I.version }));
+    if (I.author) kids.push(h('div', { 'data-about-by': '1', text: t('about_by') + ' ' + I.author }));
+    if (I.url) kids.push(h('a', { href: I.url, target: '_blank', rel: 'noopener noreferrer', 'data-about-src': '1', style: 'display:block;overflow-wrap:anywhere;color:var(--accent)', text: t('about_src') }));
+    return h('div', { class: 'about', 'data-about': '1', style: 'border-top:1px solid var(--line,#2a3342);padding:.5em 0 .6em;margin:.3em 0;font-size:.85rem;line-height:1.7;display:flex;flex-direction:column;gap:.15em' }, kids);
+  }
   function render() {
     stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); }, 0);
     if (App.help) App.help.close();
@@ -331,6 +340,7 @@
             h('label', { title: t('calm_hint') }, h('input', { type: 'checkbox', 'data-calm': '1', checked: !!App.save.calm, onchange: function (e) { App.save.calm = e.target.checked; App.persist(); render(); } }), t('calm')),
             h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
+            aboutBlock(),
             h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'fa'; App.tab = 'roadmap'; render(); } } })))));
     var main = h('main');
     root.appendChild(header); root.appendChild(main);

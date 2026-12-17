@@ -354,15 +354,15 @@
       m = new window.Arm.Machine(a.bytes, { input: inp }); m.run(200000); if (m.error) return { err: m.error };
       outLine('input', inp); outLine('out', m.out.map(function (o) { return o.v; })); res.lines.push(m.cycles + ' ' + App.t('r_cycles') + ' · ' + a.size + ' ' + App.t('r_bytes')); return res;
     }
-    if (id === 'cavr') {
-      var cc = window.Cc.compile(sm.code, 'avr'), cr = window.Cc.compile(sm.code, 'arm'); if (!cc.ok) return { err: 'line ' + cc.errors[0].line + ': ' + window.Cc.describe(cc.errors[0], App.lang) };
-      if (!cr.ok) return { err: 'ARM line ' + cr.errors[0].line + ': ' + window.Cc.describe(cr.errors[0], App.lang) };
+    if (id === 'cavr' || id === 'py') {
+      var HL = id === 'py' ? window.Py : window.Cc, cc = HL.compile(sm.code, 'avr'), cr = HL.compile(sm.code, 'arm'); if (!cc.ok) return { err: 'line ' + cc.errors[0].line + ': ' + HL.describe(cc.errors[0], App.lang) };
+      if (!cr.ok) return { err: 'ARM line ' + cr.errors[0].line + ': ' + HL.describe(cr.errors[0], App.lang) };
       a = window.Avr.assemble(cc.asm); m = new window.Avr.Machine(a.flash, { input: inp }); m.run(200000); if (m.error) return { err: m.error };
       var a2 = window.Arm.assemble(cr.asm), m2 = new window.Arm.Machine(a2.bytes, { input: inp }); m2.run(200000); if (m2.error) return { err: m2.error };
       outLine('input', inp); outLine('out', m.out.map(function (o) { return o.v; }));
       res.lines.push('AVR · ' + m.cycles + ' ' + App.t('r_cycles') + ' · ' + a.size * 2 + ' ' + App.t('r_bytes'));
       res.lines.push('ARM · ' + m2.cycles + ' ' + App.t('r_cycles') + ' · ' + a2.size + ' ' + App.t('r_bytes') + ' · ' + App.t('r_out') + ': ' + m2.out.map(function (o) { return o.v; }).join(', '));
-      res.asm = cc.asm; res.asmTitle = L('The assembly the C compiler made for the AVR', 'اسمبلی ساخته‌شده از C برای AVR'); res.asm2 = cr.asm; return res;
+      res.asm = cc.asm; res.asmTitle = id === 'py' ? L('The assembly the Python compiler made for the AVR', 'اسمبلی ساخته‌شده از پایتون برای AVR') : L('The assembly the C compiler made for the AVR', 'اسمبلی ساخته‌شده از C برای AVR'); res.asm2 = cr.asm; return res;
     }
     if (id === 'mini') {
       var c = window.Mini.compile(sm.code, CPU.PRESETS.classic8); if (!c.ok) return { err: 'line ' + c.errors[0].line + ': ' + c.errors[0].code };
@@ -465,6 +465,7 @@
     { id: 'asm', icon: '⌨', en: 'Assembly reference', fa: 'مرجع اسمبلی', build: topicAsm },
     { id: 'avr', icon: '🔧', en: 'AVR assembly', fa: 'اسمبلی AVR', build: topicRef('avr') },
     { id: 'cavr', icon: '🅲', en: 'C for AVR and ARM', fa: 'C برای AVR و ARM', build: topicRef('cavr') },
+    { id: 'py', icon: '🐍', en: 'Python for AVR and ARM', fa: 'پایتون برای AVR و ARM', build: topicRef('py') },
     { id: 'arm', icon: '💪', en: 'ARM assembly', fa: 'اسمبلی ARM', build: topicRef('arm') },
     { id: 'vm8', icon: '🎮', en: 'VM8 games', fa: 'بازی‌های VM8', build: topicRef('vm8') },
     { id: 'mini', icon: '🌱', en: 'Mini language', fa: 'زبان Mini', build: topicRef('mini') },
@@ -482,7 +483,7 @@
   function contextTopic() {
     if (App.tab === 'logic') return 'logic';
     if (App.tab === 'cpu') return App.save.cpuSub === 'program' ? 'asm' : 'design';
-    if (App.tab === 'mach') return (App.save.mach && App.save.mach.clang) ? 'cavr' : (App.save.mach && App.save.mach.arch === 'arm') ? 'arm' : 'avr';
+    if (App.tab === 'mach') return (App.save.mach && App.save.mach.lang === 'py') ? 'py' : (App.save.mach && (App.save.mach.lang === 'c' || (App.save.mach.lang === undefined && App.save.mach.clang))) ? 'cavr' : (App.save.mach && App.save.mach.arch === 'arm') ? 'arm' : 'avr';
     if (App.tab === 'robot') return (App.save.robot && App.save.robot.arch === 'arm') ? 'arm' : 'avr';
     if (App.tab === 'console') return (App.save.con && App.save.con.lang === 'mini') ? 'mini' : 'vm8';
     return 'start';

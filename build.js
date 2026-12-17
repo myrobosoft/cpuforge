@@ -8,10 +8,12 @@ const path = require('path');
 const src = (f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
 const safe = (js) => js.replace(/<\/script/gi, '<\\/script');
 
-const scripts = ['logic.js', 'circuitcode.js', 'puzzle.js', 'alu.js', 'synth.js', 'bench.js', 'cpu.js', 'wave.js', 'datasheet.js', 'missions.js', 'profile.js', 'daily.js', 'solutions.js', 'challenges.js', 'contest.js', 'custom.js', 'mini.js', 'vm8.js', 'asmtrack.js', 'arcade.js', 'chip8.js', 'spriteed.js', 'gpu.js', 'avr.js', 'arm.js', 'cc.js', 'machines.js', 'plc.js', 'robot.js', 'cluster.js', 'computer.js', 'deep.js', 'lessons_data.js', 'ui_core.js', 'research.js', 'asmref.js', 'help.js', 'lessons.js', 'ui_synth.js', 'ui_bench.js', 'ui_puzzle.js', 'ui_alu.js', 'ui_logic.js', 'ui_wave.js', 'ui_cpu.js', 'ui_chal.js', 'ui_contest.js', 'ui_arcade.js', 'ui_sprite.js', 'ui_chip8.js', 'ui_gfx.js', 'ui_mach.js', 'ui_plc.js', 'ui_robot.js', 'ui_cluster.js', 'ui_computer.js', 'ui_console.js', 'ui_main.js'];
+const scripts = ['logic.js', 'circuitcode.js', 'puzzle.js', 'alu.js', 'synth.js', 'bench.js', 'cpu.js', 'wave.js', 'datasheet.js', 'missions.js', 'profile.js', 'daily.js', 'solutions.js', 'challenges.js', 'contest.js', 'custom.js', 'mini.js', 'vm8.js', 'asmtrack.js', 'arcade.js', 'chip8.js', 'spriteed.js', 'gpu.js', 'avr.js', 'arm.js', 'cc.js', 'py.js', 'machines.js', 'plc.js', 'robot.js', 'cluster.js', 'computer.js', 'deep.js', 'lessons_data.js', 'ui_core.js', 'research.js', 'asmref.js', 'help.js', 'lessons.js', 'ui_synth.js', 'ui_bench.js', 'ui_puzzle.js', 'ui_alu.js', 'ui_logic.js', 'ui_wave.js', 'ui_cpu.js', 'ui_chal.js', 'ui_contest.js', 'ui_arcade.js', 'ui_sprite.js', 'ui_chip8.js', 'ui_gfx.js', 'ui_mach.js', 'ui_plc.js', 'ui_robot.js', 'ui_cluster.js', 'ui_computer.js', 'ui_console.js', 'ui_main.js'];
 const deepDir = path.join(__dirname, 'src', 'deep');
 const DEEP = {}; fs.readdirSync(deepDir).filter((f) => /\.json$/.test(f)).sort().forEach((f) => Object.assign(DEEP, JSON.parse(fs.readFileSync(path.join(deepDir, f), 'utf8'))));
 const srcOrDeep = (f) => (f === 'deep.js' ? 'window.DeepData = ' + JSON.stringify(DEEP) + ';\n' : '') + src(f);
+const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
+const INFO = { name: 'CPU Forge', version: PKG.version, author: PKG.author || '', url: PKG.homepage || '' };
 const html = `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -23,12 +25,14 @@ const html = `<!doctype html>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <title>CPU Forge</title>
+<meta name="author" content="${String(INFO.author).replace(/"/g, '&quot;')}">
 <style>
 ${src('style.css')}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script>window.APP_INFO = ${JSON.stringify(INFO).replace(/</g, '\\u003c')};</script>
 <noscript>This game needs JavaScript. / این بازی به جاوااسکریپت نیاز دارد.</noscript>
 ${scripts.map((f) => `<script>\n/* ---- ${f} ---- */\n${safe(srcOrDeep(f))}\n</script>`).join('\n')}
 <script>

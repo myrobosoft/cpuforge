@@ -9,6 +9,8 @@ permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
+    # job-level env: a step's own `env` is not visible in that step's `if`
+    env: { KS: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +40,6 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
       - name: Build signed release APK (optional)
         if: ${{ env.KS != '' }}
-        env: { KS: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
         working-directory: android-wrapper/android
         run: |
           echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"

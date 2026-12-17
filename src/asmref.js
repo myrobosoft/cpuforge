@@ -320,6 +320,44 @@
     ]
   };
 
-  var SECTIONS = { avr: AVR, cavr: CAVR, arm: ARM, vm8: VM8, mini: MINI };
-  return { SECTIONS: SECTIONS, ORDER: ['avr', 'cavr', 'arm', 'vm8', 'mini'] };
+  var PYS = {
+    arch: 'py',
+    intro: {
+      en: 'The Machines tab can compile a small <b>Python</b> for the AVR <b>and the ARM</b>: choose <i>Language → Python</i> next to the chip. It is the same idea as C: your program is turned into assembly before it runs, and the game shows you that assembly, so you can see what one Python line costs. The same file runs on both chips.',
+      fa: 'تب ماشین‌ها می‌تواند یک <b>پایتون</b> کوچک را برای AVR <b>و ARM</b> کامپایل کند: کنار تراشه «زبان ← پایتون» را انتخاب کن. ایده مثل C است: برنامه‌ات پیش از اجرا به اسمبلی تبدیل می‌شود و بازی همان اسمبلی را نشان می‌دهد، پس می‌بینی هر خط پایتون چه هزینه‌ای دارد. همان فایل روی هر دو تراشه اجرا می‌شود.'
+    },
+    notes: [
+      { en: '<b>What you can write</b>: assignments <code>x = 5</code>, <code>a[i] = v</code>, <code>x, y = y, x</code> and <code>+= -= *= //= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code> · <code>if / elif / else</code>, <code>while</code>, <code>for i in range(...)</code> (1, 2 or 3 arguments), <code>break</code>, <code>continue</code>, <code>pass</code> · functions <code>def f(a, b):</code> with <code>return</code> and <code>global x</code> · lists with a fixed size: <code>a = [1, 2, 3]</code> or <code>a = [0] * 8</code>, <code>a[i]</code>, <code>len(a)</code> · <code>+ - * // % &amp; | ^ ~ &lt;&lt; &gt;&gt;</code>, comparisons (also chained: <code>0 &lt; x &lt; 9</code>), <code>and or not</code>, <code>a if c else b</code>, <code>min(a, b)</code>, <code>max(a, b)</code>. Indent with 4 spaces (no tabs).',
+        fa: '<b>چه می‌شود نوشت</b>: انتساب <code>x = 5</code> و <code>a[i] = v</code> و <code>x, y = y, x</code> و <code>+= -= *= //= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code> · ‏<code>if / elif / else</code>، <code>while</code>، <code>for i in range(...)</code> (یک تا سه آرگومان)، <code>break</code>، <code>continue</code>، <code>pass</code> · تابع <code>def f(a, b):</code> با <code>return</code> و <code>global x</code> · فهرست با اندازهٔ ثابت: <code>a = [1, 2, 3]</code> یا <code>a = [0] * 8</code>، <code>a[i]</code>، <code>len(a)</code> · ‏<code>+ - * // % &amp; | ^ ~ &lt;&lt; &gt;&gt;</code>، مقایسه‌ها (حتی زنجیره‌ای: <code>0 &lt; x &lt; 9</code>)، <code>and or not</code>، <code>a if c else b</code>، <code>min(a, b)</code> و <code>max(a, b)</code>. تورفتگی را با ۴ فاصله بزن (نه Tab).' },
+      { en: '<b>The chip</b>: <code>read()</code> gets the next input, <code>write(x)</code> (or <code>print(x)</code>) sends an output; <code>PINB</code> and <code>PORTB = x</code> work too. <code>MEM[i]</code> is the data area that the machine tasks fill (for example task 6).',
+        fa: '<b>تراشه</b>: ‏<code>read()</code> ورودی بعدی را می‌گیرد، <code>write(x)</code> (یا <code>print(x)</code>) خروجی می‌فرستد؛ <code>PINB</code> و <code>PORTB = x</code> هم کار می‌کنند. <code>MEM[i]</code> ناحیهٔ داده‌ای است که مأموریت‌های ماشین‌ها پر می‌کنند (مثلاً مأموریت ۶).' },
+      { en: '<b>Different from real Python</b> (this matters): every value is an <b>8-bit number and wraps at 256</b>, so <code>200 + 100</code> is 44 and <code>-1</code> is 255. There are no floats (<code>/</code> is refused: use <code>//</code>), strings, tuples as values, dicts, classes or imports. <code>and</code> / <code>or</code> give 0 or 1, not one of the two operands. <code>x // 0</code> gives 255 instead of an error. A list has a fixed size. A function cannot call itself.',
+        fa: '<b>تفاوت با پایتون واقعی</b> (مهم است): هر مقدار یک <b>عدد ۸ بیتی است و در ۲۵۶ دور می‌زند</b>؛ پس <code>200 + 100</code> می‌شود ۴۴ و <code>-1</code> می‌شود ۲۵۵. اعشار نداریم (<code>/</code> رد می‌شود: از <code>//</code> استفاده کن)، و رشته، چندتایی به‌عنوان مقدار، dict، کلاس و import هم نداریم. <code>and</code> و <code>or</code> عدد ۰ یا ۱ می‌دهند، نه یکی از دو طرف. <code>x // 0</code> به‌جای خطا ۲۵۵ می‌دهد. فهرست اندازهٔ ثابت دارد. تابع نمی‌تواند خودش را صدا بزند.' },
+      { en: '<b>Variables</b>: a name springs into existence at its first assignment. Inside a function it is <i>local</i> unless you write <code>global name</code>. A name assigned once to a plain number (<code>N = 8</code>) is a constant: it costs nothing and can size a list (<code>[0] * N</code>). The end of <code>range()</code> is worked out once, before the loop; do not assign the loop variable inside the loop.',
+        fa: '<b>متغیرها</b>: هر نام در اولین انتسابش به وجود می‌آید. داخل تابع <i>محلی</i> است مگر اینکه <code>global name</code> بنویسی. نامی که فقط یک‌بار عدد ساده گرفته (<code>N = 8</code>) ثابت است: خرجی ندارد و می‌تواند اندازهٔ فهرست باشد (<code>[0] * N</code>). پایان <code>range()</code> یک‌بار پیش از حلقه حساب می‌شود؛ متغیر حلقه را داخل حلقه تغییر نده.' },
+      { en: '<b>This is not MicroPython</b>: it has the same look, but programs written for a real board (<code>from machine import Pin</code>, <code>time.sleep()</code>, strings, floats) need changes here. Think of it as a first step: the thinking (loops, lists, functions) carries over, the board library does not.',
+        fa: '<b>این MicroPython نیست</b>: ظاهرش شبیه است، ولی برنامه‌ای که برای یک برد واقعی نوشته شده (<code>from machine import Pin</code>، <code>time.sleep()</code>، رشته، اعشار) اینجا باید عوض شود. آن را قدم اول بدان: طرز فکر (حلقه، فهرست، تابع) منتقل می‌شود، کتابخانهٔ برد نه.' }
+    ],
+    groups: [],
+    samples: [
+      { id: 'sum', title: { en: 'Sum 1 … N', fa: 'جمع ۱ تا N' },
+        why: { en: 'Machine task 1 in Python. Press Run, then open the generated assembly in the Machines tab and compare it with the C version.', fa: 'مأموریت ۱ ماشین‌ها با پایتون. اجرا کن و بعد در تب ماشین‌ها اسمبلی ساخته‌شده را با نسخهٔ C مقایسه کن.' },
+        input: [10], expect: { out: [55] },
+        code: 'n = read()\ntotal = 0\nwhile n:\n    total += n\n    n -= 1\nwrite(total)' },
+      { id: 'func', title: { en: 'Functions: sum of squares', fa: 'تابع: جمع مربع‌ها' },
+        why: { en: 'Arguments go into the function\'s own variables and the result comes back. 1² + 2² + … + 6² = 91.', fa: 'آرگومان‌ها در متغیرهای خود تابع می‌روند و نتیجه برمی‌گردد. ۱² + ۲² + … + ۶² = ۹۱.' },
+        input: [6], expect: { out: [91] },
+        code: 'def square(x):\n    return x * x\n\ndef sumsq(n):\n    s = 0\n    for i in range(1, n + 1):\n        s += square(i)\n    return s\n\nwrite(sumsq(read()))' },
+      { id: 'sort', title: { en: 'Lists: sort four numbers', fa: 'فهرست: مرتب‌کردن چهار عدد' },
+        why: { en: 'Bubble sort with the Python swap <code>a, b = b, a</code>. The list lives in RAM, so every <code>v[j]</code> becomes a pointer calculation: see how much longer the assembly is.', fa: 'مرتب‌سازی حبابی با تعویض پایتونی <code>a, b = b, a</code>. فهرست در RAM است و هر <code>v[j]</code> به محاسبهٔ اشاره‌گر تبدیل می‌شود: ببین اسمبلی چقدر بلندتر است.' },
+        input: [9, 3, 7, 1], expect: { out: [1, 3, 7, 9] },
+        code: 'v = [0] * 4\nfor i in range(4):\n    v[i] = read()\nfor i in range(3):\n    for j in range(3 - i):\n        if v[j] > v[j + 1]:\n            v[j], v[j + 1] = v[j + 1], v[j]\nfor i in range(4):\n    write(v[i])' },
+      { id: 'wrap', title: { en: 'Eight bits: where this Python differs from Python on a PC', fa: 'هشت بیت: جایی که این پایتون با پایتون کامپیوتر فرق دارد' },
+        why: { en: 'Prints 44, 28, 4, 0, 128. On a PC the fourth line would print <code>True</code>, because there <code>200 + 100</code> is 300 and 300 &gt; 250.', fa: 'چاپ می‌کند ۴۴، ۲۸، ۴، ۰، ۱۲۸. روی کامپیوتر خط چهارم <code>True</code> چاپ می‌کرد، چون آنجا <code>200 + 100</code> برابر ۳۰۰ است و ۳۰۰ &gt; ۲۵۰.' },
+        input: [], expect: { out: [44, 28, 4, 0, 128] },
+        code: 'a = 200\nb = 100\nwrite(a + b)           # 300 wraps to 44\nwrite(a // 7)           # 28\nwrite(a % 7)            # 4\nwrite((a + b) > 250)    # compares 44: gives 0\nwrite(1 << 7)           # 128' }
+    ]
+  };
+  var SECTIONS = { avr: AVR, cavr: CAVR, py: PYS, arm: ARM, vm8: VM8, mini: MINI };
+  return { SECTIONS: SECTIONS, ORDER: ['avr', 'cavr', 'py', 'arm', 'vm8', 'mini'] };
 });

@@ -1,7 +1,7 @@
 /* ui_mach.js — Machines tab: real AVR (8-bit) and ARM (32-bit) assembly with missions and a cross-architecture comparison. */
 (function () {
   'use strict';
-  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc;
+  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc, PY = window.Py;
   function hx(n, w) { var s = (n >>> 0).toString(16).toUpperCase(); while (s.length < w) s = '0' + s; return s; }
   App.addStr({
     tab_mach: { en: 'AVR / ARM', fa: 'AVR / ARM' },
@@ -31,6 +31,10 @@
     mc_skeleton_avr: { en: '; AVR: read with  in r16, PINB   write with  out PORTB, r17   stop with  sleep\n', fa: '; AVR: ورودی  in r16, PINB   خروجی  out PORTB, r17   توقف  sleep\n' },
     mc_skeleton_arm: { en: '@ ARM: read with  swi 2 (into r0)   write with  swi 1 (from r0)   stop with  swi 0\n', fa: '@ ARM: ورودی  swi 2 (در r0)   خروجی  swi 1 (از r0)   توقف  swi 0\n' },
     mc_lang: { en: 'Language', fa: 'زبان' }, mc_lang_asm: { en: 'Assembly', fa: 'اسمبلی' }, mc_lang_c: { en: 'C (compiled)', fa: 'C (کامپایل‌شده)' },
+    mc_lang_py: { en: 'Python (compiled)', fa: 'پایتون (کامپایل‌شده)' }, mc_perr: { en: 'Python error', fa: 'خطای پایتون' }, mc_pex: { en: '📄 Load the Python example', fa: '📄 بارگذاری نمونهٔ پایتون' },
+    mc_pgen: { en: 'Generated assembly (this is what your Python became)', fa: 'اسمبلی ساخته‌شده (پایتون تو به این تبدیل شد)' },
+    mc_pnote: { en: 'This is a small Python for the chips, not MicroPython: every value is an 8-bit number, no floats, strings or imports. It is compiled to assembly before it runs, so it costs more than hand-written assembly — compare with the reference below.', fa: 'این یک پایتون کوچک برای تراشه‌هاست، نه MicroPython: هر مقدار عدد ۸ بیتی است، بدون اعشار، رشته و import. پیش از اجرا به اسمبلی کامپایل می‌شود و بیشتر از اسمبلی دست‌نویس خرج می‌کند — با مرجع پایین مقایسه کن.' },
+    mc_cheat_py: { en: 'Python: x = read()  write(x) · if/elif/else · while · for i in range(..) · break/continue · def f(a): return · lists a = [0] * 8, a[i], len(a) · x, y = y, x · + - * // % & | ^ ~ << >> == != < <= > >= and or not · MEM[i] = the data area · values are 8-bit and wrap at 256 · no floats, strings, imports, recursion', fa: 'پایتون: ‏x = read()  write(x) · if/elif/else · while · for i in range(..) · break/continue · def f(a): return · فهرست a = [0] * 8، a[i]، len(a) · x, y = y, x · + - * // % & | ^ ~ << >> == != < <= > >= and or not · MEM[i] = ناحیهٔ داده · مقدارها ۸ بیتی‌اند و در ۲۵۶ دور می‌زنند · بدون اعشار، رشته، import و بازگشتی' },
     mc_cerr: { en: 'C error', fa: 'خطای C' }, mc_cex: { en: '📄 Load the C example', fa: '📄 بارگذاری نمونهٔ C' },
     mc_cgen: { en: 'Generated assembly (this is what your C became)', fa: 'اسمبلی ساخته‌شده (C تو به این تبدیل شد)' },
     mc_cvars: { en: 'Where the variables live', fa: 'متغیرها کجا هستند' },
@@ -39,20 +43,24 @@
     mc_notrun: { en: 'Assemble first.', fa: 'اول اسمبل کن.' }, mc_ref_show: { en: 'Show reference solution (ends the stars challenge)', fa: 'نمایش راه‌حل مرجع (ستاره‌ها را از دست می‌دهد)' }
   });
   var S = null;
-  function sv() { var a = App.save.mach = App.save.mach || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = MC.TASKS[0].id; if (!a.arch) a.arch = 'avr'; if (typeof a.clang !== 'boolean') a.clang = false; return a; }
-  function isC() { var a = sv(); return a.clang && !!CC; }
-  function srcKey() { return isC() ? sv().arch + 'c' + task().id : key(); }
+  function sv() { var a = App.save.mach = App.save.mach || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = MC.TASKS[0].id; if (!a.arch) a.arch = 'avr'; if (typeof a.clang !== 'boolean') a.clang = false; if (typeof a.lang !== 'string') a.lang = a.clang ? 'c' : 'asm'; return a; }
+  // the language of the editor: 'asm', 'c' or 'py' (the last two are compiled to assembly first)
+  function hl() { var l = sv().lang; return l === 'c' && CC ? CC : l === 'py' && PY ? PY : null; }
+  function isHL() { return !!hl(); }
+  function isPy() { return hl() === PY && !!PY; }
+  function errKey() { return isPy() ? 'mc_perr' : isHL() ? 'mc_cerr' : 'mc_err'; }
+  function srcKey() { return isHL() ? sv().arch + (isPy() ? 'p' : 'c') + task().id : key(); }
   function compileC(src) { // -> { ok, asm, info } | { ok:false, errors:[{line,en}] }
-    var c = CC.compile(src, sv().arch); if (c.ok) return c;
-    return { ok: false, errors: c.errors.map(function (e) { return { line: e.line, en: CC.describe(e, App.lang) }; }) };
+    var H = hl(), c = H.compile(src, sv().arch); if (c.ok) return c;
+    return { ok: false, errors: c.errors.map(function (e) { return { line: e.line, en: H.describe(e, App.lang) }; }) };
   }
   function task() { var id = sv().task; return MC.TASKS.filter(function (x) { return x.id === id; })[0] || MC.TASKS[0]; }
   function key() { return sv().arch + task().id; }
-  function srcText() { var a = sv(), k = srcKey(); return a.src[k] != null ? a.src[k] : (isC() ? CC.SKELETON : t(a.arch === 'avr' ? 'mc_skeleton_avr' : 'mc_skeleton_arm')); }
+  function srcText() { var a = sv(), k = srcKey(); return a.src[k] != null ? a.src[k] : (isHL() ? hl().SKELETON : t(a.arch === 'avr' ? 'mc_skeleton_avr' : 'mc_skeleton_arm')); }
 
   function reset() {
     var a = sv(), tk = task(), src = S.ta ? S.ta.value : srcText(), asm; S.err = null; S.snaps = []; S.asm = null; S.m = null; S.cres = null;
-    if (isC()) { var cc = compileC(src); if (!cc.ok) { S.err = cc.errors; return; } S.cres = cc; src = cc.asm; }
+    if (isHL()) { var cc = compileC(src); if (!cc.ok) { S.err = cc.errors; return; } S.cres = cc; src = cc.asm; }
     if (a.arch === 'avr') { asm = AVR.assemble(src); if (!asm.ok) { S.err = asm.errors; return; } S.asm = asm; S.m = new AVR.Machine(asm.flash, { input: tk.bench.input, mem: tk.bench.mem || [] }); }
     else { asm = ARM.assemble(src); if (!asm.ok) { S.err = asm.errors; return; } S.asm = asm; S.m = new ARM.Machine(asm.bytes, { input: tk.bench.input, mem: tk.bench.mem || [] }); }
   }
@@ -93,7 +101,7 @@
     box.textContent = lines.join('\n'); return box;
   }
   function genView() {
-    var d = h('details', { 'data-mc-gen': '1', open: true }, h('summary', { text: t('mc_cgen') })), vs = S.cres.info.vars.filter(function (v) { return v.name !== 'MEM'; });
+    var d = h('details', { 'data-mc-gen': '1', open: true }, h('summary', { text: t(isPy() ? 'mc_pgen' : 'mc_cgen') })), vs = S.cres.info.vars.filter(function (v) { return v.name !== 'MEM'; });
     d.appendChild(h('pre', { style: 'direction:ltr;text-align:left;max-height:240px;overflow:auto;font-size:.85em', text: S.cres.asm }));
     d.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', 'data-mc-vars': '1', text: t('mc_cvars') + ': ' + vs.map(function (v) { return (v.fn ? v.fn + '.' : '') + v.name + ' → ' + v.where + (v.kind === 'array' ? '[' + v.size + ']' : ''); }).join(' · ') }));
     return d;
@@ -101,7 +109,7 @@
   function stateView() {
     var m = S.m, box = h('div');
     if (S.cres) box.appendChild(genView());
-    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-mc-err': '1', text: t(isC() ? 'mc_cerr' : 'mc_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
+    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-mc-err': '1', text: t(errKey()) + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
     if (m && m.error) box.appendChild(h('div', { class: 'msg bad', 'data-mc-crash': '1', text: m.error }));
     box.appendChild(h('h4', { text: t('mc_regs') })); box.appendChild(regsView());
     if (m) box.appendChild(h('div', { class: 'dim', 'data-mc-cycles': m.cycles, style: 'direction:ltr;text-align:left', text: t('mc_cyc') + ': ' + m.cycles + ' · ' + t('mc_ins') + ': ' + m.instrs + (m.halted ? ' · ' + t('mc_halt') : '') }));
@@ -112,7 +120,7 @@
   }
   function judgeView() {
     var box = h('div'), r = S.res; if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-mc-jerr': '1', text: t(isC() ? 'mc_cerr' : 'mc_err') + (r.errors ? ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') : '') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-mc-jerr': '1', text: t(errKey()) + (r.errors ? ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') : '') })); return box; }
     var tb = h('table', { class: 'tt', style: 'direction:ltr' });
     r.tests.forEach(function (x) { tb.appendChild(h('tr', null, h('td', { text: '#' + x.n }), h('td', { class: x.verdict === 'AC' ? 'ok' : 'bad', text: x.verdict + (x.error ? ' — ' + x.error : '') }), h('td', { text: x.cycles + ' ' + t('mc_cyc') }))); });
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
@@ -140,7 +148,8 @@
     main.appendChild(h('div', { class: 'msg', text: t('mc_intro') }));
     var selT = h('select', { 'data-mc-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('mach'); } }, MC.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: x.id + ' · ' + x.title[App.lang] }); }));
     var selA = h('select', { 'data-mc-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('mach'); } }, [['avr', 'AVR (8-bit)'], ['arm', 'ARM (32-bit)']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
-    var selL = CC ? h('label', null, t('mc_lang') + ' ', h('select', { 'data-mc-lang': '1', onchange: function (e) { a.clang = e.target.value === 'c'; App.persist(); App.setTab('mach'); } }, [['asm', t('mc_lang_asm')], ['c', t('mc_lang_c')]].map(function (x) { return h('option', { value: x[0], selected: (x[0] === 'c') === a.clang, text: x[1] }); }))) : null;
+    var langs = [['asm', t('mc_lang_asm')]]; if (CC) langs.push(['c', t('mc_lang_c')]); if (PY) langs.push(['py', t('mc_lang_py')]);
+    var selL = CC || PY ? h('label', null, t('mc_lang') + ' ', h('select', { 'data-mc-lang': '1', onchange: function (e) { a.lang = e.target.value; a.clang = a.lang === 'c'; App.persist(); App.setTab('mach'); } }, langs.map(function (x) { return h('option', { value: x[0], selected: x[0] === a.lang, text: x[1] }); }))) : null;
     S.ta = h('textarea', { class: 'asmbox', 'data-mc-code': '1', spellcheck: 'false', rows: 18 }); S.ta.value = srcText();
     S.ta.addEventListener('input', function () { a.src[srcKey()] = S.ta.value; App.persist(); });
     S.state = h('div'); S.jbox = App.live(h('div'));
@@ -149,16 +158,16 @@
     var bStep = h('button', { 'data-mc-step': '1', text: t('mc_step'), onclick: function () { if (!S.m) { reset(); } doStep(); refresh(); } });
     var bRun = h('button', { 'data-mc-run': '1', text: t('mc_run'), onclick: function () { if (!S.m) reset(); if (S.m) { S.m.run(3000000); } refresh(); } });
     var bJ = h('button', { class: 'primary', 'data-mc-judge': '1', text: t('mc_submit'), onclick: function () {
-      if (isC()) { var cj = compileC(S.ta.value); S.res = cj.ok ? MC.judge(a.arch, task(), cj.asm) : { stage: 'asm', errors: cj.errors }; } else S.res = MC.judge(a.arch, task(), S.ta.value);
+      if (isHL()) { var cj = compileC(S.ta.value); S.res = cj.ok ? MC.judge(a.arch, task(), cj.asm) : { stage: 'asm', errors: cj.errors }; } else S.res = MC.judge(a.arch, task(), S.ta.value);
       if (S.res.stage === 'run') { var st = S.res.stars, k = key(), old = a.stars[k] || 0, n = st.filter(Boolean).length; if (n > old) a.stars[k] = n; App.persist(); App.won(n, old); }
       refresh(); } });
     var done = MC.TASKS.reduce(function (s, x) { return s + (a.stars[a.arch + x.id] || 0); }, 0);
     var left = h('div', { class: 'panel' },
       h('div', { class: 'row wrap' }, h('label', null, t('mc_task') + ' ', selT), h('label', null, t('mc_arch') + ' ', selA), selL, h('span', { class: 'dim', 'data-mc-total': done, style: 'direction:ltr', text: '★ ' + done + ' / ' + MC.TASKS.length * 3 })),
       h('p', { text: task().brief[App.lang] }), h('p', { class: 'dim', text: t('mc_data') }),
-      S.ta, h('div', { class: 'row wrap' }, bAsm, bStep, S.back, bRun, bJ, isC() ? h('button', { 'data-mc-cex': '1', text: t('mc_cex'), onclick: function () { S.ta.value = CC.REF_C[task().id] || CC.SKELETON; a.src[srcKey()] = S.ta.value; App.persist(); } }) : null),
-      h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(isC() ? 'mc_cheat_c' : a.arch === 'avr' ? 'mc_cheat_avr' : 'mc_cheat_arm') }),
-      isC() ? h('p', { class: 'dim', text: t('mc_cnote') }) : null, S.jbox);
+      S.ta, h('div', { class: 'row wrap' }, bAsm, bStep, S.back, bRun, bJ, isHL() ? h('button', { 'data-mc-cex': '1', text: t(isPy() ? 'mc_pex' : 'mc_cex'), onclick: function () { var H = hl(); S.ta.value = (isPy() ? H.REF_PY : H.REF_C)[task().id] || H.SKELETON; a.src[srcKey()] = S.ta.value; App.persist(); } }) : null),
+      h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(isPy() ? 'mc_cheat_py' : isHL() ? 'mc_cheat_c' : a.arch === 'avr' ? 'mc_cheat_avr' : 'mc_cheat_arm') }),
+      isHL() ? h('p', { class: 'dim', text: t(isPy() ? 'mc_pnote' : 'mc_cnote') }) : null, S.jbox);
     var right = h('div', { class: 'panel' }, S.state);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     main.appendChild(h('div', { class: 'panel' }, h('h3', { text: '📊 ' + t('mc_cmp') }), cmpView()));

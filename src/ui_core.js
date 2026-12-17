@@ -31,6 +31,7 @@
     unlock_all: { en: 'Open all missions', fa: 'باز کردن همهٔ مأموریت‌ها' },
     export: { en: 'Export', fa: 'خروجی' }, import: { en: 'Import', fa: 'ورودی' },
     reset_all: { en: 'Reset progress', fa: 'پاک‌کردن پیشرفت' },
+    about: { en: 'About', fa: 'درباره' }, about_by: { en: 'Made by', fa: 'ساخته‌شده توسط' }, about_src: { en: 'Source code and issues', fa: 'کد منبع و گزارش مشکل' }, about_ver: { en: 'Version', fa: 'نسخه' },
     confirm_reset: { en: 'Delete ALL saved progress and designs?', fa: 'همهٔ پیشرفت و طراحی‌های ذخیره‌شده پاک شود؟' },
     imported: { en: 'Imported.', fa: 'بارگذاری شد.' }, bad_file: { en: 'That file is not a valid save.', fa: 'این فایل ذخیرهٔ معتبری نیست.' },
 

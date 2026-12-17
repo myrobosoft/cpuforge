@@ -16,6 +16,14 @@ test('every C sample compiles for the AVR, halts and prints what the help promis
     const r = Cc.compile(s.code, 'arm'); assert.ok(r.ok, s.id + ' (ARM) ' + JSON.stringify(r.errors)); assert.deepStrictEqual(runArm(r.asm, s.input), s.expect.out, s.id + ' (ARM)');
   });
 });
+test('every Python sample compiles for both chips, halts and prints what the help promises', () => {
+  const Py = require('../src/py.js');
+  Ref.SECTIONS.py.samples.forEach(s => {
+    const c = Py.compile(s.code, 'avr'); assert.ok(c.ok, s.id + JSON.stringify(c.errors));
+    assert.deepStrictEqual(runAvr(c.asm, s.input), s.expect.out, s.id);
+    const r = Py.compile(s.code, 'arm'); assert.ok(r.ok, s.id + ' (ARM) ' + JSON.stringify(r.errors)); assert.deepStrictEqual(runArm(r.asm, s.input), s.expect.out, s.id + ' (ARM)');
+  });
+});
 test('every ARM sample assembles, halts and prints what the help promises', () => {
   Ref.SECTIONS.arm.samples.forEach(s => assert.deepStrictEqual(runArm(s.code, s.input), s.expect.out, s.id));
 });

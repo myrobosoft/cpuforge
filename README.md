@@ -1,5 +1,8 @@
 # CPU Forge — کارگاه پردازنده
 
+> ساخته‌شده توسط **MyRoboSoft** — کد منبع: https://github.com/myrobosoft/cpuforge
+
+
 بازی آموزشی: از گیت منطقی شروع کن، حافظه و شمارنده بساز، بعد CPU خودت را طراحی کن و برایش اسمبلی بنویس.
 همه‌چیز آفلاین و داخل **یک فایل HTML** اجرا می‌شود. نصب، سرور و اینترنت لازم نیست.
 
@@ -215,3 +218,16 @@ Limits: it uses the device clock (no server), so it can be cheated by changing t
 - **Class report** (rank card → research mode → "Class report"): choose several students' exported research files and get a comparison table (solved, hints, minutes) with a ⚠ on missions most of the class is stuck on, plus a CSV. Everything stays in the browser.
 - **Calm mode** (⚙ menu): hides the daily challenge, streak, rank and achievement pop-ups.
 - The header now has two rows: worlds + help / sound / language / ⚙ on top, and the tabs of the active world below. Open-all-missions, export, import and reset moved into the ⚙ menu.
+
+## پایتون برای AVR و ARM (v2.52)
+در تب ماشین‌ها کنار تراشه «زبان ← پایتون» را انتخاب کن. این یک پایتون کوچک است (نه MicroPython): `def`، `if/elif/else`، `while`، `for i in range(..)`، فهرست با اندازهٔ ثابت، `x, y = y, x`، `read()` و `write(x)`. همهٔ مقدارها عدد ۸ بیتی‌اند و در ۲۵۶ دور می‌زنند؛ اعشار، رشته و import ندارد. برنامه به همان درخت کامپایلر C تبدیل می‌شود، پس هر دو تراشه و اسمبلیِ نمایش‌داده‌شده مشترک است. فهرست کامل و تفاوت‌ها در راهنما («پایتون برای AVR و ARM»).
+`tests/pyfuzz.test.js` برنامه‌های تصادفی پایتون را روی هر دو تراشه با یک اوراکل جاوااسکریپت مقایسه می‌کند.
+
+## ساخت ریلیز در گیت‌هاب
+ریلیز فقط وقتی ساخته می‌شود که **تگ** push کنی (push معمولی به `main` فقط سایت را منتشر می‌کند):
+```bash
+git tag v2.51.3
+git push origin v2.51.3
+```
+یا در گیت‌هاب: Releases ← Draft a new release ← یک تگ تازه مثل `v2.51.3` بساز ← Publish.
+`release.yml` تست‌ها را اجرا می‌کند و فایل `CPU-Forge-<tag>.html` را در ریلیز می‌گذارد. `android.yml` هم بعداً APK را به همان ریلیز اضافه می‌کند. پیشرفت هر دو در تب Actions دیده می‌شود.
