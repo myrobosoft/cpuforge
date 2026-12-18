@@ -6,3 +6,4 @@ android-wrapper/android/
 *.apk
 *.aab
 *.keystore
+.goutputstream*
