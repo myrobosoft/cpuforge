@@ -1,0 +1,16 @@
+name: ایدهٔ مأموریت یا ویژگی / Mission or feature idea
+description: مأموریت، ماشین، زبان یا بهبودی که دوست داری ببینی / a mission, machine, language or improvement you would like
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: ایده / The idea
+      description: چه چیزی را باید یاد بگیرد یا امتحان کند؟ / What should the player learn or try?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: چرا مفید است؟ / Why would it help?
+      description: برای چه کسی؟ نوجوان تازه‌کار، دانشجو، دبیر، مسابقه‌دهنده؟ / For whom: a beginner, a student, a teacher, a competitor?

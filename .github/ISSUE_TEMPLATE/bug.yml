@@ -1,0 +1,36 @@
+name: گزارش مشکل / Bug report
+description: چیزی خراب است، اشتباه داوری می‌کند یا گیج‌کننده است / something is broken, judged wrongly or confusing
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ممنون که گزارش می‌دهی. هرچه دقیق‌تر بنویسی سریع‌تر درست می‌شود. فارسی یا انگلیسی، هر دو خوب است.
+        Thanks for reporting. Persian or English, both are fine.
+  - type: input
+    id: version
+    attributes:
+      label: نسخه / Version
+      description: منوی ⚙ ← «درباره» / menu ⚙ → About
+      placeholder: "2.55.0"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: کدام تب و مأموریت؟ / Which tab and mission?
+      placeholder: "ماشین‌ها ← M3، تراشهٔ ARM، زبان C / Machines → M3, ARM, C"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: چه شد و چه انتظار داشتی؟ / What happened, and what did you expect?
+      description: اگر کد نوشته‌ای که داور را اشتباه می‌کند، آن را اینجا بچسبان. / If your own program is judged wrongly, paste it here.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: دستگاه و مرورگر / Device and browser
+      placeholder: "Android 14، Chrome 131 / iPhone، Safari / Linux، Firefox"
