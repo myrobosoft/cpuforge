@@ -7,9 +7,13 @@
     rb_intro: { en: 'A robotics-contest classic: a line-following robot. Your AVR or ARM program reads 3 line sensors and drives 2 motors, with nothing else. The microcontroller runs at a scaled-down 100 kHz (1000 cycles = one 10 ms physics tick), so slow code makes a slow robot. Reach the black finish bar and stop.',
       fa: 'یک کلاسیک مسابقات رباتیک: ربات خط‌دنبال‌کن. برنامهٔ AVR یا ARM تو ۳ سنسور خط را می‌خواند و ۲ موتور را می‌راند، همین. میکروکنترلر با کلاک کوچک‌شدهٔ ۱۰۰ کیلوهرتز کار می‌کند (۱۰۰۰ چرخه = یک گام فیزیک ۱۰ میلی‌ثانیه‌ای) پس کد کند یعنی ربات کند. به نوار سیاه پایان برس و بایست.' },
     rb_task: { en: 'Track', fa: 'مسیر' }, rb_arch: { en: 'Chip', fa: 'تراشه' },
+    rb_lang: { en: 'Language', fa: 'زبان' }, rb_l_asm: { en: 'Assembly', fa: 'اسمبلی' }, rb_l_py: { en: 'Python', fa: 'پایتون' },
+    rb_comp: { en: '⚙ Compile & reset', fa: '⚙ کامپایل و ریست' }, rb_ex: { en: 'Example program', fa: 'برنامهٔ نمونه' }, rb_ex_pwm: { en: 'The PWM tracks need your own timing loop: there is no ready example here.', fa: 'مسیرهای PWM حلقهٔ زمان‌بندی خودت را می‌خواهند؛ نمونهٔ آماده ندارند.' },
+    rb_io_c: { en: 'C: sensors = PINB (bit0 left · bit1 centre · bit2 right, 1 = black); motors: PORTB = m (bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev). Finish: all 3 sensors black (7) → PORTB = 0 and return from main. Values are 8-bit; the generated assembly is shown in the Machines tab.', fa: 'C: سنسورها = PINB (بیت۰ چپ · بیت۱ وسط · بیت۲ راست، ۱ = سیاه)؛ موتورها: PORTB = m (بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب). پایان: هر سه سنسور سیاه (۷) → PORTB = 0 و برگشت از main. مقدارها ۸ بیتی‌اند؛ اسمبلی ساخته‌شده را در تب ماشین‌ها ببین.' },
+    rb_io_py: { en: 'Python: sensors = read() (bit0 left · bit1 centre · bit2 right, 1 = black); motors: write(m) (bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev). Finish: all 3 sensors black (7) → write(0) and break out of the loop. Values are 8-bit; this is a small Python subset, not MicroPython.', fa: 'پایتون: سنسورها = read() (بیت۰ چپ · بیت۱ وسط · بیت۲ راست، ۱ = سیاه)؛ موتورها: write(m) (بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب). پایان: هر سه سنسور سیاه (۷) → write(0) و خروج از حلقه با break. مقدارها ۸ بیتی‌اند؛ این زیرمجموعهٔ کوچکی از پایتون است، نه MicroPython.' },
     rb_asm: { en: '⚙ Assemble & reset', fa: '⚙ اسمبل و ریست' }, rb_step: { en: '▸ 10 ms', fa: '▸ ۱۰ میلی‌ثانیه' }, rb_step10: { en: '▸▸ 0.5 s', fa: '▸▸ ۰٫۵ ثانیه' },
     rb_back: { en: '◂ Back', fa: '◂ عقب' }, rb_play: { en: '▶ Run', fa: '▶ اجرا' }, rb_pause: { en: '⏸ Pause', fa: '⏸ توقف' },
-    rb_judge: { en: '✔ Judge (visible + hidden track)', fa: '✔ داوری (مسیر دیده‌شده + مسیر پنهان)' }, rb_err: { en: 'Assembly error', fa: 'خطای اسمبلی' },
+    rb_judge: { en: '✔ Judge (visible + hidden track)', fa: '✔ داوری (مسیر دیده‌شده + مسیر پنهان)' }, rb_err: { en: 'Error', fa: 'خطا' },
     rb_io: { en: 'Sensors: bit0 left · bit1 centre · bit2 right (1 = black).  Motors: bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev.  AVR: `in r16, PINB` / `out PORTB, r17`.  ARM: `swi 2` (→ r0) / `swi 1` (r0).  Finish: all 3 sensors black → stop (AVR `sleep`, ARM `swi 0`).',
       fa: 'سنسورها: بیت۰ چپ · بیت۱ وسط · بیت۲ راست (۱ = سیاه).  موتورها: بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب.  AVR: ‏`in r16, PINB` / ‏`out PORTB, r17`.  ARM: ‏`swi 2` (به r0) / ‏`swi 1` (از r0).  پایان: هر ۳ سنسور سیاه ← توقف (AVR: ‏`sleep`، ARM: ‏`swi 0`).' },
     rb_stat: { en: 'time', fa: 'زمان' }, rb_sens: { en: 'sensors', fa: 'سنسورها' }, rb_mot: { en: 'motors', fa: 'موتورها' }, rb_cyc: { en: 'cycles', fa: 'چرخه' },
@@ -21,17 +25,23 @@
     rb_l2: { en: '2. State: when every sensor is white the sensors alone cannot tell "gap" from "I lost the line". A variable remembering the last reading solves both.', fa: '۲. حالت: وقتی همهٔ سنسورها سفیدند، فقط با سنسور نمی‌شود «شکاف» را از «خط را گم کردم» تشخیص داد. یک متغیر که آخرین خواندن را به یاد دارد هر دو را حل می‌کند.' },
     rb_l3: { en: '3. Bang-bang control: motors are only on or off, so the robot wiggles along the line. A proper PID with PWM is the next level.', fa: '۳. کنترل روشن/خاموش: موتورها فقط روشن یا خاموش‌اند پس ربات روی خط تکان می‌خورد. PID واقعی با PWM مرحلهٔ بعدی است.' },
     rb_l5: { en: '5. PWM (pulse-width modulation) is how a microcontroller makes an "analog" speed from an on/off pin: switch it fast, and the motor feels the average. 50 % on = half speed. Your loop is the timer here: count passes, compare with a duty value, set the bit. A bigger period gives more speed levels but a slower reaction.', fa: '۵. PWM (مدولاسیون پهنای پالس) راهی است که میکروکنترلر از یک پایهٔ روشن/خاموش سرعت «آنالوگ» می‌سازد: سریع قطع و وصلش کن تا موتور میانگین را حس کند. ۵۰ درصد روشن یعنی نصف سرعت. این‌جا حلقهٔ خودت تایمر است: گذرها را بشمار، با یک مقدار روشنی مقایسه کن و بیت را بگذار. دورهٔ بزرگ‌تر سطح سرعت بیشتر ولی واکنش کندتر می‌دهد.' },
+    rb_l6: { en: '6. Counting: a bar is an EVENT, not a state. Count the moment the reading changes from "not 7" to 7 (keep a flag for the previous reading), otherwise one bar is counted hundreds of times. Counters and flags are the memory of a state machine.', fa: '۶. شمارش: نوار یک «رویداد» است، نه یک «حالت». لحظه‌ای را بشمار که خواندن از «غیر ۷» به ۷ می‌رود (یک پرچم برای خواندن قبلی نگه دار)، وگرنه یک نوار صدها بار شمرده می‌شود. شمارنده و پرچم حافظهٔ یک ماشین حالت‌اند.' },
+    rb_l7: { en: '7. Proportional control: instead of "left or right", keep a number for how far off the line you are and correct by an amount that grows with it. With PWM the two wheels can have any speed, so the robot steers smoothly: P control, the first letter of PID. Too weak and you lose the line, too strong and you oscillate.', fa: '۷. کنترل تناسبی: به‌جای «چپ یا راست»، یک عدد برای اینکه چقدر از خط دوری نگه دار و اصلاح را متناسب با آن بزرگ کن. با PWM هر دو چرخ هر سرعتی می‌توانند داشته باشند و ربات نرم هدایت می‌شود: کنترل P، حرف اول PID. ضعیف باشد خط را گم می‌کنی و قوی باشد نوسان می‌کند.' },
     rb_duty: { en: 'wheel speed L/R', fa: 'سرعت چرخ‌ها چپ/راست' },
     rb_l4: { en: '4. Simplified: flat 2D physics, no wheel slip, no battery; PWM is only simulated in the PWM missions (R6, R7), where each motor bit is averaged over the 10 ms step; no PWM. Real competition robots add all of these.', fa: '۴. ساده‌شده: فیزیک دو‌بعدی تخت، بدون لغزش چرخ، باتری و PWM. ربات‌های مسابقهٔ واقعی همهٔ این‌ها را دارند.' }
   });
   var S = null, timer = null;
-  function sv() { var a = App.save.robot = App.save.robot || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = R.TASKS[0].id; if (!a.arch) a.arch = 'avr'; return a; }
+  function sv() { var a = App.save.robot = App.save.robot || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = R.TASKS[0].id; if (!a.arch) a.arch = 'avr'; if (a.lang !== 'c' && a.lang !== 'py') a.lang = 'asm'; return a; }
   function task() { var id = sv().task; return R.TASKS.filter(function (x) { return x.id === id; })[0] || R.TASKS[0]; }
-  function key() { return sv().arch + task().id; }
+  function key() { return sv().arch + task().id; }                                  // stars: one per chip and track, whatever the language
+  function srcKey() { var a = sv(); return a.arch + (a.lang === 'c' ? 'c' : a.lang === 'py' ? 'p' : '') + task().id; }   // the source text is kept per language
+  function hlSkeleton() { var a = sv(); return a.lang === 'c' ? '// sensors: PINB (bit0 left, bit1 centre, bit2 right)   motors: PORTB = m (bit0 left fwd, bit1 right fwd)\nvoid main() {\n  while (1) {\n    PORTB = 3;   // both motors forward\n  }\n}\n' : '# sensors: read() (bit0 left, bit1 centre, bit2 right)   motors: write(m) (bit0 left fwd, bit1 right fwd)\nwhile True:\n    write(3)   # both motors forward\n'; }
   function skeleton() { return sv().arch === 'avr' ? '; AVR: in r16, PINB  (sensors)   out PORTB, r17  (motors)   sleep = stop\nloop:\n  in r16, PINB\n  ldi r17, 3\n  out PORTB, r17\n  rjmp loop\n' : '@ ARM: swi 2 (sensors -> r0)   swi 1 (motors <- r0)   swi 0 = stop\nloop:\n  swi 2\n  mov r0, #3\n  swi 1\n  b loop\n'; }
   function stop() { if (timer) { clearInterval(timer); timer = null; } if (S) S.playing = false; }
   function compile() {
-    stop(); S.err = null; S.snaps = []; S.sim = null; var a = sv(), asm = R.compile(a.arch, S.ta.value);
+    stop(); S.err = null; S.snaps = []; S.sim = null; var a = sv(), tr = R.toAsm(a.arch, a.lang, S.ta.value), asm;
+    if (!tr.ok) { S.err = tr.errors; return; }
+    asm = R.compile(a.arch, tr.asm);
     if (!asm.ok) { S.err = asm.errors; return; }
     S.sim = new R.Sim(a.arch, asm, R.build(a.task), 6000); S.bytes = a.arch === 'avr' ? asm.size * 2 : asm.size;
   }
@@ -70,7 +80,7 @@
   function bits(v, n) { var o = ''; for (var i = n - 1; i >= 0; i--) o += (v >> i) & 1; return o; }
   function info() {
     var s = S.sim, box = h('div');
-    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-rb-err': '1', text: t('rb_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
+    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-rb-err': '1', text: t('rb_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') }));
     if (s) {
       box.appendChild(h('div', { class: 'dim', 'data-rb-ticks': s.ticks, 'data-rb-status': s.status, style: 'unicode-bidi:plaintext;text-align:start', text: t('rb_stat') + ' ' + (s.ticks / 100).toFixed(2) + ' s · ' + t('rb_sens') + ' ' + bits(s.sens, 3) + ' · ' + t('rb_mot') + ' ' + bits(s.cmd, 4) + ' · ' + t('rb_cyc') + ' ' + s.m.cycles + (s.track.pwm ? ' · ' + t('rb_duty') + ' ' + Math.round((s.duty[0] - s.duty[2]) * 100) + '% / ' + Math.round((s.duty[1] - s.duty[3]) * 100) + '%' : '') }));
       if (s.status === 'finish') box.appendChild(h('div', { class: 'msg ok', text: '🏁 ' + t('rb_finish') }));
@@ -80,7 +90,7 @@
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-rb-jerr': '1', text: t('rb_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-rb-jerr': '1', text: t('rb_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') })); return box; }
     r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.status === 'finish' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.status === 'finish' ? (x.ticks / 100).toFixed(2) + ' s' : x.msg) })); });
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-rb-stars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + t('rb_par') + ' ' + (r.par.ticks / 100).toFixed(2) + ' s · ' + r.bytes + ' B' }));
     box.appendChild(h('div', { class: 'dim', text: t('rb_stars') })); return box;
@@ -91,23 +101,25 @@
     main.appendChild(h('div', { class: 'msg', text: t('rb_intro') }));
     var selT = h('select', { 'data-rb-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('robot'); } }, R.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] }); }));
     var selA = h('select', { 'data-rb-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('robot'); } }, [['avr', 'AVR'], ['arm', 'ARM']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
-    S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[key()] != null ? a.src[key()] : skeleton();
-    S.ta.addEventListener('input', function () { a.src[key()] = S.ta.value; App.persist(); });
+    S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[srcKey()] != null ? a.src[srcKey()] : (a.lang === 'asm' ? skeleton() : hlSkeleton());
+    S.ta.addEventListener('input', function () { a.src[srcKey()] = S.ta.value; App.persist(); });
     S.cv = h('canvas', { width: 640, height: 360, class: 'arcv', 'data-rb-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Top view of the track and the robot' : 'نمای از بالای مسیر و ربات') }); S.info = h('div'); S.jbox = App.live(h('div'));
     S.btnBack = h('button', { 'data-rb-back': '1', text: t('rb_back'), onclick: function () { stop(); if (S.sim) { var cur = S.sim.ticks, sn; while (S.snaps.length) { sn = S.snaps.pop(); if (sn.ticks < cur || !S.snaps.length) { S.sim.restore(sn); break; } } } refresh(); } });
     S.btnPlay = h('button', { 'data-rb-play': '1', onclick: function () { if (S.playing) { stop(); refresh(); return; } if (!S.sim) compile(); if (!S.sim) { refresh(); return; } S.playing = true; timer = setInterval(function () { if (!S.cv.isConnected) { stop(); return; } tick(5); if (S.sim.status !== 'run') stop(); refresh(); }, 50); refresh(); } });
-    var bAsm = h('button', { class: 'primary', 'data-rb-asm': '1', text: t('rb_asm'), onclick: function () { compile(); refresh(); } });
+    var selL = h('select', { 'data-rb-lang': '1', 'aria-label': t('rb_lang'), onchange: function (e) { a.lang = e.target.value; App.persist(); App.setTab('robot'); } }, [['asm', t('rb_l_asm')], ['c', 'C'], ['py', t('rb_l_py')]].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.lang, text: x[1] }); }));
+    var bEx = a.lang === 'asm' ? null : h('button', { 'data-rb-ex': '1', text: t('rb_ex'), onclick: function () { S.ta.value = R.exampleFor(a.lang, task().id); a.src[srcKey()] = S.ta.value; App.persist(); compile(); refresh(); } });
+    var bAsm = h('button', { class: 'primary', 'data-rb-asm': '1', text: a.lang === 'asm' ? t('rb_asm') : t('rb_comp'), onclick: function () { compile(); refresh(); } });
     var bStep = h('button', { 'data-rb-step': '1', text: t('rb_step'), onclick: function () { stop(); if (!S.sim) compile(); tick(1); refresh(); } });
     var bStep2 = h('button', { 'data-rb-step50': '1', text: t('rb_step10'), onclick: function () { stop(); if (!S.sim) compile(); tick(50); refresh(); } });
     var bJ = h('button', { class: 'primary', 'data-rb-judge': '1', text: t('rb_judge'), onclick: function () {
-      S.res = R.judge(a.arch, task(), S.ta.value);
+      S.res = R.judge(a.arch, task(), S.ta.value, a.lang);
       if (S.res.stage === 'run') { var n = S.res.stars.filter(Boolean).length, k = key(), old = a.stars[k] || 0; if (n > old) a.stars[k] = n; App.persist(); App.won(n, old); } refresh(); } });
     var total = R.TASKS.reduce(function (s, x) { return s + (a.stars[a.arch + x.id] || 0); }, 0);
-    var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('rb_task') + ' ', selT), h('label', null, t('rb_arch') + ' ', selA), h('span', { class: 'dim', 'data-rb-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + R.TASKS.length * 3 })),
-      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bJ), h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('rb_io') }), S.jbox);
+    var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('rb_task') + ' ', selT), h('label', null, t('rb_arch') + ' ', selA), h('label', null, t('rb_lang') + ' ', selL), h('span', { class: 'dim', 'data-rb-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + R.TASKS.length * 3 })),
+      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bEx, bJ), h('p', { class: 'dim', style: a.lang === 'asm' ? 'direction:ltr;text-align:left' : 'unicode-bidi:plaintext;text-align:start', text: a.lang === 'asm' ? t('rb_io') : t(a.lang === 'c' ? 'rb_io_c' : 'rb_io_py') }), S.jbox);
     var right = h('div', { class: 'panel' }, S.cv, h('div', { class: 'row wrap' }, bStep, bStep2, S.btnBack, S.btnPlay), S.info);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
-    var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('rb_learn') })); ['rb_l1', 'rb_l2', 'rb_l3', 'rb_l4', 'rb_l5'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
+    var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('rb_learn') })); ['rb_l1', 'rb_l2', 'rb_l3', 'rb_l4', 'rb_l5', 'rb_l6', 'rb_l7'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     main.appendChild(learn); compile(); refresh();
   }
   App.robotLab = { mount: mount };

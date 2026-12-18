@@ -404,7 +404,7 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
 </head>
 <body>
 <div id="app"></div>
-<script>window.APP_INFO = {"name":"CPU Forge","version":"2.52.0","author":"MyRoboSoft","url":"https://github.com/myrobosoft/cpuforge"};</script>
+<script>window.APP_INFO = {"name":"CPU Forge","version":"2.55.0","author":"MyRoboSoft","url":"https://github.com/myrobosoft/cpuforge"};</script>
 <noscript>This game needs JavaScript. / این بازی به جاوااسکریپت نیاز دارد.</noscript>
 <script>
 /* ---- logic.js ---- */
@@ -7514,6 +7514,62 @@ lose:
 
 </script>
 <script>
+/* ---- langcmp.js ---- */
+/*
+ * langcmp.js — v2.53: "assembly vs C vs Python" for one Machines task on one chip. No DOM.
+ *   LangCmp.compare(task, arch, { Machines, Cc, Py }) -> rows [{ lang:'asm'|'c'|'py', ok, correct, lines, bytes, cycles, stars, source, asm, error }]
+ * Every row is the REFERENCE program of that language run through the same hidden tests, so the numbers are comparable.
+ *   LangCmp.mine(src, lang, task, arch, mods) -> one more row for the learner's own program in any of the three languages.
+ *   LangCmp.insight(rows) -> { lines, bytes, cycles } ratios of C and Python against the assembly reference (null when a row failed).
+ */
+(function (root, factory) {
+  var isNode = typeof module === 'object' && module.exports;
+  var api = factory();
+  if (isNode) module.exports = api; else root.LangCmp = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  function countLines(src, lang) { // lines that carry code: no blanks, no whole-line comments
+    var mark = lang === 'asm' ? null : lang === 'py' ? '#' : '//';
+    return String(src).split('\n').filter(function (l) {
+      var s = l.trim(); if (!s) return false;
+      if (lang === 'asm') return s.charAt(0) !== ';' && s.charAt(0) !== '@';
+      return s.indexOf(mark) !== 0 && s !== '{' && s !== '}';
+    }).length;
+  }
+  function row(lang, src, task, arch, M) {
+    var out = { lang: lang, source: src, ok: false, correct: false, lines: countLines(src, lang), bytes: null, cycles: null, stars: 0, asm: null, error: null };
+    var asm = src;
+    if (lang !== 'asm') {
+      var H = lang === 'c' ? M.Cc : M.Py; if (!H) { out.error = 'missing'; return out; }
+      var c = H.compile(src, arch); if (!c.ok) { out.error = H.describe(c.errors[0], 'en'); out.errorLine = c.errors[0].line; return out; }
+      asm = c.asm; out.asm = asm;
+    }
+    var r = M.Machines.judge(arch, task, asm);
+    if (r.stage !== 'run') { out.error = (r.errors && r.errors[0] && (r.errors[0].en || r.errors[0].code)) || 'error'; return out; }
+    out.ok = true; out.correct = !!(r.stars && r.stars[0]); out.bytes = r.bytes; out.cycles = r.worst; out.stars = (r.stars || []).filter(Boolean).length;
+    return out;
+  }
+  function compare(task, arch, M) {
+    var rows = [row('asm', task.ref[arch], task, arch, M)];
+    if (M.Cc && M.Cc.REF_C[task.id]) rows.push(row('c', M.Cc.REF_C[task.id], task, arch, M));
+    if (M.Py && M.Py.REF_PY[task.id]) rows.push(row('py', M.Py.REF_PY[task.id], task, arch, M));
+    return rows;
+  }
+  function mine(src, lang, task, arch, M) { var r = row(lang, src, task, arch, M); r.mine = true; return r; }
+  function ratio(a, b) { return a && b ? Math.round(b / a * 100) / 100 : null; }
+  function insight(rows) {
+    var base = rows.filter(function (r) { return r.lang === 'asm' && r.ok && r.correct; })[0], out = {};
+    ['c', 'py'].forEach(function (l) {
+      var r = rows.filter(function (x) { return x.lang === l && !x.mine; })[0];
+      out[l] = base && r && r.ok && r.correct ? { lines: ratio(base.lines, r.lines), bytes: ratio(base.bytes, r.bytes), cycles: ratio(base.cycles, r.cycles) } : null;
+    });
+    return out;
+  }
+  return { compare: compare, mine: mine, insight: insight, countLines: countLines };
+});
+
+</script>
+<script>
 /* ---- machines.js ---- */
 /*
  * machines.js — the "Machines" tasks: the SAME small problems solved on AVR (8-bit RISC micro), ARM (32-bit RISC)
@@ -8056,6 +8112,318 @@ lose:
 
 </script>
 <script>
+/* ---- robothl.js ---- */
+/*
+ * robothl.js — v2.55: reference programs for the line-following robot in C and in the Python subset. No DOM.
+ * Sensors: PINB / read() (bit0 left, bit1 centre, bit2 right, 1 = black).  Motors: PORTB = m / write(m) (bit0 left fwd, bit1 right fwd).
+ * "_" is the plain line follower (remembers the last side it saw the line on); the others are the examples of the
+ * PWM and the high-level tracks (R6, R7, R7b, R8, R9). Each one is also the reference whose time sets the par of a track
+ * that has no hand-written assembly reference (R7b, R8, R9: robot.js compiles the C one for the chip).
+ */
+(function (root, factory) {
+  var api = factory(); if (typeof module === 'object' && module.exports) module.exports = api; else root.RobotHL = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  function J(a) { return a.join('\n') + '\n'; }
+  var C = {}, PY = {};
+
+  C._ = J([
+    'uint8_t last = 0;   // last non-zero sensor reading',
+    'void main() {',
+    '  while (1) {',
+    '    uint8_t s = PINB, m;   // bit0 left, bit1 centre, bit2 right',
+    '    if (s == 7) { PORTB = 0; return; }   // finish bar',
+    '    if (s == 0) {          // line lost: straight (a dashed gap) unless last seen on a side',
+    '      m = 3;',
+    '      if (last == 1 || last == 3) m = 6;   // pivot left',
+    '      if (last == 4 || last == 6) m = 9;   // pivot right',
+    '    } else {',
+    '      last = s;',
+    '      m = 3;',
+    '      if (s == 1 || s == 3) m = 2;   // line on the left: only the right motor',
+    '      if (s == 4 || s == 6) m = 1;   // line on the right: only the left motor',
+    '    }',
+    '    PORTB = m;',
+    '  }',
+    '}'
+  ]);
+  PY._ = J([
+    'last = 0   # last non-zero sensor reading',
+    'while True:',
+    '    s = read()   # bit0 left, bit1 centre, bit2 right',
+    '    if s == 7:   # finish bar',
+    '        write(0)',
+    '        break',
+    '    if s == 0:   # line lost: straight (a dashed gap) unless last seen on a side',
+    '        m = 3',
+    '        if last == 1 or last == 3:',
+    '            m = 6   # pivot left',
+    '        if last == 4 or last == 6:',
+    '            m = 9   # pivot right',
+    '    else:',
+    '        last = s',
+    '        m = 3',
+    '        if s == 1 or s == 3:',
+    '            m = 2   # line on the left: only the right motor',
+    '        if s == 4 or s == 6:',
+    '            m = 1   # line on the right: only the left motor',
+    '    write(m)'
+  ]);
+
+  // R6: the plain follower, but the wheels only run half of the time (software PWM, 50 % duty = half speed)
+  C.R6 = J([
+    'uint8_t last = 0, t = 0;   // t counts 0..7; the wheels run only while t < 4 (50 % duty)',
+    'void main() {',
+    '  while (1) {',
+    '    uint8_t s = PINB, m;',
+    '    if (s == 7) { PORTB = 0; return; }',
+    '    if (s == 0) {',
+    '      m = 3;',
+    '      if (last == 1 || last == 3) m = 6;',
+    '      if (last == 4 || last == 6) m = 9;',
+    '    } else {',
+    '      last = s;',
+    '      m = 3;',
+    '      if (s == 1 || s == 3) m = 2;',
+    '      if (s == 4 || s == 6) m = 1;',
+    '    }',
+    '    if (t >= 4) m = 0;   // PWM: motors off for the second half of every period',
+    '    PORTB = m;',
+    '    t = (t + 1) & 7;',
+    '  }',
+    '}'
+  ]);
+  PY.R6 = J([
+    'last = 0',
+    't = 0   # counts 0..7; the wheels run only while t < 4 (50 % duty)',
+    'while True:',
+    '    s = read()',
+    '    if s == 7:',
+    '        write(0)',
+    '        break',
+    '    if s == 0:',
+    '        m = 3',
+    '        if last == 1 or last == 3:',
+    '            m = 6',
+    '        if last == 4 or last == 6:',
+    '            m = 9',
+    '    else:',
+    '        last = s',
+    '        m = 3',
+    '        if s == 1 or s == 3:',
+    '            m = 2',
+    '        if s == 4 or s == 6:',
+    '            m = 1',
+    '    if t >= 4:',
+    '        m = 0   # PWM: motors off for the second half of every period',
+    '    write(m)',
+    '    t = (t + 1) & 7'
+  ]);
+
+  // proportional steering with PWM: k is the steering state (centre = mid), the correction slows the inner wheel by (k - mid)/per
+  function pctrl(per, lo, hi, lang) {
+    var mid = per / 2, mask = per - 1;
+    if (lang === 'c') return J([
+      'uint8_t k = ' + mid + ', t = 0, dl = ' + per + ', dr = ' + per + ';   // k: steering state (' + mid + ' = straight), t: PWM step',
+      'void main() {',
+      '  while (1) {',
+      '    uint8_t v = PINB, m = 0;',
+      '    if (v == 7) { PORTB = 0; return; }',
+      '    if (t == 0) {                       // update the controller once per PWM period',
+      '      if (v == 4 || v == 6) { if (k < ' + hi + ') k++; }          // line on the right: steer right',
+      '      else if (v == 1 || v == 3) { if (k > ' + lo + ') k--; }     // line on the left: steer left',
+      '      else if (v == 2) { if (k > ' + mid + ') k--; else if (k < ' + mid + ') k++; }   // centred: relax',
+      '      dl = ' + per + '; dr = ' + per + ';',
+      '      if (k > ' + mid + ') dr = ' + per + ' - (k - ' + mid + ');   // slow the inner wheel: P control',
+      '      if (k < ' + mid + ') dl = ' + per + ' - (' + mid + ' - k);',
+      '    }',
+      '    if (t < dl) m = 1;                  // software PWM: a wheel runs while t < its duty',
+      '    if (t < dr) m |= 2;',
+      '    PORTB = m;',
+      '    t = (t + 1) & ' + mask + ';',
+      '  }',
+      '}'
+    ]);
+    return J([
+      'k = ' + mid + '   # steering state (' + mid + ' = straight)',
+      't = 0   # PWM step',
+      'dl = ' + per,
+      'dr = ' + per,
+      'while True:',
+      '    v = read()',
+      '    if v == 7:',
+      '        write(0)',
+      '        break',
+      '    if t == 0:   # update the controller once per PWM period',
+      '        if v == 4 or v == 6:',
+      '            if k < ' + hi + ':',
+      '                k += 1   # line on the right: steer right',
+      '        elif v == 1 or v == 3:',
+      '            if k > ' + lo + ':',
+      '                k -= 1   # line on the left: steer left',
+      '        elif v == 2:',
+      '            if k > ' + mid + ':',
+      '                k -= 1   # centred: relax',
+      '            elif k < ' + mid + ':',
+      '                k += 1',
+      '        dl = ' + per,
+      '        dr = ' + per,
+      '        if k > ' + mid + ':',
+      '            dr = ' + per + ' - (k - ' + mid + ')   # slow the inner wheel: P control',
+      '        if k < ' + mid + ':',
+      '            dl = ' + per + ' - (' + mid + ' - k)',
+      '    m = 0',
+      '    if t < dl:',
+      '        m = 1   # software PWM: a wheel runs while t < its duty',
+      '    if t < dr:',
+      '        m |= 2',
+      '    write(m)',
+      '    t = (t + 1) & ' + mask
+    ]);
+  }
+  C.R7 = pctrl(8, 1, 7, 'c');    PY.R7 = pctrl(8, 1, 7, 'py');
+  C.R7b = pctrl(16, 4, 12, 'c'); PY.R7b = pctrl(16, 4, 12, 'py');
+
+  // R8: count the bars (rising edges of "all three sensors black"); the third one is the finish
+  C.R8 = J([
+    'uint8_t n = 0, was = 0, last = 0;   // n: bars counted, was: the previous reading was a bar',
+    'void main() {',
+    '  while (1) {',
+    '    uint8_t s = PINB, m;',
+    '    if (s == 7) {',
+    '      if (!was) { n++; was = 1; }   // a new bar: count it once, not on every reading',
+    '      if (n == 3) { PORTB = 0; return; }   // the third bar is the finish',
+    '      m = 3;                          // the first two: just drive over them',
+    '    } else {',
+    '      was = 0;',
+    '      if (s == 0) {',
+    '        m = 3;',
+    '        if (last == 1 || last == 3) m = 6;',
+    '        if (last == 4 || last == 6) m = 9;',
+    '      } else {',
+    '        last = s;',
+    '        m = 3;',
+    '        if (s == 1 || s == 3) m = 2;',
+    '        if (s == 4 || s == 6) m = 1;',
+    '      }',
+    '    }',
+    '    PORTB = m;',
+    '  }',
+    '}'
+  ]);
+  PY.R8 = J([
+    'n = 0      # bars counted',
+    'was = 0    # the previous reading was a bar',
+    'last = 0',
+    'while True:',
+    '    s = read()',
+    '    if s == 7:',
+    '        if was == 0:',
+    '            n += 1   # a new bar: count it once, not on every reading',
+    '            was = 1',
+    '        if n == 3:',
+    '            write(0)   # the third bar is the finish',
+    '            break',
+    '        m = 3   # the first two: just drive over them',
+    '    else:',
+    '        was = 0',
+    '        if s == 0:',
+    '            m = 3',
+    '            if last == 1 or last == 3:',
+    '                m = 6',
+    '            if last == 4 or last == 6:',
+    '                m = 9',
+    '        else:',
+    '            last = s',
+    '            m = 3',
+    '            if s == 1 or s == 3:',
+    '                m = 2',
+    '            if s == 4 or s == 6:',
+    '                m = 1',
+    '    write(m)'
+  ]);
+
+  // R9: bar 1 starts the school zone (slow: duty 3/8), bar 2 ends it (full speed), bar 3 is the finish
+  C.R9 = J([
+    'uint8_t n = 0, was = 0, last = 0, t = 0, d = 8;   // d: duty of the wheels in eighths (8 = full speed)',
+    'void main() {',
+    '  while (1) {',
+    '    uint8_t s = PINB, m;',
+    '    if (s == 7) {',
+    '      if (!was) {',
+    '        n++; was = 1;',
+    '        if (n == 1) d = 3;   // bar 1: the zone starts, slow down',
+    '        if (n == 2) d = 8;   // bar 2: the zone is over, full speed',
+    '      }',
+    '      if (n == 3) { PORTB = 0; return; }',
+    '      m = 3;',
+    '    } else {',
+    '      was = 0;',
+    '      if (s == 0) {',
+    '        m = 3;',
+    '        if (last == 1 || last == 3) m = 6;',
+    '        if (last == 4 || last == 6) m = 9;',
+    '      } else {',
+    '        last = s;',
+    '        m = 3;',
+    '        if (s == 1 || s == 3) m = 2;',
+    '        if (s == 4 || s == 6) m = 1;',
+    '      }',
+    '    }',
+    '    if (t >= d) m = 0;   // software PWM: the wheels run only while t < d',
+    '    PORTB = m;',
+    '    t = (t + 1) & 7;',
+    '  }',
+    '}'
+  ]);
+  PY.R9 = J([
+    'n = 0      # bars counted',
+    'was = 0    # the previous reading was a bar',
+    'last = 0',
+    't = 0',
+    'd = 8      # duty of the wheels in eighths (8 = full speed)',
+    'while True:',
+    '    s = read()',
+    '    if s == 7:',
+    '        if was == 0:',
+    '            n += 1',
+    '            was = 1',
+    '            if n == 1:',
+    '                d = 3   # bar 1: the zone starts, slow down',
+    '            if n == 2:',
+    '                d = 8   # bar 2: the zone is over, full speed',
+    '        if n == 3:',
+    '            write(0)',
+    '            break',
+    '        m = 3',
+    '    else:',
+    '        was = 0',
+    '        if s == 0:',
+    '            m = 3',
+    '            if last == 1 or last == 3:',
+    '                m = 6',
+    '            if last == 4 or last == 6:',
+    '                m = 9',
+    '        else:',
+    '            last = s',
+    '            m = 3',
+    '            if s == 1 or s == 3:',
+    '                m = 2',
+    '            if s == 4 or s == 6:',
+    '                m = 1',
+    '    if t >= d:',
+    '        m = 0   # software PWM: the wheels run only while t < d',
+    '    write(m)',
+    '    t = (t + 1) & 7'
+  ]);
+
+  // the example for a track: the task-specific one when there is one, else the plain follower
+  function exampleFor(lang, id) { var set = lang === 'py' ? PY : C; return set[id] || set._; }
+  return { c: C, py: PY, exampleFor: exampleFor };
+});
+
+</script>
+<script>
 /* ---- robot.js ---- */
 /*
  * robot.js — a line-following robot driven by YOUR AVR or ARM program. No DOM.
@@ -8065,9 +8433,9 @@ lose:
  */
 (function (root, factory) {
   var isNode = typeof module === 'object' && module.exports;
-  var api = factory(isNode ? require('./avr.js') : root.Avr, isNode ? require('./arm.js') : root.Arm);
+  var api = factory(isNode ? require('./avr.js') : root.Avr, isNode ? require('./arm.js') : root.Arm, isNode ? require('./cc.js') : root.Cc, isNode ? require('./py.js') : root.Py, isNode ? require('./robothl.js') : root.RobotHL);
   if (isNode) module.exports = api; else root.Robot = api;
-})(typeof self !== 'undefined' ? self : this, function (AVR, ARM) {
+})(typeof self !== 'undefined' ? self : this, function (AVR, ARM, CC, PY, HL) {
   'use strict';
   var CPT = 1000, SPEED = 1.0, WIDTH = 100, SENS_FWD = 50, SENS_LAT = 35, LINE_HALF = 11, LOST_DIST = 150, ZONE = 120;
   function L2(en, fa) { return { en: en, fa: fa }; }
@@ -8077,23 +8445,28 @@ lose:
   function straight(x0, y0, x1, y1) { return [[x0, y0], [x1, y1]]; }
   function barAt(x, y, th) { return { cx: x, cy: y, th: th, len: 50, wid: 140 }; }
   function build(id, variant) {
-    var paths, start, end, endTh = 0, i, pts;
+    var paths, start, end, endTh = 0, i, pts, extra = [];
     if (id === 'R1') { paths = [[[0, 0], [600, 0], [900, 150], [1500, 150]]]; start = { x: 0, y: 0, th: 0 }; end = [1500, 150]; }
     else if (id === 'R2') { paths = [[[0, 0], [400, 0], [400, 300], [800, 300], [800, 0], [1200, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1200, 0]; }
     else if (id === 'R3') { pts = []; for (i = 0; i <= 1500; i += 25) pts.push([i, Math.round(70 * Math.sin(i / 140) * 10) / 10]); paths = [pts]; start = { x: 0, y: 0, th: Math.atan(0.5) }; end = pts[pts.length - 1]; endTh = Math.atan2(pts[pts.length - 1][1] - pts[pts.length - 2][1], 25); }
     else if (id === 'R4') { paths = [[[0, 0], [300, 0]], [[380, 0], [600, 0]], [[680, 0], [900, 0]], [[980, 0], [1400, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1400, 0]; }
     else if (id === 'R6') { paths = [[[0, 0], [600, 0], [900, 150], [1500, 150]]]; start = { x: 0, y: 0, th: 0 }; end = [1500, 150]; }
     else if (id === 'R7') { pts = []; for (i = 0; i <= 2400; i += 25) pts.push([i, Math.round(90 * Math.sin(i / 143) * 10) / 10]); paths = [pts]; start = { x: 0, y: 0, th: Math.atan(90 / 143) }; end = pts[pts.length - 1]; endTh = Math.atan2(pts[pts.length - 1][1] - pts[pts.length - 2][1], 25); }
+    else if (id === 'R7b') { pts = []; for (i = 0; i <= 2700; i += 25) pts.push([i, Math.round(80 * Math.sin(i / 170) * 10) / 10]); paths = [pts]; start = { x: 0, y: 0, th: Math.atan(80 / 170) }; end = pts[pts.length - 1]; endTh = Math.atan2(pts[pts.length - 1][1] - pts[pts.length - 2][1], 25); }
+    else if (id === 'R8') { paths = [[[0, 0], [1700, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1700, 0]; extra = [barAt(500, 0, 0), barAt(1100, 0, 0)]; }
+    else if (id === 'R9') { paths = [[[0, 0], [2200, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [2200, 0]; extra = [barAt(600, 0, 0), barAt(1300, 0, 0)]; }
     else if (id === 'R1b') { paths = [[[0, 0], [400, 0], [700, 200], [1000, 200], [1300, 0], [1700, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1700, 0]; }
     else if (id === 'R2b') { paths = [[[0, 0], [400, 0], [400, 250], [800, 250], [800, 500], [1200, 500]]]; start = { x: 0, y: 0, th: 0 }; end = [1200, 500]; }
     else if (id === 'R4b') { paths = [[[0, 0], [250, 0]], [[400, 0], [650, 0]], [[800, 0], [1050, 0]], [[1200, 0], [1500, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1500, 0]; }
     else if (id === 'R5b') { pts = [[0, 0], [600, 0]]; for (i = 1; i <= 24; i++) { var an = -Math.PI / 2 + Math.PI * i / 24; pts.push([Math.round(600 + 150 * Math.cos(an)), Math.round(150 + 150 * Math.sin(an))]); } pts.push([0, 300]); paths = [pts]; start = { x: 0, y: 0, th: 0 }; end = [0, 300]; endTh = Math.PI; }
     else { paths = [[[0, 0], [200, 0]], [[280, 0], [500, 0], [500, 250], [900, 250], [900, 100], [1300, 100], [1300, -200], [1700, -200]]]; start = { x: 0, y: 0, th: 0 }; end = [1700, -200]; endTh = 0; }
-    var tr = { id: id, paths: paths, start: start, end: end, bars: [barAt(end[0], end[1], endTh)] };
-    if (id === 'R6' || id === 'R7') tr.pwm = true; if (id === 'R6') tr.vmax = 0.56; if (id === 'R7') tr.wmax = 0.006;
+    var tr = { id: id, paths: paths, start: start, end: end, bars: extra.concat([barAt(end[0], end[1], endTh)]) };
+    if (id === 'R6' || id === 'R7' || id === 'R7b' || id === 'R9') tr.pwm = true; if (id === 'R6') tr.vmax = 0.56; if (id === 'R7') tr.wmax = 0.006; if (id === 'R7b') tr.wmax = 0.004;
+    // R9: a speed limit between the first and the second bar (from the moment the sensors reach one until they reach the other: 50 mm ahead of the robot, half a bar = 25 mm)
+    if (id === 'R9') tr.vzones = [{ x0: extra[0].cx - 70, x1: extra[1].cx - 80, vmax: 0.45 }];
     if (variant === 'mirror') {
       tr.paths = paths.map(function (p) { return p.map(function (q) { return [q[0], -q[1]]; }); }); tr.start = { x: start.x, y: -start.y, th: -start.th };
-      tr.end = [end[0], -end[1]]; tr.bars = [barAt(end[0], -end[1], -endTh)]; tr.mirror = true;
+      tr.end = [end[0], -end[1]]; tr.bars = tr.bars.map(function (b) { return barAt(b.cx, -b.cy, -b.th); }); tr.mirror = true;
     }
     return tr;
   }
@@ -8130,7 +8503,9 @@ lose:
     if (this.track.pwm) for (b = 0; b < 4; b++) { d[b] = Math.min(1, this.acc[b] / el); if (this.acc[b] > 0) idle = false; this.acc[b] = 0; }
     else { for (b = 0; b < 4; b++) { d[b] = this.cmd >> b & 1; this.acc[b] = 0; } idle = this.cmd === 0; }   // classic missions: the last value written counts
     var vl = d[0] - d[2], vr = d[1] - d[3], v = (vl + vr) / 2 * SPEED, w = (vr - vl) * SPEED / WIDTH;
-    if (this.track.vmax && !this.m.halted && Math.abs(v) > this.track.vmax) { this.status = 'speeding'; this.msg = 'over the speed limit (' + Math.abs(v).toFixed(2) + ' mm/tick)'; return this.status; }
+    var vlim = this.track.vmax || 0, zs = this.track.vzones, zi;
+    if (zs) for (zi = 0; zi < zs.length; zi++) if (this.x >= zs[zi].x0 && this.x < zs[zi].x1) vlim = zs[zi].vmax;
+    if (vlim && !this.m.halted && Math.abs(v) > vlim) { this.status = 'speeding'; this.msg = 'over the speed limit (' + Math.abs(v).toFixed(2) + ' mm/tick, limit ' + vlim + ')'; return this.status; }
     if (this.track.wmax && !this.m.halted && Math.abs(w) > this.track.wmax) { this.status = 'jerky'; this.msg = 'turned too sharply: the cup spilled (' + Math.abs(w).toFixed(4) + ' rad/tick)'; return this.status; }
     this.x += v * Math.cos(this.th); this.y += v * Math.sin(this.th); this.th += w; this.ticks++;
     if (this.ticks % 4 === 0) this.trail.push([this.x, this.y]);
@@ -8138,13 +8513,25 @@ lose:
     if (dEnd < ZONE && idle) { if (++this.still >= 20) { this.status = 'finish'; return this.status; } } else this.still = 0;
     var dl = distLine(this.track, this.x, this.y); if (dl > this.maxDev) this.maxDev = dl;
     if (dl > (this.track.lane || LOST_DIST) && !this.barNear()) { this.status = 'lost'; this.msg = dEnd < 400 && this.ticks > 100 ? 'overshot the finish bar' : 'left the track'; return this.status; }
-    if (this.ticks >= this.limit) { this.status = 'timeout'; this.msg = 'too slow / never finished'; }
+    if (this.ticks >= this.limit) { this.status = 'timeout'; this.msg = this.cmd === 0 ? 'stopped before the finish' : 'too slow / never finished'; }
     return this.status;
   };
   Sim.prototype.barNear = function () { return false; };
   Sim.prototype.snapshot = function () { return { m: this.m.snapshot(), x: this.x, y: this.y, th: this.th, cmd: this.cmd, md: this.maxDev, acc: this.acc.slice(), lc: this.lastCyc, duty: this.duty.slice(), ticks: this.ticks, status: this.status, msg: this.msg, still: this.still, tl: this.trail.length, sens: this.sens }; };
   Sim.prototype.restore = function (s) { this.m.restore(s.m); this.x = s.x; this.y = s.y; this.th = s.th; this.cmd = s.cmd; this.maxDev = s.md; this.acc = s.acc.slice(); this.lastCyc = s.lc; this.duty = s.duty.slice(); this.ticks = s.ticks; this.status = s.status; this.msg = s.msg; this.still = s.still; this.trail.length = s.tl; this.sens = s.sens; };
   function compile(kind, src) { return kind === 'avr' ? AVR.assemble(src) : ARM.assemble(src); }
+  // v2.54: the robot can also be programmed in the C or Python subsets (sensors = PINB / read(), motors = PORTB / write(m)).
+  // toAsm turns such a program into assembly for the chip; errors come back as {line, en, fa}, never thrown.
+  function toAsm(kind, lang, src) {
+    if (!lang || lang === 'asm') return { ok: true, asm: src };
+    var M = lang === 'py' ? PY : CC, r;
+    if (!M) return { ok: false, errors: [{ line: 0, en: 'compiler not available', fa: 'کامپایلر در دسترس نیست' }] };
+    try { r = M.compile(String(src), kind); } catch (e) { return { ok: false, errors: [{ line: 0, en: 'compiler error', fa: 'خطای کامپایلر' }] }; }
+    if (!r.ok) return { ok: false, errors: r.errors.map(function (e) { return { line: e.line, en: M.describe(e, 'en'), fa: M.describe(e, 'fa') }; }) };
+    return { ok: true, asm: r.asm };
+  }
+  var REF_HL = HL ? { c: HL.c._, py: HL.py._ } : {};   // the plain follower; HL.exampleFor(lang, id) has the track-specific examples
+
 
   var REF = {
     avr: '  clr r21            ; r21 = last non-zero sensor reading\nloop:\n  in r16, PINB       ; bit0 left, bit1 centre, bit2 right\n  cpi r16, 7\n  breq stop          ; all three black = finish bar\n  cpi r16, 0\n  brne seen\n  ldi r17, 3         ; line lost: straight (a gap in a dashed line)...\n  cpi r21, 1\n  breq pl\n  cpi r21, 3\n  breq pl\n  cpi r21, 4\n  breq pr\n  cpi r21, 6\n  breq pr\n  rjmp go\npl:\n  ldi r17, 6         ; ...unless it was last seen on the left: pivot left on the spot\n  rjmp go\npr:\n  ldi r17, 9         ; ...or on the right: pivot right\n  rjmp go\nseen:\n  mov r21, r16       ; remember what we saw\n  ldi r17, 3         ; centre only (or 101): straight\n  cpi r16, 1\n  brne n1\n  ldi r17, 2         ; line on the left: only the right motor\nn1:\n  cpi r16, 4\n  brne n2\n  ldi r17, 1         ; line on the right: only the left motor\nn2:\n  cpi r16, 3\n  brne n3\n  ldi r17, 2\nn3:\n  cpi r16, 6\n  brne go\n  ldi r17, 1\ngo:\n  out PORTB, r17     ; motors\n  rjmp loop\nstop:\n  clr r17\n  out PORTB, r17\n  sleep\n',
@@ -8156,7 +8543,9 @@ lose:
     avr: { R6: '  clr r21\n  clr r19\nloop:\n  in r16, PINB\n  cpi r16, 7\n  breq stop\n  cpi r16, 0\n  brne seen\n  ldi r17, 3\n  cpi r21, 1\n  breq pl\n  cpi r21, 3\n  breq pl\n  cpi r21, 4\n  breq pr\n  cpi r21, 6\n  breq pr\n  rjmp go\npl:\n  ldi r17, 6\n  rjmp go\npr:\n  ldi r17, 9\n  rjmp go\nseen:\n  mov r21, r16\n  ldi r17, 3\n  cpi r16, 1\n  brne n1\n  ldi r17, 2\nn1:\n  cpi r16, 4\n  brne n2\n  ldi r17, 1\nn2:\n  cpi r16, 3\n  brne n3\n  ldi r17, 2\nn3:\n  cpi r16, 6\n  brne go\n  ldi r17, 1\ngo:\n  inc r19\n  sbrs r19, 0        ; PWM gate: motors on every other pass (duty 50%)\n  clr r17\n  out PORTB, r17\n  rjmp loop\nstop:\n  clr r17\n  out PORTB, r17\n  break\n', R7: '  clr r18            ; s = filtered error (signed)\n  clr r19            ; pwm counter 0..7\n  ldi r20, 8\n  ldi r21, 8\nloop:\n  in r16, PINB       ; bit0 left, bit1 centre, bit2 right\n  cpi r16, 7\n  breq stop\n  tst r19\n  brne pwm           ; update the controller once per PWM period\n  clr r17            ; e = right - left\n  sbrc r16, 2\n  inc r17\n  sbrc r16, 0\n  dec r17\n  cpi r16, 0\n  breq keep          ; line lost: keep the old filter value\n  mov r23, r18       ; s = s - s/4 + 8e\n  asr r23\n  asr r23\n  sub r18, r23\n  lsl r17\n  lsl r17\n  lsl r17\n  add r18, r17\nkeep:\n  mov r23, r18       ; t = s / 4 (about 0..8 at full error)\n  asr r23\n  asr r23\n  ldi r20, 8\n  ldi r21, 8\n  tst r23\n  brpl right\n  neg r23            ; line on the left: slow the left wheel\n  cpi r23, 5\n  brlo lo\n  ldi r23, 4\nlo:\n  sub r20, r23\n  rjmp pwm\nright:\n  cpi r23, 5\n  brlo ro\n  ldi r23, 4\nro:\n  sub r21, r23\npwm:\n  clr r22\n  cp r19, r20\n  brsh nl\n  ori r22, 1\nnl:\n  cp r19, r21\n  brsh nr\n  ori r22, 2\nnr:\n  out PORTB, r22\n  inc r19\n  andi r19, 7\n  rjmp loop\nstop:\n  clr r22\n  out PORTB, r22\n  break\n' },
     arm: { R6: '  mov r5, #0\n  mov r4, #0          @ last non-zero reading\nloop:\n  swi 2               @ r0 = sensors\n  cmp r0, #7\n  beq stop            @ finish bar\n  cmp r0, #0\n  bne seen\n  mov r1, #3          @ line lost: straight (dashed gap)...\n  cmp r4, #1\n  moveq r1, #6        @ ...unless last seen on the left: pivot left\n  cmp r4, #3\n  moveq r1, #6\n  cmp r4, #4\n  moveq r1, #9        @ ...or on the right: pivot right\n  cmp r4, #6\n  moveq r1, #9\n  b go\nseen:\n  mov r4, r0          @ remember\n  mov r1, #3\n  cmp r0, #1\n  moveq r1, #2        @ line on the left: only the right motor\n  cmp r0, #3\n  moveq r1, #2\n  cmp r0, #4\n  moveq r1, #1        @ line on the right: only the left motor\n  cmp r0, #6\n  moveq r1, #1\ngo:\n  add r5, r5, #1\n  tst r5, #1          @ PWM gate: motors on every other pass (duty 50%)\n  moveq r1, #0\n  mov r0, r1\n  swi 1               @ motors\n  b loop\nstop:\n  mov r0, #0\n  swi 1\n  swi 0\n', R7: '  mov r4, #0          @ s = filtered error (signed)\n  mov r5, #0          @ PWM counter 0..7\n  mov r6, #8          @ left duty\n  mov r7, #8          @ right duty\nloop:\n  swi 2               @ r0 = sensors (bit0 left, bit1 centre, bit2 right)\n  cmp r0, #7\n  beq stop\n  cmp r5, #0\n  bne pwm             @ the controller runs once per PWM period\n  mov r1, #0          @ e = right - left\n  tst r0, #4\n  addne r1, r1, #1\n  tst r0, #1\n  subne r1, r1, #1\n  cmp r0, #0\n  beq keep            @ line lost: keep the old filter value\n  sub r4, r4, r4, asr #2   @ s = s - s/4 + 8e\n  add r4, r4, r1, lsl #3\nkeep:\n  mov r2, r4, asr #2  @ t = s / 4\n  mov r6, #8\n  mov r7, #8\n  cmp r2, #0\n  bge right\n  rsb r2, r2, #0      @ line on the left: slow the left wheel\n  cmp r2, #4\n  movgt r2, #4\n  sub r6, r6, r2\n  b pwm\nright:\n  cmp r2, #4\n  movgt r2, #4\n  sub r7, r7, r2\npwm:\n  mov r0, #0\n  cmp r5, r6\n  orrlt r0, r0, #1\n  cmp r5, r7\n  orrlt r0, r0, #2\n  swi 1               @ motors\n  add r5, r5, #1\n  and r5, r5, #7\n  b loop\nstop:\n  mov r0, #0\n  swi 1\n  swi 0\n' }
   };
-  function refSrc(kind, id) { return REF_PWM[kind][id] || REF[kind]; }
+  // R7b, R8 and R9 have no hand-written assembly reference: their reference is the C example, compiled for the chip (it sets the par)
+  var HL_REF_TASKS = { R7b: 1, R8: 1, R9: 1 };
+  function refSrc(kind, id) { if (REF_PWM[kind][id]) return REF_PWM[kind][id]; if (HL_REF_TASKS[id] && HL) { var r = toAsm(kind, 'c', HL.c[id]); if (r.ok) return r.asm; } return REF[kind]; }
 
   var TASKS = [
     { id: 'R1', title: L2('Straight and a bend', 'مسیر مستقیم و یک خم'), brief: L2('Follow the black line to the finish bar (all three sensors black) and stop there with the motors off.', 'خط سیاه را تا نوار پایان (هر سه سنسور سیاه) دنبال کن و آن‌جا با موتور خاموش بایست.') },
@@ -8168,8 +8557,11 @@ lose:
     { id: 'R4b', optional: true, after: 'R4', title: L2('Long gaps', 'شکاف‌های بلند'), brief: L2('Longer dashes and 150 mm gaps. For that distance all three sensors read white, so remember what you were doing and keep a straight course until the line returns.', 'خط‌چین بلندتر با شکاف‌های ۱۵۰ میلی‌متری. در این فاصله هر سه سنسور سفید می‌خوانند؛ پس به یاد بیاور چه می‌کردی و تا بازگشت خط مستقیم برو.') },
     { id: 'R5', title: L2('Full circuit', 'مدار کامل'), brief: L2('Gaps, left and right corners and a long run to the finish bar. Your program must be robust.', 'شکاف، گوشهٔ چپ و راست و مسیر بلند تا نوار پایان. برنامهٔ تو باید مقاوم باشد.') },
     { id: 'R5b', optional: true, after: 'R5', title: L2('Hairpin', 'سنجاقی'), brief: L2('The line runs out, turns a half circle of radius 150 mm and comes back parallel to where it started. The finish bar is on the way home, so the robot ends facing the start.', 'خط بیرون می‌رود، نیم‌دایره‌ای به شعاع ۱۵۰ میلی‌متر می‌چرخد و موازی مسیر رفت برمی‌گردد. نوار پایان سر راه برگشت است و ربات رو به شروع می‌ایستد.') },
-    { id: 'R6', title: L2('PWM 1: speed limit', 'PWM ۱: محدودیت سرعت'), pwm: true, brief: L2('A school zone: the whole run has a speed limit of 0.56 mm per tick. Until now a motor bit was either on or off; here the simulator averages each bit over the 10 ms step, so switching it on and off fast (software PWM) sets the wheel speed to the fraction of time it was on. Follow the line to the finish bar without ever going faster than the limit. Stars: finish, hidden mirrored track, and be as fast as the reference (which runs at ~50 % duty).', 'ناحیهٔ مدرسه: کل مسیر محدودیت سرعت ۰٫۵۶ میلی‌متر در هر گام دارد. تا حالا بیت موتور فقط روشن یا خاموش بود؛ این‌جا شبیه‌ساز هر بیت را روی گام ۱۰ میلی‌ثانیه‌ای میانگین می‌گیرد، پس با روشن و خاموش‌کردن سریع (PWM نرم‌افزاری) سرعت چرخ برابر کسری از زمان می‌شود که روشن بوده. خط را تا نوار پایان دنبال کن بدون این‌که هرگز از حد مجاز تندتر بروی. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداقل به سرعت مرجع (که با حدود ۵۰ درصد روشنی می‌رود).') },
-    { id: 'R7', title: L2('PWM 2: the cup', 'PWM ۲: فنجان'), pwm: true, brief: L2('The robot carries a full cup along a long wavy line: any turn sharper than 0.006 rad per tick (a pivot on one wheel) spills it. Slow only the inner wheel a little, with PWM, and keep steering smoothly. The old on/off follower fails after 147 ticks. Stars: finish, hidden mirrored track, and be within 1.3x the reference time.', 'ربات یک فنجان پر را روی یک خط موجی بلند می‌برد: هر چرخشی تندتر از ۰٫۰۰۶ رادیان در هر گام (چرخیدن روی یک چرخ) آن را می‌ریزد. فقط چرخ داخلی را با PWM کمی کند کن و نرم هدایت کن. برنامهٔ روشن/خاموش قدیمی بعد از ۱۴۷ گام رد می‌شود. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') }
+    { id: 'R8', optional: true, after: 'R5', title: L2('Count the bars', 'شمردن نوارها'), brief: L2('Black bars cross the line: two in the middle of the run and one at the finish, which is the THIRD bar. A program that stops at the first bar never arrives. Count each bar once (a bar starts when the sensors read 7 and the reading before was not 7) and stop only at the third. Written for C and Python (a counter and a "was it a bar a moment ago?" flag), but assembly works too. Stars: finish, hidden mirrored track, and be within 1.3x the reference time.', 'نوارهای سیاه خط را قطع می‌کنند: دو تا وسط مسیر و یکی در پایان که نوار «سوم» است. برنامه‌ای که پای اولین نوار می‌ایستد هرگز نمی‌رسد. هر نوار را یک‌بار بشمار (نوار وقتی شروع می‌شود که سنسورها ۷ بخوانند و خواندن قبلی ۷ نبوده باشد) و فقط پای سومی بایست. برای C و پایتون نوشته شده (یک شمارنده و یک پرچم «لحظهٔ پیش نوار بود؟»)، ولی با اسمبلی هم می‌شود. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') },
+    { id: 'R6', title: L2('PWM 1: speed limit', 'PWM ۱: محدودیت سرعت'), pwm: true, brief: L2('A school zone: the whole run has a speed limit of 0.56 mm per tick. Until now a motor bit was either on or off; here the simulator averages each bit over the 10 ms step, so switching it on and off fast (software PWM) sets the wheel speed to the fraction of time it was on. Follow the line to the finish bar without ever going faster than the limit. Stars: finish, hidden mirrored track, and be as fast as the reference (which runs at ~50 % duty), give or take 2 % (the PWM phase moves the time by a tick or two).', 'ناحیهٔ مدرسه: کل مسیر محدودیت سرعت ۰٫۵۶ میلی‌متر در هر گام دارد. تا حالا بیت موتور فقط روشن یا خاموش بود؛ این‌جا شبیه‌ساز هر بیت را روی گام ۱۰ میلی‌ثانیه‌ای میانگین می‌گیرد، پس با روشن و خاموش‌کردن سریع (PWM نرم‌افزاری) سرعت چرخ برابر کسری از زمان می‌شود که روشن بوده. خط را تا نوار پایان دنبال کن بدون این‌که هرگز از حد مجاز تندتر بروی. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداقل به سرعت مرجع (که با حدود ۵۰ درصد روشنی می‌رود) با ۲ درصد تسامح (فاز PWM زمان را یکی دو گام جابه‌جا می‌کند).') },
+    { id: 'R7', title: L2('PWM 2: the cup', 'PWM ۲: فنجان'), pwm: true, brief: L2('The robot carries a full cup along a long wavy line: any turn sharper than 0.006 rad per tick (a pivot on one wheel) spills it. Slow only the inner wheel a little, with PWM, and keep steering smoothly. The old on/off follower fails after 147 ticks. Stars: finish, hidden mirrored track, and be within 1.3x the reference time.', 'ربات یک فنجان پر را روی یک خط موجی بلند می‌برد: هر چرخشی تندتر از ۰٫۰۰۶ رادیان در هر گام (چرخیدن روی یک چرخ) آن را می‌ریزد. فقط چرخ داخلی را با PWM کمی کند کن و نرم هدایت کن. برنامهٔ روشن/خاموش قدیمی بعد از ۱۴۷ گام رد می‌شود. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') },
+    { id: 'R7b', optional: true, after: 'R7', title: L2('PWM 3: the gentle cup', 'PWM ۳: فنجان ملایم'), pwm: true, brief: L2('A longer, gentler wave, but a stricter cup: no turn may be sharper than 0.004 rad per tick, so a pivot or one big correction spills it. Write a proportional controller: keep a steering variable (how far off the line you have been), and slow the inner wheel by an amount that grows with it. A PWM period of 16 steps gives you fine enough wheel speeds; move the variable one step per period and let it relax when the centre sensor sees the line. Too little steering and you lose the line, too much and the cup spills: the useful range is narrow. Stars: finish, hidden mirrored track, and be within 1.3x the reference time.', 'موجی بلندتر و ملایم‌تر، ولی فنجانی سخت‌گیرتر: هیچ چرخشی تندتر از ۰٫۰۰۴ رادیان در هر گام نباشد؛ پس چرخیدن روی یک چرخ یا یک اصلاح بزرگ آن را می‌ریزد. یک کنترل‌کنندهٔ تناسبی بنویس: یک متغیر فرمان نگه دار (چقدر از خط دور بوده‌ای) و چرخ داخلی را به اندازه‌ای کند کن که با آن بزرگ شود. دورهٔ PWM با ۱۶ گام سرعت‌های ریزتری می‌دهد؛ متغیر را در هر دوره یک گام عوض کن و وقتی حسگر وسط خط را دید دوباره به وسط برگردان. فرمان کم باشد خط را گم می‌کنی و زیاد باشد فنجان می‌ریزد: بازهٔ مفید باریک است. ستاره‌ها: تمام‌کردن، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') },
+    { id: 'R9', optional: true, after: 'R7', title: L2('The school zone', 'ناحیهٔ مدرسه'), pwm: true, brief: L2('Bar 1 starts a school zone with a speed limit of 0.45 mm per tick, bar 2 ends it, bar 3 is the finish. The limit applies from the moment the sensors reach bar 1 until they reach bar 2; outside the zone there is none. Too fast inside and you are disqualified; slow everywhere and you are too late for the time star. Count the bars and change the wheel duty (software PWM) as you cross them. Written for C and Python, assembly works too. Stars: finish without speeding, hidden mirrored track, and be within 1.3x the reference time.', 'نوار ۱ ناحیهٔ مدرسه را با محدودیت سرعت ۰٫۴۵ میلی‌متر در هر گام شروع می‌کند، نوار ۲ آن را تمام می‌کند و نوار ۳ پایان است. محدودیت از لحظه‌ای که سنسورها به نوار ۱ می‌رسند تا لحظه‌ای که به نوار ۲ می‌رسند برقرار است؛ بیرون از ناحیه محدودیتی نیست. داخل ناحیه تندتر بروی رد می‌شوی؛ همه‌جا آهسته بروی برای ستارهٔ زمان دیر است. نوارها را بشمار و هنگام عبور از آن‌ها دیوتی چرخ‌ها را (PWM نرم‌افزاری) عوض کن. برای C و پایتون نوشته شده، با اسمبلی هم می‌شود. ستاره‌ها: تمام‌کردن بدون تخطی از سرعت، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') }
   ];
   TASKS.forEach(function (t) { t.limitBase = 5000; });
 
@@ -8180,7 +8572,8 @@ lose:
   }
   var _ref = {};
   function refTicks(kind, id) { var k = kind + id; if (!_ref[k]) { var r = runTrack(kind, refSrc(kind, id), id, null, 9000); _ref[k] = { ticks: r.ticks, ok: r.status === 'finish', bytes: r.bytes }; } return _ref[k]; }
-  function judge(kind, task, src) {
+  function judge(kind, task, src, lang) {
+    var tr = toAsm(kind, lang, src); if (!tr.ok) return { stage: 'asm', errors: tr.errors, ok: false }; src = tr.asm;
     var ref = refTicks(kind, task.id), limit = Math.max(1500, Math.round(ref.ticks * 2 + 200)), res = { kind: kind, stage: 'run', tests: [], par: ref };
     var variants = [null, 'mirror'];
     for (var i = 0; i < variants.length; i++) {
@@ -8188,9 +8581,9 @@ lose:
       res.tests.push({ n: i + 1, name: variants[i] ? L2('Hidden: mirrored track', 'پنهان: مسیر قرینه') : L2('Visible track', 'مسیر دیده‌شده'), status: r.status, ticks: r.ticks, msg: r.msg }); res.bytes = r.bytes;
     }
     var ok = res.tests[0].status === 'finish', all = res.tests.every(function (x) { return x.status === 'finish'; });
-    res.ok = ok; res.stars = [ok, all, ok && res.tests[0].ticks <= Math.ceil(ref.ticks * (task.id === 'R6' ? 1.0 : 1.3))]; return res;
+    res.ok = ok; res.stars = [ok, all, ok && res.tests[0].ticks <= Math.ceil(ref.ticks * (task.id === 'R6' ? 1.02 : 1.3))]; return res;
   }
-  return { TASKS: TASKS, REF: REF, REF_PWM: REF_PWM, refSrc: refSrc, build: build, Sim: Sim, compile: compile, judge: judge, runTrack: runTrack, refTicks: refTicks, CPT: CPT, LINE_HALF: LINE_HALF, SENS_FWD: SENS_FWD, SENS_LAT: SENS_LAT, WIDTH: WIDTH };
+  return { TASKS: TASKS, REF: REF, REF_PWM: REF_PWM, refSrc: refSrc, build: build, Sim: Sim, compile: compile, toAsm: toAsm, REF_HL: REF_HL, exampleFor: function (lang, id) { return HL ? HL.exampleFor(lang, id) : ''; }, judge: judge, runTrack: runTrack, refTicks: refTicks, CPT: CPT, LINE_HALF: LINE_HALF, SENS_FWD: SENS_FWD, SENS_LAT: SENS_LAT, WIDTH: WIDTH };
 });
 
 </script>
@@ -13681,7 +14074,7 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
 /* ui_mach.js — Machines tab: real AVR (8-bit) and ARM (32-bit) assembly with missions and a cross-architecture comparison. */
 (function () {
   'use strict';
-  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc, PY = window.Py;
+  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc, PY = window.Py, LC = window.LangCmp;
   function hx(n, w) { var s = (n >>> 0).toString(16).toUpperCase(); while (s.length < w) s = '0' + s; return s; }
   App.addStr({
     tab_mach: { en: 'AVR / ARM', fa: 'AVR / ARM' },
@@ -13711,6 +14104,17 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     mc_skeleton_avr: { en: '; AVR: read with  in r16, PINB   write with  out PORTB, r17   stop with  sleep\n', fa: '; AVR: ورودی  in r16, PINB   خروجی  out PORTB, r17   توقف  sleep\n' },
     mc_skeleton_arm: { en: '@ ARM: read with  swi 2 (into r0)   write with  swi 1 (from r0)   stop with  swi 0\n', fa: '@ ARM: ورودی  swi 2 (در r0)   خروجی  swi 1 (از r0)   توقف  swi 0\n' },
     mc_lang: { en: 'Language', fa: 'زبان' }, mc_lang_asm: { en: 'Assembly', fa: 'اسمبلی' }, mc_lang_c: { en: 'C (compiled)', fa: 'C (کامپایل‌شده)' },
+    lc_title: { en: 'Assembly, C and Python compared', fa: 'مقایسهٔ اسمبلی، C و پایتون' },
+    lc_intro: { en: 'The same task, the same hidden tests, on the chip you chose. Each row is a reference program in one language. Fewer lines means less to write; fewer bytes and cycles means less work for the chip.', fa: 'همین مأموریت، همین تست‌های پنهان، روی تراشه‌ای که انتخاب کرده‌ای. هر ردیف برنامهٔ مرجع یک زبان است. خط کمتر یعنی نوشتن کمتر؛ بایت و چرخهٔ کمتر یعنی کار کمتر برای تراشه.' },
+    lc_lang: { en: 'Language', fa: 'زبان' }, lc_lines: { en: 'Lines', fa: 'خط' }, lc_vs: { en: 'vs assembly', fa: 'نسبت به اسمبلی' },
+    lc_asm: { en: 'Assembly', fa: 'اسمبلی' }, lc_c: { en: 'C', fa: 'C' }, lc_py: { en: 'Python', fa: 'پایتون' }, lc_mine: { en: 'Your code', fa: 'کد تو' },
+    lc_btn: { en: '➕ Add my current code to the table', fa: '➕ کد فعلی من را به جدول اضافه کن' },
+    lc_wrong: { en: 'runs, but gives wrong answers', fa: 'اجرا می‌شود ولی جواب غلط می‌دهد' },
+    lc_src: { en: 'Show the three reference programs', fa: 'نمایش سه برنامهٔ مرجع' },
+    lc_gen: { en: 'what the compiler made', fa: 'آنچه کامپایلر ساخت' },
+    lc_ratio: { en: '{n}: {l}× the lines, {b}× the bytes, {c}× the cycles of assembly.', fa: '{n}: ‏{l}× خط، {b}× بایت و {c}× چرخهٔ اسمبلی.' },
+    lc_short: { en: 'Here the assembly is the shortest too: it uses an instruction of the chip (like the hardware multiplier) that C and this Python cannot name, so the compiler has to build it from a loop.', fa: 'اینجا اسمبلی از نظر خط هم کوتاه‌تر است: از یک دستور خود تراشه (مثل ضرب‌کنندهٔ سخت‌افزاری) استفاده می‌کند که C و این پایتون نمی‌توانند نامش را ببرند، پس کامپایلر باید آن را با حلقه بسازد.' },
+    lc_moral: { en: 'The pattern: a higher language costs more bytes and cycles but fewer lines. Where the chip has a special instruction, hand-written assembly wins by a lot.', fa: 'الگو: زبان بالاتر بایت و چرخهٔ بیشتر ولی خط کمتر می‌خواهد. جایی که تراشه دستور ویژه دارد، اسمبلی دست‌نویس با اختلاف زیاد برنده است.' },
     mc_lang_py: { en: 'Python (compiled)', fa: 'پایتون (کامپایل‌شده)' }, mc_perr: { en: 'Python error', fa: 'خطای پایتون' }, mc_pex: { en: '📄 Load the Python example', fa: '📄 بارگذاری نمونهٔ پایتون' },
     mc_pgen: { en: 'Generated assembly (this is what your Python became)', fa: 'اسمبلی ساخته‌شده (پایتون تو به این تبدیل شد)' },
     mc_pnote: { en: 'This is a small Python for the chips, not MicroPython: every value is an 8-bit number, no floats, strings or imports. It is compiled to assembly before it runs, so it costs more than hand-written assembly — compare with the reference below.', fa: 'این یک پایتون کوچک برای تراشه‌هاست، نه MicroPython: هر مقدار عدد ۸ بیتی است، بدون اعشار، رشته و import. پیش از اجرا به اسمبلی کامپایل می‌شود و بیشتر از اسمبلی دست‌نویس خرج می‌کند — با مرجع پایین مقایسه کن.' },
@@ -13820,6 +14224,36 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb)); box.appendChild(h('div', { class: 'dim', text: t('mc_cmpnote') }));
     return box;
   }
+  // assembly vs C vs Python for this task on this chip: the three reference programs, plus the learner's own program on request
+  function langView() {
+    var box = h('div'); if (!LC || !CC || !PY) return box;
+    var a = sv(), tk = task(), M = { Machines: MC, Cc: CC, Py: PY }, rows = LC.compare(tk, a.arch, M);
+    if (S.mine && S.mine.key === a.arch + tk.id) rows.push(S.mine.row);
+    var base = rows[0], tb = h('table', { class: 'tt', style: 'direction:ltr', 'data-lc-table': '1' });
+    tb.appendChild(h('tr', null, h('th', { text: t('lc_lang') }), h('th', { text: t('lc_lines') }), h('th', { text: t('mc_bytes') }), h('th', { text: t('mc_cyc') }), h('th', { text: '★' }), h('th', { text: t('lc_vs') })));
+    function name(r) { return (r.mine ? t('lc_mine') + ' · ' : '') + t('lc_' + r.lang); }
+    rows.forEach(function (r) {
+      var good = r.ok && r.correct, vs = good && base && base.ok && r !== base ? '×' + (r.bytes / base.bytes).toFixed(1) + ' B · ×' + (r.cycles / base.cycles).toFixed(1) + ' ' + t('mc_cyc') : '';
+      var note = !r.ok ? (r.errorLine ? 'L' + r.errorLine + ' ' : '') + r.error : r.correct ? '' : t('lc_wrong');
+      tb.appendChild(h('tr', { 'data-lc-row': r.lang + (r.mine ? '-mine' : ''), 'data-lc-ok': good ? '1' : '0' }, h('td', { text: name(r) }), h('td', { text: String(r.lines) }), h('td', { text: good ? r.bytes : '—' }), h('td', { text: good ? r.cycles : '—' }),
+        h('td', { text: good ? '★'.repeat(r.stars) : '' }), h('td', { class: good ? '' : 'bad', text: note || vs })));
+    });
+    box.appendChild(h('p', { class: 'dim', text: t('lc_intro') })); box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
+    var ins = LC.insight(rows.filter(function (r) { return !r.mine; }));
+    ['c', 'py'].forEach(function (l) { var x = ins[l]; if (x) box.appendChild(h('p', { 'data-lc-ratio': l, text: t('lc_ratio').replace('{n}', t('lc_' + l)).replace('{l}', x.lines).replace('{b}', x.bytes).replace('{c}', x.cycles) })); });
+    var c0 = rows.filter(function (r) { return r.lang === 'c' && !r.mine; })[0];
+    box.appendChild(h('p', { class: 'dim', 'data-lc-moral': base && c0 && base.lines < c0.lines ? 'short' : 'normal', text: t(base && c0 && base.lines < c0.lines ? 'lc_short' : 'lc_moral') }));
+    box.appendChild(h('div', { class: 'row wrap' }, h('button', { 'data-lc-mine': '1', text: t('lc_btn'), onclick: function () {
+      var cur = sv(), lang = cur.lang === 'c' || cur.lang === 'py' ? cur.lang : 'asm';
+      S.mine = { key: cur.arch + tk.id, row: LC.mine(S.ta.value, lang, task(), cur.arch, M) }; renderLang(); } })));
+    var d = h('details', { 'data-lc-src': '1' }, h('summary', { text: t('lc_src') }));
+    rows.filter(function (r) { return !r.mine; }).forEach(function (r) {
+      d.appendChild(h('h4', { text: name(r) })); d.appendChild(h('pre', { style: 'direction:ltr;text-align:left;overflow:auto;font-size:.85em', text: r.source }));
+      if (r.asm) d.appendChild(h('details', null, h('summary', { text: t('lc_gen') }), h('pre', { style: 'direction:ltr;text-align:left;overflow:auto;font-size:.8em;max-height:220px', text: r.asm })));
+    });
+    box.appendChild(d); return box;
+  }
+  function renderLang() { if (!S.lbox) return; var open = S.lbox.querySelector('[data-lc-src]'), was = open && open.open; S.lbox.innerHTML = ''; S.lbox.appendChild(langView()); var again = S.lbox.querySelector('[data-lc-src]'); if (again && was) again.open = true; }
   function CPU_PRESET() { return window.CPU.PRESETS.classic8; }
 
   function refresh() { S.state.innerHTML = ''; S.state.appendChild(stateView()); S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView()); S.back.disabled = !S.snaps.length; }
@@ -13851,6 +14285,7 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     var right = h('div', { class: 'panel' }, S.state);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     main.appendChild(h('div', { class: 'panel' }, h('h3', { text: '📊 ' + t('mc_cmp') }), cmpView()));
+    S.lbox = h('div', { 'data-lc': '1' }); main.appendChild(h('div', { class: 'panel' }, h('h3', { text: '🔤 ' + t('lc_title') }), S.lbox)); renderLang();
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('mc_learn') }));
     ['mc_l1', 'mc_l2', 'mc_l3', 'mc_l4'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     learn.appendChild(h('p', { class: 'dim', text: t('mc_model') })); main.appendChild(learn);
@@ -14039,9 +14474,13 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     rb_intro: { en: 'A robotics-contest classic: a line-following robot. Your AVR or ARM program reads 3 line sensors and drives 2 motors, with nothing else. The microcontroller runs at a scaled-down 100 kHz (1000 cycles = one 10 ms physics tick), so slow code makes a slow robot. Reach the black finish bar and stop.',
       fa: 'یک کلاسیک مسابقات رباتیک: ربات خط‌دنبال‌کن. برنامهٔ AVR یا ARM تو ۳ سنسور خط را می‌خواند و ۲ موتور را می‌راند، همین. میکروکنترلر با کلاک کوچک‌شدهٔ ۱۰۰ کیلوهرتز کار می‌کند (۱۰۰۰ چرخه = یک گام فیزیک ۱۰ میلی‌ثانیه‌ای) پس کد کند یعنی ربات کند. به نوار سیاه پایان برس و بایست.' },
     rb_task: { en: 'Track', fa: 'مسیر' }, rb_arch: { en: 'Chip', fa: 'تراشه' },
+    rb_lang: { en: 'Language', fa: 'زبان' }, rb_l_asm: { en: 'Assembly', fa: 'اسمبلی' }, rb_l_py: { en: 'Python', fa: 'پایتون' },
+    rb_comp: { en: '⚙ Compile & reset', fa: '⚙ کامپایل و ریست' }, rb_ex: { en: 'Example program', fa: 'برنامهٔ نمونه' }, rb_ex_pwm: { en: 'The PWM tracks need your own timing loop: there is no ready example here.', fa: 'مسیرهای PWM حلقهٔ زمان‌بندی خودت را می‌خواهند؛ نمونهٔ آماده ندارند.' },
+    rb_io_c: { en: 'C: sensors = PINB (bit0 left · bit1 centre · bit2 right, 1 = black); motors: PORTB = m (bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev). Finish: all 3 sensors black (7) → PORTB = 0 and return from main. Values are 8-bit; the generated assembly is shown in the Machines tab.', fa: 'C: سنسورها = PINB (بیت۰ چپ · بیت۱ وسط · بیت۲ راست، ۱ = سیاه)؛ موتورها: PORTB = m (بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب). پایان: هر سه سنسور سیاه (۷) → PORTB = 0 و برگشت از main. مقدارها ۸ بیتی‌اند؛ اسمبلی ساخته‌شده را در تب ماشین‌ها ببین.' },
+    rb_io_py: { en: 'Python: sensors = read() (bit0 left · bit1 centre · bit2 right, 1 = black); motors: write(m) (bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev). Finish: all 3 sensors black (7) → write(0) and break out of the loop. Values are 8-bit; this is a small Python subset, not MicroPython.', fa: 'پایتون: سنسورها = read() (بیت۰ چپ · بیت۱ وسط · بیت۲ راست، ۱ = سیاه)؛ موتورها: write(m) (بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب). پایان: هر سه سنسور سیاه (۷) → write(0) و خروج از حلقه با break. مقدارها ۸ بیتی‌اند؛ این زیرمجموعهٔ کوچکی از پایتون است، نه MicroPython.' },
     rb_asm: { en: '⚙ Assemble & reset', fa: '⚙ اسمبل و ریست' }, rb_step: { en: '▸ 10 ms', fa: '▸ ۱۰ میلی‌ثانیه' }, rb_step10: { en: '▸▸ 0.5 s', fa: '▸▸ ۰٫۵ ثانیه' },
     rb_back: { en: '◂ Back', fa: '◂ عقب' }, rb_play: { en: '▶ Run', fa: '▶ اجرا' }, rb_pause: { en: '⏸ Pause', fa: '⏸ توقف' },
-    rb_judge: { en: '✔ Judge (visible + hidden track)', fa: '✔ داوری (مسیر دیده‌شده + مسیر پنهان)' }, rb_err: { en: 'Assembly error', fa: 'خطای اسمبلی' },
+    rb_judge: { en: '✔ Judge (visible + hidden track)', fa: '✔ داوری (مسیر دیده‌شده + مسیر پنهان)' }, rb_err: { en: 'Error', fa: 'خطا' },
     rb_io: { en: 'Sensors: bit0 left · bit1 centre · bit2 right (1 = black).  Motors: bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev.  AVR: `in r16, PINB` / `out PORTB, r17`.  ARM: `swi 2` (→ r0) / `swi 1` (r0).  Finish: all 3 sensors black → stop (AVR `sleep`, ARM `swi 0`).',
       fa: 'سنسورها: بیت۰ چپ · بیت۱ وسط · بیت۲ راست (۱ = سیاه).  موتورها: بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب.  AVR: ‏`in r16, PINB` / ‏`out PORTB, r17`.  ARM: ‏`swi 2` (به r0) / ‏`swi 1` (از r0).  پایان: هر ۳ سنسور سیاه ← توقف (AVR: ‏`sleep`، ARM: ‏`swi 0`).' },
     rb_stat: { en: 'time', fa: 'زمان' }, rb_sens: { en: 'sensors', fa: 'سنسورها' }, rb_mot: { en: 'motors', fa: 'موتورها' }, rb_cyc: { en: 'cycles', fa: 'چرخه' },
@@ -14053,17 +14492,23 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     rb_l2: { en: '2. State: when every sensor is white the sensors alone cannot tell "gap" from "I lost the line". A variable remembering the last reading solves both.', fa: '۲. حالت: وقتی همهٔ سنسورها سفیدند، فقط با سنسور نمی‌شود «شکاف» را از «خط را گم کردم» تشخیص داد. یک متغیر که آخرین خواندن را به یاد دارد هر دو را حل می‌کند.' },
     rb_l3: { en: '3. Bang-bang control: motors are only on or off, so the robot wiggles along the line. A proper PID with PWM is the next level.', fa: '۳. کنترل روشن/خاموش: موتورها فقط روشن یا خاموش‌اند پس ربات روی خط تکان می‌خورد. PID واقعی با PWM مرحلهٔ بعدی است.' },
     rb_l5: { en: '5. PWM (pulse-width modulation) is how a microcontroller makes an "analog" speed from an on/off pin: switch it fast, and the motor feels the average. 50 % on = half speed. Your loop is the timer here: count passes, compare with a duty value, set the bit. A bigger period gives more speed levels but a slower reaction.', fa: '۵. PWM (مدولاسیون پهنای پالس) راهی است که میکروکنترلر از یک پایهٔ روشن/خاموش سرعت «آنالوگ» می‌سازد: سریع قطع و وصلش کن تا موتور میانگین را حس کند. ۵۰ درصد روشن یعنی نصف سرعت. این‌جا حلقهٔ خودت تایمر است: گذرها را بشمار، با یک مقدار روشنی مقایسه کن و بیت را بگذار. دورهٔ بزرگ‌تر سطح سرعت بیشتر ولی واکنش کندتر می‌دهد.' },
+    rb_l6: { en: '6. Counting: a bar is an EVENT, not a state. Count the moment the reading changes from "not 7" to 7 (keep a flag for the previous reading), otherwise one bar is counted hundreds of times. Counters and flags are the memory of a state machine.', fa: '۶. شمارش: نوار یک «رویداد» است، نه یک «حالت». لحظه‌ای را بشمار که خواندن از «غیر ۷» به ۷ می‌رود (یک پرچم برای خواندن قبلی نگه دار)، وگرنه یک نوار صدها بار شمرده می‌شود. شمارنده و پرچم حافظهٔ یک ماشین حالت‌اند.' },
+    rb_l7: { en: '7. Proportional control: instead of "left or right", keep a number for how far off the line you are and correct by an amount that grows with it. With PWM the two wheels can have any speed, so the robot steers smoothly: P control, the first letter of PID. Too weak and you lose the line, too strong and you oscillate.', fa: '۷. کنترل تناسبی: به‌جای «چپ یا راست»، یک عدد برای اینکه چقدر از خط دوری نگه دار و اصلاح را متناسب با آن بزرگ کن. با PWM هر دو چرخ هر سرعتی می‌توانند داشته باشند و ربات نرم هدایت می‌شود: کنترل P، حرف اول PID. ضعیف باشد خط را گم می‌کنی و قوی باشد نوسان می‌کند.' },
     rb_duty: { en: 'wheel speed L/R', fa: 'سرعت چرخ‌ها چپ/راست' },
     rb_l4: { en: '4. Simplified: flat 2D physics, no wheel slip, no battery; PWM is only simulated in the PWM missions (R6, R7), where each motor bit is averaged over the 10 ms step; no PWM. Real competition robots add all of these.', fa: '۴. ساده‌شده: فیزیک دو‌بعدی تخت، بدون لغزش چرخ، باتری و PWM. ربات‌های مسابقهٔ واقعی همهٔ این‌ها را دارند.' }
   });
   var S = null, timer = null;
-  function sv() { var a = App.save.robot = App.save.robot || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = R.TASKS[0].id; if (!a.arch) a.arch = 'avr'; return a; }
+  function sv() { var a = App.save.robot = App.save.robot || {}; a.src = a.src || {}; a.stars = a.stars || {}; if (!a.task) a.task = R.TASKS[0].id; if (!a.arch) a.arch = 'avr'; if (a.lang !== 'c' && a.lang !== 'py') a.lang = 'asm'; return a; }
   function task() { var id = sv().task; return R.TASKS.filter(function (x) { return x.id === id; })[0] || R.TASKS[0]; }
-  function key() { return sv().arch + task().id; }
+  function key() { return sv().arch + task().id; }                                  // stars: one per chip and track, whatever the language
+  function srcKey() { var a = sv(); return a.arch + (a.lang === 'c' ? 'c' : a.lang === 'py' ? 'p' : '') + task().id; }   // the source text is kept per language
+  function hlSkeleton() { var a = sv(); return a.lang === 'c' ? '// sensors: PINB (bit0 left, bit1 centre, bit2 right)   motors: PORTB = m (bit0 left fwd, bit1 right fwd)\nvoid main() {\n  while (1) {\n    PORTB = 3;   // both motors forward\n  }\n}\n' : '# sensors: read() (bit0 left, bit1 centre, bit2 right)   motors: write(m) (bit0 left fwd, bit1 right fwd)\nwhile True:\n    write(3)   # both motors forward\n'; }
   function skeleton() { return sv().arch === 'avr' ? '; AVR: in r16, PINB  (sensors)   out PORTB, r17  (motors)   sleep = stop\nloop:\n  in r16, PINB\n  ldi r17, 3\n  out PORTB, r17\n  rjmp loop\n' : '@ ARM: swi 2 (sensors -> r0)   swi 1 (motors <- r0)   swi 0 = stop\nloop:\n  swi 2\n  mov r0, #3\n  swi 1\n  b loop\n'; }
   function stop() { if (timer) { clearInterval(timer); timer = null; } if (S) S.playing = false; }
   function compile() {
-    stop(); S.err = null; S.snaps = []; S.sim = null; var a = sv(), asm = R.compile(a.arch, S.ta.value);
+    stop(); S.err = null; S.snaps = []; S.sim = null; var a = sv(), tr = R.toAsm(a.arch, a.lang, S.ta.value), asm;
+    if (!tr.ok) { S.err = tr.errors; return; }
+    asm = R.compile(a.arch, tr.asm);
     if (!asm.ok) { S.err = asm.errors; return; }
     S.sim = new R.Sim(a.arch, asm, R.build(a.task), 6000); S.bytes = a.arch === 'avr' ? asm.size * 2 : asm.size;
   }
@@ -14102,7 +14547,7 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
   function bits(v, n) { var o = ''; for (var i = n - 1; i >= 0; i--) o += (v >> i) & 1; return o; }
   function info() {
     var s = S.sim, box = h('div');
-    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-rb-err': '1', text: t('rb_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
+    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-rb-err': '1', text: t('rb_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') }));
     if (s) {
       box.appendChild(h('div', { class: 'dim', 'data-rb-ticks': s.ticks, 'data-rb-status': s.status, style: 'unicode-bidi:plaintext;text-align:start', text: t('rb_stat') + ' ' + (s.ticks / 100).toFixed(2) + ' s · ' + t('rb_sens') + ' ' + bits(s.sens, 3) + ' · ' + t('rb_mot') + ' ' + bits(s.cmd, 4) + ' · ' + t('rb_cyc') + ' ' + s.m.cycles + (s.track.pwm ? ' · ' + t('rb_duty') + ' ' + Math.round((s.duty[0] - s.duty[2]) * 100) + '% / ' + Math.round((s.duty[1] - s.duty[3]) * 100) + '%' : '') }));
       if (s.status === 'finish') box.appendChild(h('div', { class: 'msg ok', text: '🏁 ' + t('rb_finish') }));
@@ -14112,7 +14557,7 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-rb-jerr': '1', text: t('rb_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-rb-jerr': '1', text: t('rb_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') })); return box; }
     r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.status === 'finish' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.status === 'finish' ? (x.ticks / 100).toFixed(2) + ' s' : x.msg) })); });
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-rb-stars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + t('rb_par') + ' ' + (r.par.ticks / 100).toFixed(2) + ' s · ' + r.bytes + ' B' }));
     box.appendChild(h('div', { class: 'dim', text: t('rb_stars') })); return box;
@@ -14123,23 +14568,25 @@ window.DeepData = {"L4":{"why":{"en":["The full adder is the most copied circuit
     main.appendChild(h('div', { class: 'msg', text: t('rb_intro') }));
     var selT = h('select', { 'data-rb-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('robot'); } }, R.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] }); }));
     var selA = h('select', { 'data-rb-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('robot'); } }, [['avr', 'AVR'], ['arm', 'ARM']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
-    S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[key()] != null ? a.src[key()] : skeleton();
-    S.ta.addEventListener('input', function () { a.src[key()] = S.ta.value; App.persist(); });
+    S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[srcKey()] != null ? a.src[srcKey()] : (a.lang === 'asm' ? skeleton() : hlSkeleton());
+    S.ta.addEventListener('input', function () { a.src[srcKey()] = S.ta.value; App.persist(); });
     S.cv = h('canvas', { width: 640, height: 360, class: 'arcv', 'data-rb-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Top view of the track and the robot' : 'نمای از بالای مسیر و ربات') }); S.info = h('div'); S.jbox = App.live(h('div'));
     S.btnBack = h('button', { 'data-rb-back': '1', text: t('rb_back'), onclick: function () { stop(); if (S.sim) { var cur = S.sim.ticks, sn; while (S.snaps.length) { sn = S.snaps.pop(); if (sn.ticks < cur || !S.snaps.length) { S.sim.restore(sn); break; } } } refresh(); } });
     S.btnPlay = h('button', { 'data-rb-play': '1', onclick: function () { if (S.playing) { stop(); refresh(); return; } if (!S.sim) compile(); if (!S.sim) { refresh(); return; } S.playing = true; timer = setInterval(function () { if (!S.cv.isConnected) { stop(); return; } tick(5); if (S.sim.status !== 'run') stop(); refresh(); }, 50); refresh(); } });
-    var bAsm = h('button', { class: 'primary', 'data-rb-asm': '1', text: t('rb_asm'), onclick: function () { compile(); refresh(); } });
+    var selL = h('select', { 'data-rb-lang': '1', 'aria-label': t('rb_lang'), onchange: function (e) { a.lang = e.target.value; App.persist(); App.setTab('robot'); } }, [['asm', t('rb_l_asm')], ['c', 'C'], ['py', t('rb_l_py')]].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.lang, text: x[1] }); }));
+    var bEx = a.lang === 'asm' ? null : h('button', { 'data-rb-ex': '1', text: t('rb_ex'), onclick: function () { S.ta.value = R.exampleFor(a.lang, task().id); a.src[srcKey()] = S.ta.value; App.persist(); compile(); refresh(); } });
+    var bAsm = h('button', { class: 'primary', 'data-rb-asm': '1', text: a.lang === 'asm' ? t('rb_asm') : t('rb_comp'), onclick: function () { compile(); refresh(); } });
     var bStep = h('button', { 'data-rb-step': '1', text: t('rb_step'), onclick: function () { stop(); if (!S.sim) compile(); tick(1); refresh(); } });
     var bStep2 = h('button', { 'data-rb-step50': '1', text: t('rb_step10'), onclick: function () { stop(); if (!S.sim) compile(); tick(50); refresh(); } });
     var bJ = h('button', { class: 'primary', 'data-rb-judge': '1', text: t('rb_judge'), onclick: function () {
-      S.res = R.judge(a.arch, task(), S.ta.value);
+      S.res = R.judge(a.arch, task(), S.ta.value, a.lang);
       if (S.res.stage === 'run') { var n = S.res.stars.filter(Boolean).length, k = key(), old = a.stars[k] || 0; if (n > old) a.stars[k] = n; App.persist(); App.won(n, old); } refresh(); } });
     var total = R.TASKS.reduce(function (s, x) { return s + (a.stars[a.arch + x.id] || 0); }, 0);
-    var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('rb_task') + ' ', selT), h('label', null, t('rb_arch') + ' ', selA), h('span', { class: 'dim', 'data-rb-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + R.TASKS.length * 3 })),
-      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bJ), h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('rb_io') }), S.jbox);
+    var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('rb_task') + ' ', selT), h('label', null, t('rb_arch') + ' ', selA), h('label', null, t('rb_lang') + ' ', selL), h('span', { class: 'dim', 'data-rb-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + R.TASKS.length * 3 })),
+      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bEx, bJ), h('p', { class: 'dim', style: a.lang === 'asm' ? 'direction:ltr;text-align:left' : 'unicode-bidi:plaintext;text-align:start', text: a.lang === 'asm' ? t('rb_io') : t(a.lang === 'c' ? 'rb_io_c' : 'rb_io_py') }), S.jbox);
     var right = h('div', { class: 'panel' }, S.cv, h('div', { class: 'row wrap' }, bStep, bStep2, S.btnBack, S.btnPlay), S.info);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
-    var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('rb_learn') })); ['rb_l1', 'rb_l2', 'rb_l3', 'rb_l4', 'rb_l5'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
+    var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('rb_learn') })); ['rb_l1', 'rb_l2', 'rb_l3', 'rb_l4', 'rb_l5', 'rb_l6', 'rb_l7'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     main.appendChild(learn); compile(); refresh();
   }
   App.robotLab = { mount: mount };

@@ -62,14 +62,14 @@ test('R6: 75 % duty is over the limit, 50 % passes; a 25 % crawl finishes but mi
 });
 test('robot side missions: the generic reference solves each new track on both chips and in the mirror; a program that ignores the line fails', () => {
   const side = R.TASKS.filter((t) => t.optional);
-  assert.deepStrictEqual(side.map((t) => t.id), ['R1b', 'R2b', 'R4b', 'R5b']);
+  assert.deepStrictEqual(side.map((t) => t.id), ['R1b', 'R2b', 'R4b', 'R5b', 'R8', 'R7b', 'R9']);
   for (const t of side) {
     assert.ok(R.TASKS.some((x) => x.id === t.after && !x.optional), t.id + ' branches from a main mission');
     for (const kind of ['avr', 'arm']) {
       const j = R.judge(kind, t, R.refSrc(kind, t.id));
       assert.ok(j.ok && j.tests.every((x) => x.status === 'finish'), t.id + ' ' + kind + ' ' + JSON.stringify(j.tests));
     }
-    const tr = R.build(t.id), bar = tr.bars[0]; assert.ok(R.CPT > 0 && tr.paths.length >= 1, 'track exists');
+    const tr = R.build(t.id), bar = tr.bars[tr.bars.length - 1]; assert.ok(R.CPT > 0 && tr.paths.length >= 1, 'track exists');
     assert.ok(R.build(t.id, 'mirror').mirror, t.id + ' has a mirror variant');
     const j = R.judge('avr', t, '  ldi r16, 3\nloop:\n  out PORTB, r16\n  rjmp loop'); assert.ok(!j.ok, t.id + ': driving straight must fail');
     assert.ok(Math.hypot(bar.cx - tr.end[0], bar.cy - tr.end[1]) < 1, 'the finish bar sits at the end of the line');

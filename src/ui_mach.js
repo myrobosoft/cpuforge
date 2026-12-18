@@ -1,7 +1,7 @@
 /* ui_mach.js — Machines tab: real AVR (8-bit) and ARM (32-bit) assembly with missions and a cross-architecture comparison. */
 (function () {
   'use strict';
-  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc, PY = window.Py;
+  var App = window.App, h = App.h, t = App.t, AVR = window.Avr, ARM = window.Arm, MC = window.Machines, CC = window.Cc, PY = window.Py, LC = window.LangCmp;
   function hx(n, w) { var s = (n >>> 0).toString(16).toUpperCase(); while (s.length < w) s = '0' + s; return s; }
   App.addStr({
     tab_mach: { en: 'AVR / ARM', fa: 'AVR / ARM' },
@@ -31,6 +31,17 @@
     mc_skeleton_avr: { en: '; AVR: read with  in r16, PINB   write with  out PORTB, r17   stop with  sleep\n', fa: '; AVR: ورودی  in r16, PINB   خروجی  out PORTB, r17   توقف  sleep\n' },
     mc_skeleton_arm: { en: '@ ARM: read with  swi 2 (into r0)   write with  swi 1 (from r0)   stop with  swi 0\n', fa: '@ ARM: ورودی  swi 2 (در r0)   خروجی  swi 1 (از r0)   توقف  swi 0\n' },
     mc_lang: { en: 'Language', fa: 'زبان' }, mc_lang_asm: { en: 'Assembly', fa: 'اسمبلی' }, mc_lang_c: { en: 'C (compiled)', fa: 'C (کامپایل‌شده)' },
+    lc_title: { en: 'Assembly, C and Python compared', fa: 'مقایسهٔ اسمبلی، C و پایتون' },
+    lc_intro: { en: 'The same task, the same hidden tests, on the chip you chose. Each row is a reference program in one language. Fewer lines means less to write; fewer bytes and cycles means less work for the chip.', fa: 'همین مأموریت، همین تست‌های پنهان، روی تراشه‌ای که انتخاب کرده‌ای. هر ردیف برنامهٔ مرجع یک زبان است. خط کمتر یعنی نوشتن کمتر؛ بایت و چرخهٔ کمتر یعنی کار کمتر برای تراشه.' },
+    lc_lang: { en: 'Language', fa: 'زبان' }, lc_lines: { en: 'Lines', fa: 'خط' }, lc_vs: { en: 'vs assembly', fa: 'نسبت به اسمبلی' },
+    lc_asm: { en: 'Assembly', fa: 'اسمبلی' }, lc_c: { en: 'C', fa: 'C' }, lc_py: { en: 'Python', fa: 'پایتون' }, lc_mine: { en: 'Your code', fa: 'کد تو' },
+    lc_btn: { en: '➕ Add my current code to the table', fa: '➕ کد فعلی من را به جدول اضافه کن' },
+    lc_wrong: { en: 'runs, but gives wrong answers', fa: 'اجرا می‌شود ولی جواب غلط می‌دهد' },
+    lc_src: { en: 'Show the three reference programs', fa: 'نمایش سه برنامهٔ مرجع' },
+    lc_gen: { en: 'what the compiler made', fa: 'آنچه کامپایلر ساخت' },
+    lc_ratio: { en: '{n}: {l}× the lines, {b}× the bytes, {c}× the cycles of assembly.', fa: '{n}: ‏{l}× خط، {b}× بایت و {c}× چرخهٔ اسمبلی.' },
+    lc_short: { en: 'Here the assembly is the shortest too: it uses an instruction of the chip (like the hardware multiplier) that C and this Python cannot name, so the compiler has to build it from a loop.', fa: 'اینجا اسمبلی از نظر خط هم کوتاه‌تر است: از یک دستور خود تراشه (مثل ضرب‌کنندهٔ سخت‌افزاری) استفاده می‌کند که C و این پایتون نمی‌توانند نامش را ببرند، پس کامپایلر باید آن را با حلقه بسازد.' },
+    lc_moral: { en: 'The pattern: a higher language costs more bytes and cycles but fewer lines. Where the chip has a special instruction, hand-written assembly wins by a lot.', fa: 'الگو: زبان بالاتر بایت و چرخهٔ بیشتر ولی خط کمتر می‌خواهد. جایی که تراشه دستور ویژه دارد، اسمبلی دست‌نویس با اختلاف زیاد برنده است.' },
     mc_lang_py: { en: 'Python (compiled)', fa: 'پایتون (کامپایل‌شده)' }, mc_perr: { en: 'Python error', fa: 'خطای پایتون' }, mc_pex: { en: '📄 Load the Python example', fa: '📄 بارگذاری نمونهٔ پایتون' },
     mc_pgen: { en: 'Generated assembly (this is what your Python became)', fa: 'اسمبلی ساخته‌شده (پایتون تو به این تبدیل شد)' },
     mc_pnote: { en: 'This is a small Python for the chips, not MicroPython: every value is an 8-bit number, no floats, strings or imports. It is compiled to assembly before it runs, so it costs more than hand-written assembly — compare with the reference below.', fa: 'این یک پایتون کوچک برای تراشه‌هاست، نه MicroPython: هر مقدار عدد ۸ بیتی است، بدون اعشار، رشته و import. پیش از اجرا به اسمبلی کامپایل می‌شود و بیشتر از اسمبلی دست‌نویس خرج می‌کند — با مرجع پایین مقایسه کن.' },
@@ -140,6 +151,36 @@
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb)); box.appendChild(h('div', { class: 'dim', text: t('mc_cmpnote') }));
     return box;
   }
+  // assembly vs C vs Python for this task on this chip: the three reference programs, plus the learner's own program on request
+  function langView() {
+    var box = h('div'); if (!LC || !CC || !PY) return box;
+    var a = sv(), tk = task(), M = { Machines: MC, Cc: CC, Py: PY }, rows = LC.compare(tk, a.arch, M);
+    if (S.mine && S.mine.key === a.arch + tk.id) rows.push(S.mine.row);
+    var base = rows[0], tb = h('table', { class: 'tt', style: 'direction:ltr', 'data-lc-table': '1' });
+    tb.appendChild(h('tr', null, h('th', { text: t('lc_lang') }), h('th', { text: t('lc_lines') }), h('th', { text: t('mc_bytes') }), h('th', { text: t('mc_cyc') }), h('th', { text: '★' }), h('th', { text: t('lc_vs') })));
+    function name(r) { return (r.mine ? t('lc_mine') + ' · ' : '') + t('lc_' + r.lang); }
+    rows.forEach(function (r) {
+      var good = r.ok && r.correct, vs = good && base && base.ok && r !== base ? '×' + (r.bytes / base.bytes).toFixed(1) + ' B · ×' + (r.cycles / base.cycles).toFixed(1) + ' ' + t('mc_cyc') : '';
+      var note = !r.ok ? (r.errorLine ? 'L' + r.errorLine + ' ' : '') + r.error : r.correct ? '' : t('lc_wrong');
+      tb.appendChild(h('tr', { 'data-lc-row': r.lang + (r.mine ? '-mine' : ''), 'data-lc-ok': good ? '1' : '0' }, h('td', { text: name(r) }), h('td', { text: String(r.lines) }), h('td', { text: good ? r.bytes : '—' }), h('td', { text: good ? r.cycles : '—' }),
+        h('td', { text: good ? '★'.repeat(r.stars) : '' }), h('td', { class: good ? '' : 'bad', text: note || vs })));
+    });
+    box.appendChild(h('p', { class: 'dim', text: t('lc_intro') })); box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
+    var ins = LC.insight(rows.filter(function (r) { return !r.mine; }));
+    ['c', 'py'].forEach(function (l) { var x = ins[l]; if (x) box.appendChild(h('p', { 'data-lc-ratio': l, text: t('lc_ratio').replace('{n}', t('lc_' + l)).replace('{l}', x.lines).replace('{b}', x.bytes).replace('{c}', x.cycles) })); });
+    var c0 = rows.filter(function (r) { return r.lang === 'c' && !r.mine; })[0];
+    box.appendChild(h('p', { class: 'dim', 'data-lc-moral': base && c0 && base.lines < c0.lines ? 'short' : 'normal', text: t(base && c0 && base.lines < c0.lines ? 'lc_short' : 'lc_moral') }));
+    box.appendChild(h('div', { class: 'row wrap' }, h('button', { 'data-lc-mine': '1', text: t('lc_btn'), onclick: function () {
+      var cur = sv(), lang = cur.lang === 'c' || cur.lang === 'py' ? cur.lang : 'asm';
+      S.mine = { key: cur.arch + tk.id, row: LC.mine(S.ta.value, lang, task(), cur.arch, M) }; renderLang(); } })));
+    var d = h('details', { 'data-lc-src': '1' }, h('summary', { text: t('lc_src') }));
+    rows.filter(function (r) { return !r.mine; }).forEach(function (r) {
+      d.appendChild(h('h4', { text: name(r) })); d.appendChild(h('pre', { style: 'direction:ltr;text-align:left;overflow:auto;font-size:.85em', text: r.source }));
+      if (r.asm) d.appendChild(h('details', null, h('summary', { text: t('lc_gen') }), h('pre', { style: 'direction:ltr;text-align:left;overflow:auto;font-size:.8em;max-height:220px', text: r.asm })));
+    });
+    box.appendChild(d); return box;
+  }
+  function renderLang() { if (!S.lbox) return; var open = S.lbox.querySelector('[data-lc-src]'), was = open && open.open; S.lbox.innerHTML = ''; S.lbox.appendChild(langView()); var again = S.lbox.querySelector('[data-lc-src]'); if (again && was) again.open = true; }
   function CPU_PRESET() { return window.CPU.PRESETS.classic8; }
 
   function refresh() { S.state.innerHTML = ''; S.state.appendChild(stateView()); S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView()); S.back.disabled = !S.snaps.length; }
@@ -171,6 +212,7 @@
     var right = h('div', { class: 'panel' }, S.state);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     main.appendChild(h('div', { class: 'panel' }, h('h3', { text: '📊 ' + t('mc_cmp') }), cmpView()));
+    S.lbox = h('div', { 'data-lc': '1' }); main.appendChild(h('div', { class: 'panel' }, h('h3', { text: '🔤 ' + t('lc_title') }), S.lbox)); renderLang();
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('mc_learn') }));
     ['mc_l1', 'mc_l2', 'mc_l3', 'mc_l4'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     learn.appendChild(h('p', { class: 'dim', text: t('mc_model') })); main.appendChild(learn);
