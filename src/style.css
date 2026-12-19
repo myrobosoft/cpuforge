@@ -427,3 +427,21 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
   .brief .more { border: 0; background: none; padding: 0 2px; min-height: 26px; text-decoration: underline; color: var(--accent); }
   .brief > .row button.ghost { min-height: 36px; min-width: 36px; padding: 2px 8px; }
 }
+
+/* phone, third pass: tighter vertical rhythm above the board */
+@media (max-width: 760px) {
+  main { padding-top: 4px; }
+  .lab > .panel:first-child { padding: 4px 6px; }
+  .lab > .panel:first-child .mlist { padding-bottom: 2px; }
+  .lab > .panel:first-child .mitem { padding: 4px 10px; min-height: 36px; }
+  .brief { margin-bottom: 6px; padding: 6px 10px; }
+  .brief h3 { font-size: 1rem; }
+  .brief > .row button.ghost { min-height: 32px; min-width: 32px; }
+  .tutorial.compact { margin-bottom: 6px; padding: 2px 8px; }
+  .tutorial.compact .tutnow { font-size: .92rem; }
+  .tutorial.compact .tutall summary { padding: 0; min-height: 0; font-size: .8rem; }
+  .brief .more { min-height: 20px; line-height: 1.1; }
+}
+
+.brand .logo { display: inline-block; vertical-align: -6px; line-height: 0; }
+.brand .logo svg { display: block; }

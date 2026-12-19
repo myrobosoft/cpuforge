@@ -257,3 +257,6 @@ See [`VERIFICATION.md`](VERIFICATION.md): the C and Python subsets are cross-che
 
 ### v2.57 robot arena and phone layout
 The robot arena canvas was squeezed into a square frame (the robot and track looked distorted). It is now drawn 16:9, full width, at 960×540. On phones the hint button is an icon beside the mission text and the logic board starts about 40 px higher.
+
+### v2.57.1
+Phone: tighter spacing above the logic board (it now starts about 85 px higher than in v2.55). The header shows the chip mark of the app icon (inline SVG) instead of the ⚙ emoji.

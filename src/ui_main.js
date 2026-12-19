@@ -302,6 +302,12 @@
     if (I.url) kids.push(h('a', { href: I.url, target: '_blank', rel: 'noopener noreferrer', 'data-about-src': '1', style: 'display:block;overflow-wrap:anywhere;color:var(--accent)', text: t('about_src') }));
     return h('div', { class: 'about', 'data-about': '1', style: 'border-top:1px solid var(--line,#2a3342);padding:.5em 0 .6em;margin:.3em 0;font-size:.85rem;line-height:1.7;display:flex;flex-direction:column;gap:.15em' }, kids);
   }
+  // the chip mark of the installed app icon (assets/icon.svg); constant markup, no user data
+  function logo() {
+    var el = document.createElement('span'); el.className = 'logo'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<svg viewBox="68 68 376 376" width="26" height="26" focusable="false"><rect x="136" y="136" width="240" height="240" rx="28" fill="#151b24" stroke="#4cc9f0" stroke-width="22"/><rect x="196" y="196" width="120" height="120" rx="14" fill="#4cc9f0"/><g stroke="#7ee787" stroke-width="22" stroke-linecap="round"><path d="M186 136V84M256 136V84M326 136V84M186 376v52M256 376v52M326 376v52M136 186H84M136 256H84M136 326H84M376 186h52M376 256h52M376 326h52"/></g></svg>';
+    return el;
+  }
   function render() {
     stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); }, 0);
     if (App.help) App.help.close();
@@ -326,7 +332,7 @@
       return h('button', { class: App.tab === k ? 'on' : '', 'data-tab': k, text: t('tab_' + k), onclick: function () { App.sfx('click'); setTab(k); } });
     }) : [];
     var header = h('header', { class: 'top' },
-      h('div', { class: 'brand' }, h('b', { text: '⚙ ' + t('title') }), h('span', { text: t('tagline') })),
+      h('div', { class: 'brand' }, h('b', {}, logo(), document.createTextNode(' ' + t('title'))), h('span', { text: t('tagline') })),
       h('nav', { class: 'worlds', 'aria-label': t('w_nav') }, worldBtns),
       tabs.length ? h('nav', { class: 'tabs' }, tabs) : null,
       h('div', { class: 'top-tools' },
