@@ -246,3 +246,5 @@ git push origin v2.51.3
 
 برای R6 و R7 هم حالا «برنامهٔ نمونه» C و پایتون هست و برای R7b/R8/R9 مرجع زمان همان نمونهٔ C است که برای تراشه کامپایل می‌شود (فایل `src/robothl.js`). ستارهٔ زمانِ R6 حالا ۲ درصد تسامح دارد، چون فاز PWM زمان را یکی دو گام جابه‌جا می‌کند. نمونه‌ها روی هر دو تراشه و هر دو زبان سه ستاره می‌گیرند.
 
+### v2.56 visual polish
+Latin code inside Persian text is now isolated (`App.rich`), the empty result panel and the clipped CPU option are fixed, the logic-lab tutorial is one line with all steps one tap away, and on phones the brief is clamped so the board starts higher.

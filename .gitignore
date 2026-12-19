@@ -6,5 +6,3 @@ android-wrapper/android/
 *.apk
 *.aab
 *.keystore
-.goutputstream*
-CPU-Forge.html

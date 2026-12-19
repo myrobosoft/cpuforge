@@ -106,6 +106,8 @@
     blk_noname: { en: 'Every switch and LED needs a name.', fa: 'هر کلید و هر LED باید نام داشته باشد.' },
     blk_dupname: { en: 'Two pins have the same name.', fa: 'دو پایه نام یکسان دارند.' },
     blk_hint: { en: 'Pack a finished circuit once, then reuse it as a single part. Pins = its switches (left) and LEDs (right).', fa: 'یک مدار تمام‌شده را یک بار بسته‌بندی کن و بعد مثل یک قطعه ازش استفاده کن. پایه‌ها = کلیدها (چپ) و LEDها (راست).' },
+    more: { en: 'More…', fa: 'بیشتر…' }, less: { en: 'Less', fa: 'کمتر' },
+    tu_all: { en: 'All steps', fa: 'همهٔ مرحله‌ها' },
     tu_title: { en: 'Do it yourself', fa: 'خودت انجام بده' },
     tu1: { en: 'Press the NOT button above the board to place a NOT gate.', fa: 'دکمهٔ NOT بالای بوم را بزن تا یک گیت NOT روی بوم بیاید.' },
     tu2: { en: 'Wire switch A to the NOT gate: drag from the dot on the right of A to the dot on the left of NOT.', fa: 'کلید A را به NOT وصل کن: از نقطهٔ سمت راست A بکش تا نقطهٔ سمت چپ NOT.' },
@@ -131,7 +133,8 @@
     f_regs: { en: 'Registers', fa: 'تعداد رجیستر' }, f_imm: { en: 'Immediate / address field (bits)', fa: 'فیلد immediate / آدرس (بیت)' },
     f_ram: { en: 'RAM (words)', fa: 'RAM (کلمه)' }, f_stack: { en: 'Stack depth', fa: 'عمق پشته' },
     f_micro: { en: 'Control style', fa: 'سبک کنترل' },
-    m_multi: { en: 'Multi-cycle (fast clock, 3+ cycles per instruction)', fa: 'چندکلاکی (کلاک سریع، ۳+ کلاک برای هر دستور)' },
+    m_multi_tip: { en: 'Each instruction takes 3 or more clock cycles, but the clock can be faster.', fa: 'هر دستور ۳ کلاک یا بیشتر می‌گیرد، ولی کلاک می‌تواند سریع‌تر باشد.' },
+    m_multi: { en: 'Multi-cycle (faster clock)', fa: 'چندکلاکی (کلاک سریع‌تر)' },
     m_single: { en: 'Single-cycle (1 cycle, slow clock)', fa: 'تک‌کلاکی (۱ کلاک، کلاک کند)' },
     isa_title: { en: 'Instruction set', fa: 'مجموعه دستورات' },
     isa_all: { en: 'All', fa: 'همه' }, isa_none: { en: 'None', fa: 'هیچ‌کدام' }, isa_basic: { en: 'Basic', fa: 'پایه' },
@@ -292,13 +295,23 @@
   App.esc = function (s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
   };
+  // `code` inside text becomes <code class="ic">: left-to-right and isolated, so Latin code inside a Persian sentence keeps its order
+  App.rich = function (text) {
+    var f = document.createDocumentFragment(), parts = String(text).split('`'), i;
+    for (i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2 === 1 && i < parts.length - 1) { var c = document.createElement('code'); c.className = 'ic'; c.textContent = parts[i]; f.appendChild(c); }
+      else f.appendChild(document.createTextNode(i % 2 === 1 ? '`' + parts[i] : parts[i]));
+    }
+    return f;
+  };
   App.h = function (tag, attrs) {
     var el = document.createElement(tag);
     if (attrs) for (var k in attrs) {
       var v = attrs[k];
       if (v === null || v === undefined || v === false) continue;
       if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
+      else if (k === 'text') { if (typeof v === 'string' && v.indexOf('`') >= 0) { el.textContent = ''; el.appendChild(App.rich(v)); } else el.textContent = v; }
       else if (k === 'html') el.innerHTML = v;
       else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v === true ? '' : v);

@@ -170,8 +170,11 @@
     ], cur = steps.findIndex(function (x) { return !x[0]; });
     var list = h('ol', { class: 'tutlist' });
     steps.forEach(function (x, i) { list.appendChild(h('li', { class: (x[0] ? 'done' : '') + (i === cur ? ' now' : '') }, h('span', { class: 'ck', text: x[0] ? '✓' : String(i + 1) }), h('span', { text: x[1] }))); });
-    box.appendChild(h('div', { class: 'tutorial', 'data-tut': cur < 0 ? 'done' : String(cur) }, h('h3', { text: '🎓 ' + t('tu_title') }), list,
-      cur < 0 ? h('div', { class: 'keyline', text: t('tu_done') }) : null));
+    // compact: the step to do now is one line, the full list is one tap away (keeps the board on the first screen)
+    var doneN = steps.filter(function (x) { return x[0]; }).length;
+    box.appendChild(h('div', { class: 'tutorial compact', 'data-tut': cur < 0 ? 'done' : String(cur) },
+      h('div', { class: 'row tutnow' }, h('span', { class: 'ck now', text: cur < 0 ? '✓' : String(cur + 1) }), h('b', { class: 'grow', text: cur < 0 ? t('tu_done') : steps[cur][1] }), h('span', { class: 'dim', text: '🎓 ' + doneN + '/' + steps.length })),
+      h('details', { class: 'tutall' }, h('summary', { text: t('tu_all') }), list)));
   }
 
   function drawLive() {
@@ -461,7 +464,8 @@
 
   function drawBrief() {
     var m = curMission(), box = LL.briefBox; box.innerHTML = ''; LL.lessonBox.innerHTML = '';
-    var helpBtn = h('button', { class: 'ghost', text: '❓ ' + t('help'), onclick: function () { App.help.open('logic'); } });
+    var narrow = !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
+    var helpBtn = h('button', { class: 'ghost', 'aria-label': t('help'), text: narrow ? '❓' : '❓ ' + t('help'), onclick: function () { App.help.open('logic'); } });
     if (!m) { box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('sandbox') }), helpBtn), h('p', { text: t('sandbox_note') })));
       box.appendChild(App.synthPanel(function (c) {
         if (LL.circuit.nodes.length && !window.confirm(t('sy_replace'))) return;
@@ -476,11 +480,19 @@
       }));
       return; }
     var lesson = App.lessons.card('logic', m); LL.lessonBox.appendChild(lesson);
-    var lessonBtn = lesson.tagName === 'DETAILS' ? h('button', { class: 'ghost', 'data-lesson-go': m.id, text: '📘 ' + t('les_go'), onclick: function () { lesson.open = true; lesson.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null;
-    box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: m.id + ' · ' + m.title[App.lang] }), lessonBtn, helpBtn), h('p', { text: m.brief[App.lang] }),
-      h('div', { class: 'dim', style: 'font-size:.82rem', text: t('allowed') + ': ' + m.allowed.join(' ') }),
+    var lessonBtn = lesson.tagName === 'DETAILS' ? h('button', { class: 'ghost', 'data-lesson-go': m.id, 'aria-label': t('les_go'), text: narrow ? '📘' : '📘 ' + t('les_go'), onclick: function () { lesson.open = true; lesson.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null;
+    box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: m.id + ' · ' + m.title[App.lang] }), lessonBtn, helpBtn), briefP(m),
+      h('div', { class: 'dim allowedrow', style: 'font-size:.82rem', text: t('allowed') + ': ' + m.allowed.join(' ') }),
       App.help.hintsPanel('logic', m, LL.hintSt)));
     if (m.id === 'B6') box.appendChild(App.aluPanel(function () { return LL.circuit; }));
+  }
+
+  // on a phone a long brief is cut to three lines with a "more" button, so the board is on the first screen
+  function briefP(m) {
+    var txt = m.brief[App.lang], p = h('p', { class: 'clampable', text: txt });
+    if (txt.length < 110) return p;
+    var b = h('button', { class: 'ghost more', 'data-brief-more': '1', text: t('more'), onclick: function () { var o = p.classList.toggle('open'); b.textContent = o ? t('less') : t('more'); } });
+    return h('div', null, p, b);
   }
 
   function drawPalette() {
@@ -497,8 +509,10 @@
   }
 
   function drawBlocksPalette(box) {
-    var lib = App.save.blocks, ids = Object.keys(lib);
-    box.appendChild(h('div', { class: 'blkrow' },
+    var lib = App.save.blocks, ids = Object.keys(lib), m0 = curMission();
+    // blocks are an idea for later: the first missions (and the tutorial) do not show the row, so the board is higher on the screen
+    if (m0 && !ids.length && Missions.LOGIC.indexOf(m0) < 5) return;
+    box.appendChild(h('div', { class: 'blkrow', title: t('blk_hint') },
       h('b', { text: '📦 ' + t('blk_title') }),
       h('button', { class: 'ghost', 'data-pack': '1', text: t('blk_pack'), onclick: packCircuit })));
     ids.forEach(function (id) {
@@ -507,7 +521,6 @@
         h('button', { text: '📦 ' + d.name, title: d.ins.map(function (x) { return x.name; }).join(',') + ' → ' + d.outs.map(function (x) { return x.name; }).join(','), onclick: function () { addPart('BLK', { blk: id }); } }),
         h('button', { class: 'ghost x', text: '✕', title: t('blk_del'), onclick: function () { if (window.confirm(t('blk_del'))) { delete lib[id]; Logic.setLib(lib); App.persist(); structural(); drawPalette(); drawLive(); } } })));
     });
-    if (!ids.length) box.appendChild(h('span', { class: 'dim blkhint', text: t('blk_hint') }));
   }
 
   function packCircuit() {

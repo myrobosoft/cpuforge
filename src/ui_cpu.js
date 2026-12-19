@@ -99,7 +99,7 @@
       sel(t('f_ram'), 'memWords', RAM_SIZES),
       h('label', null, t('f_stack'), h('input', { type: 'number', min: 0, max: 32, value: cfg.stack, onchange: function (e) { cfg.stack = Math.max(0, Math.min(32, +e.target.value || 0)); e.target.value = cfg.stack; onCfg(); } })),
       h('label', null, t('f_micro'), h('select', { onchange: function (e) { cfg.micro = e.target.value; onCfg(); } },
-        h('option', { value: 'multi', text: t('m_multi'), selected: cfg.micro === 'multi' }), h('option', { value: 'single', text: t('m_single'), selected: cfg.micro === 'single' }))),
+        h('option', { value: 'multi', title: t('m_multi_tip'), text: t('m_multi'), selected: cfg.micro === 'multi' }), h('option', { value: 'single', text: t('m_single'), selected: cfg.micro === 'single' }))),
       (App.aluInfo && App.aluInfo()) ? h('label', null, t('f_alu'), h('select', { 'data-cpu-alu': '', onchange: function (e) { cfg.alu = e.target.value; onCfg(); } },
         h('option', { value: 'builtin', text: t('alu_builtin'), selected: cfg.alu !== 'custom' }), h('option', { value: 'custom', text: t('alu_custom'), selected: cfg.alu === 'custom' }))) : null);
 
