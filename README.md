@@ -248,3 +248,6 @@ git push origin v2.51.3
 
 ### v2.56 visual polish
 Latin code inside Persian text is now isolated (`App.rich`), the empty result panel and the clipped CPU option are fixed, the logic-lab tutorial is one line with all steps one tap away, and on phones the brief is clamped so the board starts higher.
+
+## License / مجوز
+Apache License 2.0 — see `LICENSE` and `NOTICE`. / مجوز Apache 2.0؛ فایل‌های `LICENSE` و `NOTICE` را ببینید.

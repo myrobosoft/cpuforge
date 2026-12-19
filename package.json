@@ -15,6 +15,7 @@
     "node": ">=18"
   },
   "author": "MyRoboSoft",
+  "license": "Apache-2.0",
   "homepage": "https://github.com/myrobosoft/cpuforge",
   "repository": {
     "type": "git",
