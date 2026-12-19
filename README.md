@@ -251,3 +251,6 @@ Latin code inside Persian text is now isolated (`App.rich`), the empty result pa
 
 ## License / مجوز
 Apache License 2.0 — see `LICENSE` and `NOTICE`. / مجوز Apache 2.0؛ فایل‌های `LICENSE` و `NOTICE` را ببینید.
+
+## Verification / اعتبارسنجی
+See [`VERIFICATION.md`](VERIFICATION.md): the C and Python subsets are cross-checked against real **gcc** and **CPython** (`tests/realcheck.test.js`); the CPU simulators are not yet checked against an external emulator.
