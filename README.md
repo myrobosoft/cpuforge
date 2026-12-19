@@ -254,3 +254,6 @@ Apache License 2.0 — see `LICENSE` and `NOTICE`. / مجوز Apache 2.0؛ فا�
 
 ## Verification / اعتبارسنجی
 See [`VERIFICATION.md`](VERIFICATION.md): the C and Python subsets are cross-checked against real **gcc** and **CPython** (`tests/realcheck.test.js`); the CPU simulators are not yet checked against an external emulator.
+
+### v2.57 robot arena and phone layout
+The robot arena canvas was squeezed into a square frame (the robot and track looked distorted). It is now drawn 16:9, full width, at 960×540. On phones the hint button is an icon beside the mission text and the logic board starts about 40 px higher.

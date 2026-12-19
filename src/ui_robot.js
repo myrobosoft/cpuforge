@@ -59,7 +59,7 @@
     c.strokeStyle = '#111827'; c.lineWidth = 22 * sc; c.lineCap = 'butt'; c.lineJoin = 'round';
     tr.paths.forEach(function (p) { c.beginPath(); p.forEach(function (q, i) { if (i) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); }); c.stroke(); });
     tr.bars.forEach(function (bar) { c.save(); c.translate(X(bar.cx), Y(bar.cy)); c.rotate(-bar.th); c.fillStyle = '#111827'; c.fillRect(-bar.len / 2 * sc, -bar.wid / 2 * sc, bar.len * sc, bar.wid * sc); c.restore(); });
-    if (tr.start) { c.fillStyle = '#16a34a'; c.font = 'bold ' + Math.max(10, Math.round(11 * Math.min(1.6, sc * 2.2))) + 'px sans-serif'; c.textBaseline = 'bottom'; c.fillText('START', X(tr.start.x) - 12, Y(tr.start.y) - 26 * sc - 4); }
+    if (tr.start) { c.fillStyle = '#16a34a'; c.font = 'bold ' + Math.max(10, Math.round(11 * Math.min(1.6, sc * 2.2))) + 'px sans-serif'; c.textBaseline = 'bottom'; c.fillText('START', X(tr.start.x) - 18 * sc, Y(tr.start.y) - 48 * sc - 4); }
     if (!s) return;
     if (s.trail.length > 1) { c.strokeStyle = 'rgba(37,99,235,.7)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); s.trail.forEach(function (q, i) { if (i) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); }); c.stroke(); }
     var d = s.duty || [0, 0, 0, 0], L = d[0] - d[2], Rt = d[1] - d[3];
@@ -103,7 +103,7 @@
     var selA = h('select', { 'data-rb-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('robot'); } }, [['avr', 'AVR'], ['arm', 'ARM']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
     S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[srcKey()] != null ? a.src[srcKey()] : (a.lang === 'asm' ? skeleton() : hlSkeleton());
     S.ta.addEventListener('input', function () { a.src[srcKey()] = S.ta.value; App.persist(); });
-    S.cv = h('canvas', { width: 640, height: 360, class: 'arcv', 'data-rb-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Top view of the track and the robot' : 'نمای از بالای مسیر و ربات') }); S.info = h('div'); S.jbox = App.live(h('div'));
+    S.cv = h('canvas', { width: 960, height: 540, class: 'rbcv', 'data-rb-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Top view of the track and the robot' : 'نمای از بالای مسیر و ربات') }); S.info = h('div'); S.jbox = App.live(h('div'));
     S.btnBack = h('button', { 'data-rb-back': '1', text: t('rb_back'), onclick: function () { stop(); if (S.sim) { var cur = S.sim.ticks, sn; while (S.snaps.length) { sn = S.snaps.pop(); if (sn.ticks < cur || !S.snaps.length) { S.sim.restore(sn); break; } } } refresh(); } });
     S.btnPlay = h('button', { 'data-rb-play': '1', onclick: function () { if (S.playing) { stop(); refresh(); return; } if (!S.sim) compile(); if (!S.sim) { refresh(); return; } S.playing = true; timer = setInterval(function () { if (!S.cv.isConnected) { stop(); return; } tick(5); if (S.sim.status !== 'run') stop(); refresh(); }, 50); refresh(); } });
     var selL = h('select', { 'data-rb-lang': '1', 'aria-label': t('rb_lang'), onchange: function (e) { a.lang = e.target.value; App.persist(); App.setTab('robot'); } }, [['asm', t('rb_l_asm')], ['c', 'C'], ['py', t('rb_l_py')]].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.lang, text: x[1] }); }));

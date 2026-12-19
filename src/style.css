@@ -411,3 +411,19 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
   .brief p.clampable:not(.open) { -webkit-line-clamp: 2; }
   .tutorial.compact { padding: 4px 8px; }
 }
+
+/* robot arena: keep the 16:9 canvas undistorted, full width of its panel, crisp (not pixelated) */
+.rbcv { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; display: block; border: 2px solid var(--line); border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.35); background: #e9edf1; }
+
+/* phone, second pass: fewer stacked rows above the board (the hint button becomes an icon beside the text) */
+@media (max-width: 760px) {
+  .brief { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; }
+  .brief > .row { flex: 1 1 100%; }
+  .brief > div:nth-child(2) { flex: 1 1 0; min-width: 0; }
+  .brief .hints { flex: 0 0 auto; }
+  .brief .hints .row { margin-top: 0 !important; }
+  .brief .hints button { font-size: 0; min-height: 40px; min-width: 40px; padding: 0; }
+  .brief .hints button::before { content: '\1F4A1'; font-size: 1.2rem; }
+  .brief .more { border: 0; background: none; padding: 0 2px; min-height: 26px; text-decoration: underline; color: var(--accent); }
+  .brief > .row button.ghost { min-height: 36px; min-width: 36px; padding: 2px 8px; }
+}
