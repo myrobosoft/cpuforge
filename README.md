@@ -266,3 +266,6 @@ What players of Turing Complete, Nand Game, Wokwi and Falstad praise or complain
 - **Share a circuit as a link:** in the logic lab, 🔗 «Copy link» gives an address ending in `#c=…`. Whoever opens it, at start-up or by pasting it into an already open tab, lands on that circuit (no install, no account). A mission that is still locked, or a damaged link, shows a message instead.
 - **Colour-blind friendly signals** (⚙): live wires and lamps are solid, thick and orange; dead ones are dotted, thin and blue, so the value never depends on colour alone.
 - **«I already know this»:** a brand-new player can open every mission from the first screen; stars still count.
+
+### v2.59.0 — select, move, copy and paste several parts
+Logic lab: drag a box on empty space (mouse) or Shift/Ctrl+click to select several parts; drag any selected part to move the whole group; Ctrl+C / Ctrl+V pastes a copy with the wires between the copied parts; Delete removes the group (parts that belong to a mission stay); Ctrl+A selects all; Esc clears; undo covers all of it. A mission keeps its own inputs, outputs and clock, so those are not pasted into a mission. On touch screens dragging empty space still pans the board.

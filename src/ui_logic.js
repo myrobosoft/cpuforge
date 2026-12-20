@@ -47,6 +47,51 @@
     return { ok: true };
   };
 
+  // ---- multi-selection (marquee / Shift+click), group drag, copy and paste ----
+  var CLIP = null; // { nodes: [...], wires: [...] } - survives mission switches inside this page
+  function multiIds() { return Object.keys(LL.multi || {}); }
+  function selectedNodeIds() { // the group if there is one, else the single selected node
+    var m = multiIds(); if (m.length) return m;
+    return LL.sel && LL.sel.kind === 'node' ? [LL.sel.id] : [];
+  }
+  function setMulti(ids) {
+    LL.multi = {}; ids.forEach(function (i) { LL.multi[i] = true; });
+    if (ids.length === 1) { LL.sel = { kind: 'node', id: ids[0] }; LL.multi = {}; } else if (ids.length > 1) LL.sel = null;
+  }
+  function copySel() {
+    var ids = selectedNodeIds().filter(function (id) { var n = nodeById(id); return n && !n.locked; });
+    if (!ids.length) { App.toast(t('cp_none')); return; }
+    var set = {}; ids.forEach(function (i) { set[i] = true; });
+    CLIP = {
+      nodes: ids.map(function (id) { var n = nodeById(id); return { id: n.id, type: n.type, x: n.x, y: n.y, name: n.name || '', value: n.value || 0, blk: n.blk }; }),
+      wires: LL.circuit.wires.filter(function (w) { return set[w.from] && set[w.to]; }).map(function (w) { return { from: w.from, to: w.to, pin: w.pin, fp: w.fp || 0 }; })
+    };
+    App.toast(t('cp_copied').replace('%n', ids.length));
+  }
+  function pasteClip() {
+    if (!CLIP || !CLIP.nodes.length) { App.toast(t('cp_empty')); return; }
+    var map = {}, made = [], skipped = 0, c = LL.circuit;
+    var hasClk = c.nodes.some(function (n) { return n.type === 'CLK'; });
+    var minX = Math.min.apply(null, CLIP.nodes.map(function (n) { return n.x; })), minY = Math.min.apply(null, CLIP.nodes.map(function (n) { return n.y; }));
+    CLIP.nodes.forEach(function (cn) {
+      if (LL.mid && (cn.type === 'IN' || cn.type === 'OUT' || cn.type === 'CLK')) { skipped++; return; } // a mission's pins are fixed
+      if (cn.type === 'CLK' && hasClk) { skipped++; return; }
+      if (cn.type === 'BLK' && !Logic.getLib()[cn.blk]) { skipped++; return; }
+      var d = dims(cn);
+      var x = Math.max(10, Math.min(VW - d.w - 10, cn.x - minX + 60 + Math.round(((LL.pasteN || 0) % 5) * 10))), y = Math.max(10, Math.min(VH - d.h - 22, cn.y - minY + 60 + Math.round(((LL.pasteN || 0) % 5) * 10)));
+      var props = {}; if (cn.type === 'BLK') props.blk = cn.blk;
+      if (!LL.mid && (cn.type === 'IN' || cn.type === 'OUT')) props.name = autoName(cn.type);
+      if (cn.type === 'CLK') props.name = 'CLK';
+      if (cn.type === 'IN') props.value = cn.value;
+      var n = Logic.addNode(c, cn.type, x, y, props); map[cn.id] = n.id; made.push(n.id);
+    });
+    CLIP.wires.forEach(function (w) { if (map[w.from] && map[w.to]) { try { Logic.addWire(c, map[w.from], map[w.to], w.pin, w.fp); } catch (e) { /* skip a wire that no longer fits */ } } });
+    LL.pasteN = (LL.pasteN || 0) + 1;
+    if (!made.length) { App.toast(t('cp_nothing')); return; }
+    setMulti(made); structural(); drawLive();
+    App.toast(t('cp_pasted').replace('%n', made.length) + (skipped ? ' ' + t('cp_skipped').replace('%n', skipped) : ''));
+  }
+
   function ensureSim() {
     if (!LL.sim) { try { LL.sim = new Logic.Sim(LL.circuit); } catch (e) { LL.sim = null; } }
     return LL.sim;
@@ -58,7 +103,7 @@
     if (LL.last) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; }
     LL.last = Logic.clone(LL.circuit); LL.sim = null; LL.result = null; save(); histBtns();
   }
-  function restore(c) { LL.circuit = c; LL.last = Logic.clone(c); LL.sim = null; LL.result = null; LL.sel = null; save(); histBtns(); drawLive(); }
+  function restore(c) { LL.circuit = c; LL.last = Logic.clone(c); LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; save(); histBtns(); drawLive(); }
   function undo() { if (!LL.undo.length) return; LL.redo.push(Logic.clone(LL.circuit)); restore(LL.undo.pop()); }
   function redo() { if (!LL.redo.length) return; LL.undo.push(Logic.clone(LL.circuit)); restore(LL.redo.pop()); }
   function histBtns() {
@@ -79,7 +124,7 @@
     var key = LL.mid || 'sandbox', saved = App.save.circuits[key], c = null;
     if (saved && saved.nodes && saved.wires) { c = Logic.clone(saved); }
     if (!c) c = LL.mid ? Missions.boardFor(curMission()) : Logic.create();
-    LL.circuit = c; LL.sim = null; LL.result = null; LL.sel = null; LL.addCount = 0; histReset();
+    LL.circuit = c; LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; LL.addCount = 0; histReset();
   }
 
   // ---------------------------------------------------------------- drawing
@@ -100,7 +145,7 @@
       out.push('<path class="' + cls + '" d="' + d + '"/><path class="wirehit" data-wire="' + w.id + '" d="' + d + '"/>');
     });
     c.nodes.forEach(function (n) {
-      var d = dims(n), on = n.type === 'BLK' ? 0 : val(n.id), sel = LL.sel && LL.sel.kind === 'node' && LL.sel.id === n.id;
+      var d = dims(n), on = n.type === 'BLK' ? 0 : val(n.id), sel = (LL.sel && LL.sel.kind === 'node' && LL.sel.id === n.id) || !!(LL.multi && LL.multi[n.id]);
       var g = '<g class="node' + (sel ? ' sel' : '') + '" data-node="' + n.id + '" transform="translate(' + n.x + ' ' + n.y + ')">';
       switch (n.type) {
         case 'IN':
@@ -155,6 +200,7 @@
         out.push('<path class="wire sel" stroke-dasharray="6 4" d="M' + s.x + ' ' + s.y + ' L' + e.x + ' ' + e.y + '"/>');
       }
     }
+    if (LL.marq) { var mq = LL.marq; out.push('<rect class="marq" x="' + Math.min(mq.x0, mq.x1) + '" y="' + Math.min(mq.y0, mq.y1) + '" width="' + Math.abs(mq.x1 - mq.x0) + '" height="' + Math.abs(mq.y1 - mq.y0) + '" pointer-events="none"/>'); }
     LL.svg.innerHTML = out.join('');
   }
 
@@ -232,7 +278,7 @@
     var p = svgPt(e);
     if ((el = tg.closest('[data-out]'))) {
       LL.wiring = { from: el.getAttribute('data-out'), fp: +(el.getAttribute('data-fp') || 0), pt: p, over: null };
-      LL.svg.setPointerCapture(e.pointerId); LL.sel = null; drawSvg(); e.preventDefault(); return;
+      LL.svg.setPointerCapture(e.pointerId); LL.sel = null; LL.multi = {}; drawSvg(); e.preventDefault(); return;
     }
     if ((el = tg.closest('[data-in]'))) {
       var parts = el.getAttribute('data-in').split(':'), pin = +parts[1];
@@ -244,14 +290,27 @@
       }
       return;
     }
-    if ((el = tg.closest('[data-wire]'))) { LL.sel = { kind: 'wire', id: el.getAttribute('data-wire') }; drawSvg(); return; }
+    if ((el = tg.closest('[data-wire]'))) { LL.sel = { kind: 'wire', id: el.getAttribute('data-wire') }; LL.multi = {}; drawSvg(); return; }
     if ((el = tg.closest('[data-node]'))) {
       var n = nodeById(el.getAttribute('data-node'));
+      if (e.shiftKey || e.ctrlKey || e.metaKey) { // add to / remove from the group
+        var ids = selectedNodeIds(), at = ids.indexOf(n.id);
+        if (at >= 0) ids.splice(at, 1); else ids.push(n.id);
+        setMulti(ids); if (!ids.length) LL.sel = null; drawSvg(); e.preventDefault(); return;
+      }
+      if (LL.multi && LL.multi[n.id] && multiIds().length > 1) { // drag the whole group
+        var orig = {}; multiIds().forEach(function (id) { var m = nodeById(id); if (m) orig[id] = { x: m.x, y: m.y }; });
+        LL.drag = { id: n.id, group: orig, dx: 0, dy: 0, moved: false, sx: p.x, sy: p.y };
+        LL.svg.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      }
+      LL.multi = {};
       LL.sel = { kind: 'node', id: n.id };
       LL.drag = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false, sx: p.x, sy: p.y };
       LL.svg.setPointerCapture(e.pointerId); drawSvg(); e.preventDefault(); return;
     }
-    LL.sel = null; drawSvg();
+    LL.sel = null; if (!(e.shiftKey || e.ctrlKey || e.metaKey)) LL.multi = {};
+    if (e.pointerType === 'mouse' && e.button === 0) { LL.marq = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; LL.svg.setPointerCapture(e.pointerId); drawSvg(); return; }
+    drawSvg();
     var w = LL.svg.parentNode; // empty space: on touch screens a drag pans the zoomed board
     if (e.pointerType !== 'mouse' && w.scrollWidth > w.clientWidth + 2) {
       LL.pan = { x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop, w: w };
@@ -274,6 +333,20 @@
     if (LL.pan) { LL.pan.w.scrollLeft = LL.pan.sl - (e.clientX - LL.pan.x); LL.pan.w.scrollTop = LL.pan.st - (e.clientY - LL.pan.y); return; }
     if (LL.wiring || LL.drag) edgeScroll(e);
     var p = svgPt(e);
+    if (LL.marq) { LL.marq.x1 = p.x; LL.marq.y1 = p.y; drawSvg(); return; }
+    if (LL.drag && LL.drag.group) {
+      var gd = LL.drag, gx = Math.round((p.x - gd.sx) / 10) * 10, gy = Math.round((p.y - gd.sy) / 10) * 10;
+      if (Math.abs(p.x - gd.sx) + Math.abs(p.y - gd.sy) > 4) gd.moved = true;
+      if (gd.moved) {
+        var lo = { x: -1e9, y: -1e9 }, hi = { x: 1e9, y: 1e9 };
+        Object.keys(gd.group).forEach(function (id) { var m = nodeById(id), dm = dims(m), o = gd.group[id]; // one shared offset so the group keeps its shape
+          lo.x = Math.max(lo.x, 10 - o.x); hi.x = Math.min(hi.x, VW - dm.w - 10 - o.x); lo.y = Math.max(lo.y, 10 - o.y); hi.y = Math.min(hi.y, VH - dm.h - 22 - o.y); });
+        gx = Math.max(lo.x, Math.min(hi.x, gx)); gy = Math.max(lo.y, Math.min(hi.y, gy));
+        Object.keys(gd.group).forEach(function (id) { var m = nodeById(id); m.x = gd.group[id].x + gx; m.y = gd.group[id].y + gy; });
+        drawSvg();
+      }
+      return;
+    }
     if (LL.wiring) {
       LL.wiring.pt = p;
       var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null;
@@ -292,6 +365,21 @@
 
   function onUp(e) {
     if (LL.pan) { LL.pan = null; return; }
+    if (LL.marq) {
+      var mq = LL.marq; LL.marq = null;
+      var x0 = Math.min(mq.x0, mq.x1), x1 = Math.max(mq.x0, mq.x1), y0 = Math.min(mq.y0, mq.y1), y1 = Math.max(mq.y0, mq.y1);
+      if (x1 - x0 + y1 - y0 > 8) {
+        var keep = (e.shiftKey || e.ctrlKey || e.metaKey) ? selectedNodeIds() : [];
+        LL.circuit.nodes.forEach(function (n) { var d = dims(n); if (n.x < x1 && n.x + d.w > x0 && n.y < y1 && n.y + d.h > y0 && keep.indexOf(n.id) < 0) keep.push(n.id); });
+        setMulti(keep); if (!keep.length) LL.sel = null;
+      }
+      drawSvg(); return;
+    }
+    if (LL.drag && LL.drag.group) {
+      var gd = LL.drag; LL.drag = null;
+      if (gd.moved) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; LL.last = Logic.clone(LL.circuit); save(); histBtns(); }
+      drawLive(); return;
+    }
     if (LL.wiring) {
       var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null, done = false;
       if (!el && under && under.closest) { // dropped on a gate body: use the first free input pin
@@ -329,6 +417,15 @@
   }
 
   function deleteSel() {
+    var grp = multiIds();
+    if (grp.length) {
+      var gone = 0, kept = 0;
+      grp.forEach(function (id) { var n = nodeById(id); if (!n) return; if (n.locked) kept++; else { Logic.removeNode(LL.circuit, id); gone++; } });
+      LL.multi = {}; LL.sel = null;
+      if (kept) App.toast(t('cp_locked').replace('%n', kept));
+      if (gone) { structural(); drawLive(); } else drawSvg();
+      return;
+    }
     if (!LL.sel) return;
     if (LL.sel.kind === 'wire') Logic.removeWire(LL.circuit, LL.sel.id);
     else {
@@ -705,7 +802,7 @@
         else { LL.wiring.ti = 0; say2('Wiring from ' + (src.name || src.type) + '. [ ] choose the target, Up/Down the pin, Enter connects, Esc cancels.', 'سیم از ' + (src.name || src.type) + '. [ ] هدف، بالا/پایین پایه، Enter وصل می‌کند، Esc لغو.'); kbWireShow(); }
       }
     }
-    else if (k === 'Escape') { LL.sel = null; drawSvg(); say2('Selection cleared', 'انتخاب پاک شد'); }
+    else if (k === 'Escape') { LL.sel = null; LL.multi = {}; drawSvg(); say2('Selection cleared', 'انتخاب پاک شد'); }
     else if (k === '?' || k === '/') say2('Keyboard help. Bracket keys select a part, E selects a wire, arrows move the selected part, Enter flips a switch or pulses the clock, W starts a wire from the selected part, Delete removes the selection, Escape clears.', 'راهنمای کیبورد. کلیدهای کروشه قطعه را انتخاب می‌کنند، E سیم را، فلش‌ها قطعهٔ انتخاب‌شده را جابه‌جا می‌کنند، Enter کلید را می‌زند یا کلاک را پالس می‌دهد، W از قطعهٔ انتخاب‌شده سیم شروع می‌کند، Delete حذف می‌کند و Escape انتخاب را پاک می‌کند.');
     else handled = false;
     if (handled) e.preventDefault();
@@ -718,6 +815,10 @@
     var k = (e.key || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { if (e.shiftKey) redo(); else undo(); e.preventDefault(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'y') { redo(); e.preventDefault(); return; }
+    if (e.key === 'Escape' && !LL.wiring && (LL.sel || multiIds().length)) { LL.sel = null; LL.multi = {}; drawSvg(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'c') { copySel(); e.preventDefault(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'v') { pasteClip(); e.preventDefault(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'a') { setMulti(LL.circuit.nodes.filter(function (n) { return !n.locked; }).map(function (n) { return n.id; })); drawSvg(); e.preventDefault(); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { deleteSel(); e.preventDefault(); }
   });
 

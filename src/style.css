@@ -452,3 +452,6 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
 .cb .lampoff { fill: #10213f; stroke: #648fff; stroke-dasharray: 3 4; }
 .cb .lampon { fill: #ffb000; stroke: #fff2cc; stroke-width: 5; filter: none; }
 .cb .swoff { stroke: #648fff; stroke-dasharray: 4 4; } .cb .swon { fill: #7a4f00; stroke: #ffb000; stroke-width: 4; }
+
+svg.cv .marq { fill: rgba(76,201,240,.12); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg.cv .node.sel .swon, svg.cv .node.sel .swoff, svg.cv .node.sel .lampon, svg.cv .node.sel .lampoff { stroke: var(--warn); stroke-dasharray: none; }
