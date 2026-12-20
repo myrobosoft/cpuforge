@@ -272,3 +272,10 @@ Logic lab: drag a box on empty space (mouse) or Shift/Ctrl+click to select sever
 
 ### v2.59.1 — mission list status at a glance
 Taken from Nand Game (cleared levels green, working ones blue): in the logic and CPU mission lists a mission with every star has a green edge, a solved one a blue edge, an open one none, a locked one is dimmed. The stars stay, so the meaning never depends on colour alone.
+
+### v2.60.0 — a gentler climb (difficulty standardised)
+Measured the size of every main-path mission's reference solution (parts wired by hand) and smoothed the steepest steps with four new main-path stepping stones, each with a lesson, deep dive, hint and solution:
+- **L1c** AND from NAND and **L1d** OR from NAND (before XOR from NAND, which was 4x bigger than the mission before it).
+- **L7d** Are the two numbers equal? (before the 2-bit comparator, which needs 10 parts).
+- **B2b** 4-bit incrementer (before the counter, which was 14 parts after a 4-part mission).
+Saves keep working: L2 and B3 still open as before (`Missions.AFTER`), so nothing that was open becomes locked. A test (`tests/difficulty.test.js`) now fails if a main-path logic mission is more than 3.5x bigger than the one before it. One accepted exception is listed in the test: B5 (RAM).

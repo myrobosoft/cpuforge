@@ -1,0 +1,434 @@
+{
+ "L1c": {
+  "why": {
+   "en": [
+    "Real chip libraries often have only NAND (or only NOR) gates in a block, because one gate type is easier to manufacture and test. Anything else, like AND, is then built from that gate. Seeing how AND appears from two NANDs is the first step of that way of thinking.",
+    "It also shows that a NAND is just an AND and a NOT stuck together, so adding one more NOT behind it brings you back to AND."
+   ],
+   "fa": [
+    "کتابخانهٔ تراشه‌های واقعی گاهی فقط گیت NAND (یا فقط NOR) دارد، چون ساخت و آزمون یک نوع گیت ساده‌تر است. هر چیز دیگر مثل AND از همان ساخته می‌شود. دیدن اینکه AND از دو NAND درمی‌آید اولین قدم این طرز فکر است.",
+    "این هم نشان می‌دهد NAND فقط یک AND و یک NOT چسبیده به هم است، پس یک NOT دیگر پشتش بگذاری دوباره به AND می‌رسی."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Why two NANDs make an AND",
+    "fa": "چرا دو NAND یک AND می‌سازند"
+   },
+   "steps": {
+    "en": [
+     "The first NAND outputs NOT (A AND B): it is 0 only when A and B are both 1.",
+     "The second NAND has both inputs tied to that signal, so it works as a NOT.",
+     "A NOT of NOT (A AND B) is A AND B, so Y is 1 only when both A and B are 1.",
+     "Check the four rows in the mission: only the row A = 1, B = 1 turns the lamp on.",
+     "Cost: two NAND gates of 4 transistors each is 8 transistors. A dedicated AND gate would cost 6, so building from NAND alone costs a little extra."
+    ],
+    "fa": [
+     "NAND اول خروجی NOT (A AND B) می‌دهد: فقط وقتی ۰ است که A و B هر دو ۱ باشند.",
+     "NAND دوم هر دو ورودی‌اش به همان سیگنال وصل است، پس مثل یک NOT کار می‌کند.",
+     "NOT از NOT (A AND B) برابر A AND B است، پس Y فقط وقتی ۱ است که A و B هر دو ۱ باشند.",
+     "چهار سطر را در مأموریت بررسی کن: فقط سطر A = 1 و B = 1 لامپ را روشن می‌کند.",
+     "هزینه: دو گیت NAND ۴ ترانزیستوری یعنی ۸ ترانزیستور. یک گیت AND اختصاصی ۶ تا می‌خورد، پس ساختن فقط از NAND کمی گران‌تر درمی‌آید."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using a single NAND and stopping: that is NOT (A AND B), the lamp would be on in the wrong three rows.",
+    "Connecting only one input of the second NAND, so it floats and the output no longer follows the first gate.",
+    "Wiring the second NAND to A or B instead of to the first NAND's output."
+   ],
+   "fa": [
+    "استفاده از یک NAND و توقف: این NOT (A AND B) است و لامپ در سه سطر اشتباه روشن می‌شود.",
+    "وصل‌کردن فقط یک ورودی NAND دوم، که معلق می‌ماند و خروجی دیگر از گیت اول پیروی نمی‌کند.",
+    "وصل‌کردن NAND دوم به A یا B به‌جای خروجی NAND اول."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Universality:</b> the same trick gives OR (next mission) and XOR (the one after), so a single gate type is enough for every circuit.",
+    "<b>Real chips:</b> standard cell libraries list AND as its own cell, but inside it is exactly a NAND followed by an inverter."
+   ],
+   "fa": [
+    "<b>جامع‌بودن:</b> همین ترفند OR (مرحلهٔ بعد) و XOR (مرحلهٔ بعدتر) را هم می‌دهد، پس یک نوع گیت برای هر مداری کافی است.",
+    "<b>تراشه‌های واقعی:</b> کتابخانهٔ سلول‌های استاندارد AND را سلول جدا فهرست می‌کند ولی درونش دقیقاً یک NAND و بعد یک وارونگر است."
+   ]
+  },
+  "try": {
+   "en": "Add a third NAND after Y with both inputs tied to it. You should get NAND(A, B) back. Check all 4 rows in the sandbox.",
+   "fa": "یک NAND سوم بعد از Y بگذار که هر دو ورودی‌اش به آن وصل باشد. باید NAND(A, B) را پس بگیری. هر ۴ سطر را در محیط آزاد بیازمای."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How many NAND gates does the AND in this mission use?",
+     "fa": "AND این مأموریت چند گیت NAND دارد؟"
+    },
+    "o": {
+     "en": [
+      "2",
+      "1",
+      "3"
+     ],
+     "fa": [
+      "۲",
+      "۱",
+      "۳"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "One NAND makes NOT (A AND B) and a second one, with tied inputs, inverts it again.",
+     "fa": "یک NAND مقدار NOT (A AND B) را می‌سازد و دومی با ورودی‌های به‌هم‌وصل آن را دوباره وارونه می‌کند."
+    }
+   },
+   {
+    "q": {
+     "en": "For A = 1 and B = 0, what does the first NAND output?",
+     "fa": "برای A = 1 و B = 0 اولین NAND چه خروجی می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "1",
+      "0",
+      "It floats"
+     ],
+     "fa": [
+      "۱",
+      "۰",
+      "معلق می‌ماند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "NAND is 0 only when both inputs are 1. Here B is 0, so the output is 1, and the second NAND turns it into 0.",
+     "fa": "NAND فقط وقتی ۰ است که هر دو ورودی ۱ باشند. اینجا B برابر ۰ است پس خروجی ۱ می‌شود و NAND دوم آن را ۰ می‌کند."
+    }
+   }
+  ]
+ },
+ "L1d": {
+  "why": {
+   "en": [
+    "De Morgan's laws say that inverting AND gives OR of inverted inputs and the other way round. Chip designers use them every day to swap between gate types, for example when only NAND is available.",
+    "Building OR from NAND also proves that a single gate type can make NOT, AND and OR, the three basic logical operations."
+   ],
+   "fa": [
+    "قانون‌های دمورگان می‌گویند وارونه‌کردن AND با OR ورودی‌های وارونه برابر است و برعکس. طراحان تراشه هر روز از آن‌ها برای عوض‌کردن نوع گیت استفاده می‌کنند، مثلاً وقتی فقط NAND در دسترس است.",
+    "ساختن OR از NAND هم ثابت می‌کند یک نوع گیت می‌تواند NOT و AND و OR یعنی سه عمل پایهٔ منطقی را بسازد."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Why NAND of two inverted inputs is OR",
+    "fa": "چرا NAND دو ورودی وارونه همان OR است"
+   },
+   "steps": {
+    "en": [
+     "Make P = NOT A and Q = NOT B with two NAND gates whose inputs are tied together.",
+     "The last NAND outputs 0 only when both P and Q are 1, which means both A and B are 0.",
+     "So the output is 1 in every other row: whenever A or B (or both) is 1. That is OR.",
+     "Row check: A = 0, B = 0 gives P = 1, Q = 1 and the last NAND gives 0. A = 1, B = 0 gives P = 0 and the last NAND gives 1.",
+     "Cost: three NAND gates are 12 transistors. A dedicated OR gate costs 6, so the NAND-only version is more expensive but needs only one gate type."
+    ],
+    "fa": [
+     "با دو NAND که ورودی‌هایشان به هم وصل است P = NOT A و Q = NOT B را بساز.",
+     "NAND آخر فقط وقتی ۰ می‌دهد که P و Q هر دو ۱ باشند، یعنی A و B هر دو ۰ باشند.",
+     "پس در همهٔ سطرهای دیگر خروجی ۱ است: هر وقت A یا B (یا هر دو) ۱ باشد. این همان OR است.",
+     "بررسی سطر: A = 0 و B = 0 یعنی P = 1 و Q = 1 و NAND آخر ۰ می‌دهد. A = 1 و B = 0 یعنی P = 0 و NAND آخر ۱ می‌دهد.",
+     "هزینه: سه گیت NAND یعنی ۱۲ ترانزیستور. یک گیت OR اختصاصی ۶ تا می‌خورد، پس نسخهٔ فقط‌NAND گران‌تر است ولی فقط یک نوع گیت لازم دارد."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using only two NANDs, one on A and B directly: that is NAND, not OR, and gives 1 in the wrong rows.",
+    "Forgetting to tie both inputs of the inverting NANDs together, so one input floats.",
+    "Inverting only one of the inputs, which gives a mixed function such as A OR NOT B."
+   ],
+   "fa": [
+    "استفاده از فقط دو NAND که یکی روی A و B است: این NAND است نه OR و در سطرهای اشتباه ۱ می‌دهد.",
+    "فراموش‌کردن وصل‌کردن هر دو ورودی NAND های وارونگر به هم، که یک ورودی معلق می‌ماند.",
+    "وارونه‌کردن فقط یکی از ورودی‌ها، که تابعی مثل A OR NOT B می‌دهد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>De Morgan:</b> NOT (A AND B) = NOT A OR NOT B, and NOT (A OR B) = NOT A AND NOT B. Draw the truth tables to check both.",
+    "<b>Real chips:</b> a NOR-only design works the same way, with the roles of AND and OR swapped."
+   ],
+   "fa": [
+    "<b>دمورگان:</b> NOT (A AND B) = NOT A OR NOT B و NOT (A OR B) = NOT A AND NOT B. جدول درستی هر دو را بکش و بسنج.",
+    "<b>تراشه‌های واقعی:</b> طرحی که فقط NOR دارد همین‌طور کار می‌کند، با جابه‌جایی نقش AND و OR."
+   ]
+  },
+  "try": {
+   "en": "Build NOR from NAND only (OR followed by a NOT made from a NAND). Check all 4 rows in the sandbox: it should be 1 only for A = 0, B = 0.",
+   "fa": "NOR را فقط از NAND بساز (OR و بعد یک NOT ساخته‌شده از NAND). هر ۴ سطر را در محیط آزاد بیازمای: باید فقط برای A = 0 و B = 0 مقدار ۱ بدهد."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "How many NAND gates does the OR in this mission use?",
+     "fa": "OR این مأموریت چند گیت NAND دارد؟"
+    },
+    "o": {
+     "en": [
+      "3",
+      "2",
+      "4"
+     ],
+     "fa": [
+      "۳",
+      "۲",
+      "۴"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Two gates invert A and B, and a third combines the inverted signals.",
+     "fa": "دو گیت A و B را وارونه می‌کنند و گیت سوم سیگنال‌های وارونه را ترکیب می‌کند."
+    }
+   },
+   {
+    "q": {
+     "en": "For A = 1 and B = 1, what does the last NAND output?",
+     "fa": "برای A = 1 و B = 1 آخرین NAND چه خروجی می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "1",
+      "0",
+      "It floats"
+     ],
+     "fa": [
+      "۱",
+      "۰",
+      "معلق می‌ماند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Both inverted signals are 0, and NAND(0, 0) is 1, which equals 1 OR 1.",
+     "fa": "هر دو سیگنال وارونه ۰ هستند و NAND(۰، ۰) برابر ۱ است که با 1 OR 1 می‌خواند."
+    }
+   }
+  ]
+ },
+ "L7d": {
+  "why": {
+   "en": [
+    "Comparing numbers is everywhere in computing: a loop that stops when a counter equals a limit, a memory that checks an address tag, a password check. Hardware does it with XNOR gates, one per bit, and an AND that asks whether all bits matched.",
+    "This circuit is also exactly the EQ half of the comparator in the next mission."
+   ],
+   "fa": [
+    "مقایسهٔ عددها همه‌جای محاسبات است: حلقه‌ای که وقتی شمارنده به حد برسد می‌ایستد، حافظه‌ای که برچسب آدرس را می‌سنجد، بررسی رمز. سخت‌افزار این کار را با گیت‌های XNOR انجام می‌دهد، یکی برای هر بیت، و یک AND که می‌پرسد همهٔ بیت‌ها یکی بودند یا نه.",
+    "این مدار دقیقاً نیمهٔ EQ مقایسه‌گر مرحلهٔ بعد هم هست."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Checking A1A0 = B1B0 bit by bit",
+    "fa": "سنجش A1A0 = B1B0 بیت به بیت"
+   },
+   "steps": {
+    "en": [
+     "XNOR is 1 when its two inputs are the same, so XNOR(A1, B1) tells you whether the high bits match.",
+     "A second XNOR does the same for the low bits A0 and B0.",
+     "Numbers are equal only if both pairs match, so an AND of the two XNOR outputs gives EQ.",
+     "Check A = 10 and B = 10: both XNORs give 1, so EQ = 1. Check A = 10 and B = 11: the low XNOR gives 0, so EQ = 0.",
+     "Cost: two XNORs and one AND are 30 transistors. The same idea scales to any width with one XNOR per bit."
+    ],
+    "fa": [
+     "XNOR وقتی ۱ است که دو ورودی‌اش یکی باشند، پس XNOR(A1, B1) می‌گوید بیت‌های بالا یکی‌اند یا نه.",
+     "XNOR دوم همین کار را برای بیت‌های پایین A0 و B0 می‌کند.",
+     "عددها فقط وقتی برابرند که هر دو جفت یکی باشند، پس AND دو خروجی XNOR مقدار EQ را می‌دهد.",
+     "A = 10 و B = 10 را بسنج: هر دو XNOR ۱ می‌دهند پس EQ = 1. A = 10 و B = 11: XNOR پایین ۰ می‌دهد پس EQ = 0.",
+     "هزینه: دو XNOR و یک AND یعنی ۳۰ ترانزیستور. همین ایده برای هر پهنایی با یک XNOR برای هر بیت کار می‌کند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using XOR instead of XNOR: XOR is 1 when the bits differ, so EQ would be inverted.",
+    "Joining the two XNOR outputs with an OR: that says “at least one pair matches”, not “both match”.",
+    "Wiring A1 to B0 or A0 to B1 so the wrong bit positions are compared."
+   ],
+   "fa": [
+    "استفاده از XOR به‌جای XNOR: XOR وقتی ۱ است که بیت‌ها فرق داشته باشند و EQ وارونه می‌شود.",
+    "ترکیب دو خروجی XNOR با OR: این می‌گوید «دست‌کم یک جفت یکی است» نه «هر دو یکی‌اند».",
+    "وصل‌کردن A1 به B0 یا A0 به B1 که بیت‌های جاهای اشتباه با هم سنجیده می‌شوند."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Wider numbers:</b> an 8-bit equality check is eight XNORs followed by an 8-input AND. In a CPU this is how the zero flag and compare instructions work.",
+    "<b>Real chips:</b> the 74HC85 magnitude comparator chip does this and also says which number is larger."
+   ],
+   "fa": [
+    "<b>عددهای پهن‌تر:</b> سنجش برابری ۸ بیتی هشت XNOR و بعد یک AND هشت‌ورودی است. در CPU پرچم صفر و دستورهای مقایسه این‌طور کار می‌کنند.",
+    "<b>تراشه‌های واقعی:</b> تراشهٔ مقایسه‌گر 74HC85 همین کار را می‌کند و می‌گوید کدام عدد بزرگ‌تر است."
+   ]
+  },
+  "try": {
+   "en": "Change the circuit so that EQ ignores the low bit and only compares A1 with B1. Check the 16 rows in the sandbox.",
+   "fa": "مدار را طوری عوض کن که EQ بیت پایین را نادیده بگیرد و فقط A1 را با B1 بسنجد. ۱۶ سطر را در محیط آزاد بیازمای."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "For A1A0 = 01 and B1B0 = 01, what does EQ give?",
+     "fa": "برای A1A0 = 01 و B1B0 = 01 مقدار EQ چیست؟"
+    },
+    "o": {
+     "en": [
+      "1",
+      "0",
+      "It floats"
+     ],
+     "fa": [
+      "۱",
+      "۰",
+      "معلق می‌ماند"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Both bit pairs match, so both XNORs are 1 and the AND is 1.",
+     "fa": "هر دو جفت بیت یکی‌اند پس هر دو XNOR ۱ هستند و AND برابر ۱ است."
+    }
+   },
+   {
+    "q": {
+     "en": "How many gates does this mission need in the reference solution?",
+     "fa": "راه‌حل مرجع این مأموریت چند گیت می‌خواهد؟"
+    },
+    "o": {
+     "en": [
+      "3",
+      "2",
+      "5"
+     ],
+     "fa": [
+      "۳",
+      "۲",
+      "۵"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "Two XNORs and one AND.",
+     "fa": "دو XNOR و یک AND."
+    }
+   }
+  ]
+ },
+ "B2b": {
+  "why": {
+   "en": [
+    "Every counter, every program counter and every address generator contains an incrementer. When your CPU fetches the next instruction it adds 1 to the program counter, and this is the circuit that does it.",
+    "It is also the simplest example of carry propagation, the idea that limits how fast real adders can be."
+   ],
+   "fa": [
+    "هر شمارنده، هر شمارندهٔ برنامه و هر مولد آدرس یک افزاینده دارد. وقتی CPU دستور بعدی را می‌آورد ۱ به شمارندهٔ برنامه اضافه می‌کند و همین مدار این کار را می‌کند.",
+    "ساده‌ترین نمونهٔ انتشار رقم نقلی هم هست، ایده‌ای که سرعت جمع‌کننده‌های واقعی را محدود می‌کند."
+   ]
+  },
+  "worked": {
+   "t": {
+    "en": "Counting up by one, bit by bit",
+    "fa": "یکی‌یکی بالا رفتن، بیت به بیت"
+   },
+   "steps": {
+    "en": [
+     "Write 0011 + 1 on paper: the lowest bit flips from 1 to 0 and a carry goes up.",
+     "The next bit was 1 and receives the carry, so it flips to 0 and the carry continues. The third bit was 0, so it flips to 1 and the carry stops: 0100.",
+     "In the circuit: Y0 = NOT A0, Y1 = A1 XOR A0, c2 = A1 AND A0, Y2 = A2 XOR c2.",
+     "For the top bit, c3 = A2 AND c2 is 1 only when A2, A1 and A0 are all 1, and Y3 = A3 XOR c3.",
+     "Check A = 1111: every carry is 1, every bit flips, the result is 0000. This wrap-around is how the counter in the next mission restarts at 0."
+    ],
+    "fa": [
+     "۰۰۱۱ + ۱ را روی کاغذ بنویس: پایین‌ترین بیت از ۱ به ۰ می‌رود و یک رقم نقلی بالا می‌رود.",
+     "بیت بعدی ۱ بود و رقم نقلی را می‌گیرد پس ۰ می‌شود و رقم نقلی ادامه می‌دهد. بیت سوم ۰ بود پس ۱ می‌شود و رقم نقلی تمام می‌شود: ۰۱۰۰.",
+     "در مدار: Y0 = NOT A0 و Y1 = A1 XOR A0 و c2 = A1 AND A0 و Y2 = A2 XOR c2.",
+     "برای بیت بالا c3 = A2 AND c2 فقط وقتی ۱ است که A2 و A1 و A0 همه ۱ باشند و Y3 = A3 XOR c3.",
+     "A = 1111 را بسنج: همهٔ رقم‌های نقلی ۱ هستند، همهٔ بیت‌ها برعکس می‌شوند و نتیجه ۰۰۰۰ است. همین دور زدن باعث می‌شود شمارندهٔ مرحلهٔ بعد دوباره از ۰ شروع کند."
+    ]
+   }
+  },
+  "mistakes": {
+   "en": [
+    "Using the same carry for every bit (for example A0 only): then bit 2 flips too early.",
+    "Building a separate three-input AND for c3 instead of reusing c2: it works but wastes gates.",
+    "Forgetting that Y0 must flip every time, so it needs no carry at all."
+   ],
+   "fa": [
+    "استفاده از یک رقم نقلی برای همهٔ بیت‌ها (مثلاً فقط A0): آن‌وقت بیت ۲ زودتر برعکس می‌شود.",
+    "ساختن یک AND سه‌ورودی جدا برای c3 به‌جای استفادهٔ دوباره از c2: کار می‌کند ولی گیت هدر می‌دهد.",
+    "فراموش‌کردن اینکه Y0 هر بار باید برعکس شود و اصلاً رقم نقلی نمی‌خواهد."
+   ]
+  },
+  "further": {
+   "en": [
+    "<b>Ripple carry:</b> the carry has to travel through every AND in turn, so a wider incrementer is slower. Real CPUs use look-ahead circuits to cut this delay.",
+    "<b>Real chips:</b> the 74HC161 is a 4-bit counter chip with exactly this logic inside."
+   ],
+   "fa": [
+    "<b>رقم نقلی موجی:</b> رقم نقلی باید از همهٔ ANDها به نوبت بگذرد پس افزایندهٔ پهن‌تر کندتر است. CPUهای واقعی با مدارهای پیش‌بینی این تأخیر را کم می‌کنند.",
+    "<b>تراشه‌های واقعی:</b> تراشهٔ 74HC161 یک شمارندهٔ ۴ بیتی است که دقیقاً همین منطق را درونش دارد."
+   ]
+  },
+  "try": {
+   "en": "Add a fifth input INC. When INC = 0 the circuit should pass A through unchanged; when INC = 1 it adds one. Hint: use INC as the carry that enters bit 0.",
+   "fa": "یک ورودی پنجم INC اضافه کن. وقتی INC = 0 مدار A را بدون تغییر عبور بدهد و وقتی INC = 1 یکی اضافه کند. راهنمایی: INC را به‌عنوان رقم نقلی ورودی بیت ۰ بگیر."
+  },
+  "quiz": [
+   {
+    "q": {
+     "en": "What does the incrementer give for A = 1111?",
+     "fa": "برای A = 1111 افزایننده چه می‌دهد؟"
+    },
+    "o": {
+     "en": [
+      "0000",
+      "1111",
+      "1110"
+     ],
+     "fa": [
+      "۰۰۰۰",
+      "۱۱۱۱",
+      "۱۱۱۰"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "All carries are 1, every bit flips, and 15 + 1 wraps to 0 in 4 bits.",
+     "fa": "همهٔ رقم‌های نقلی ۱ هستند، همهٔ بیت‌ها برعکس می‌شوند و ۱۵ + ۱ در ۴ بیت به ۰ برمی‌گردد."
+    }
+   },
+   {
+    "q": {
+     "en": "When does bit 2 flip?",
+     "fa": "بیت ۲ چه وقت برعکس می‌شود؟"
+    },
+    "o": {
+     "en": [
+      "When A1 and A0 are both 1",
+      "When A0 is 1",
+      "Always"
+     ],
+     "fa": [
+      "وقتی A1 و A0 هر دو ۱ باشند",
+      "وقتی A0 برابر ۱ باشد",
+      "همیشه"
+     ]
+    },
+    "a": 0,
+    "why": {
+     "en": "The carry reaches bit 2 only if both lower bits are 1: that is c2 = A1 AND A0.",
+     "fa": "رقم نقلی فقط وقتی به بیت ۲ می‌رسد که هر دو بیت پایین ۱ باشند: یعنی c2 = A1 AND A0."
+    }
+   }
+  ]
+ }
+}

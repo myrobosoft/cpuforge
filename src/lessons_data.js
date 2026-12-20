@@ -62,6 +62,19 @@
     ['Loads D', 'Clears to 0', 'Keeps its value'], ['D را بارگیری می‌کند', 'صفر می‌شود', 'مقدارش را نگه می‌دارد'], 2,
     'With LD = 0 the mux selects Q itself, so D_in = Q and nothing changes.', 'با LD = ۰ مولتی‌پلکسر خود Q را انتخاب می‌کند، پس D_in = Q و چیزی عوض نمی‌شود.');
 
+  LESSONS.B2b = X(
+    'Add one: a 4-bit incrementer', 'یکی اضافه کن: افزایندهٔ ۴ بیتی',
+    ['Adding 1 to a binary number is simple: bit 0 always flips, and a higher bit flips only when every bit below it is 1 (that is when the carry reaches it).',
+      'So you need a chain: c2 = A1 AND A0, c3 = A2 AND c2, and each output is its input XOR the carry that reaches it. Y0 is just NOT A0.',
+      'In the next mission you put four flip-flops behind this circuit and you have a counter. A real adder with two inputs is this circuit with every carry done at once.'],
+    ['اضافه‌کردن ۱ به یک عدد دودویی ساده است: بیت ۰ همیشه برعکس می‌شود و بیت بالاتر فقط وقتی برعکس می‌شود که همهٔ بیت‌های زیرش ۱ باشند (یعنی رقم نقلی به آن برسد).',
+      'پس یک زنجیره لازم داری: c2 = A1 AND A0 و c3 = A2 AND c2 و هر خروجی برابر ورودی‌اش XOR رقم نقلی‌ای است که به آن می‌رسد. Y0 فقط NOT A0 است.',
+      'در مأموریت بعد چهار فلیپ‌فلاپ پشت این مدار می‌گذاری و یک شمارنده داری. جمع‌کنندهٔ واقعی با دو ورودی همین مدار است که همهٔ رقم‌های نقلی را یک‌جا حساب می‌کند.'],
+    'Bit k flips when every lower bit is 1.', 'بیت k وقتی برعکس می‌شود که همهٔ بیت‌های پایین‌تر ۱ باشند.',
+    'What does the incrementer give for A = 0111?', 'برای A = 0111 افزایننده چه می‌دهد؟',
+    ['1000', '0111', '0110'], ['۱۰۰۰', '۰۱۱۱', '۰۱۱۰'], 0,
+    'All three lower bits are 1, so the carry runs all the way up: 0111 + 1 = 1000.', 'هر سه بیت پایین ۱ هستند پس رقم نقلی تا بالا می‌رود: ۰۱۱۱ + ۱ = ۱۰۰۰.');
+
   LESSONS.B3 = X(
     'Counting and resetting', 'شمردن و ریست‌کردن',
     ['A binary counter adds 1 on every tick. Bit 0 always flips. Bit 1 flips when bit 0 is 1. Bit 2 flips when bits 1 <i>and</i> 0 are 1, and so on: it is an adder where the second operand is always 1.',
@@ -163,6 +176,32 @@
     'What does NAND(1, 1) give?', 'NAND(1, 1) چه می‌دهد؟',
     ['0', '1', 'It floats'], ['۰', '۱', 'معلق می‌ماند'], 0,
     'AND(1, 1) is 1 and NAND inverts it, so the result is 0.', 'AND(1, 1) برابر ۱ است و NAND آن را وارونه می‌کند، پس نتیجه ۰ است.');
+
+  LESSONS.L1c = X(
+    'AND from NAND only', 'ساختن AND فقط با NAND',
+    ['A NAND gate is an AND followed by a NOT. If you add one more NOT behind it, the two NOTs cancel and you are left with a plain AND.',
+      'You already know how to make a NOT out of a NAND (tie both inputs together), so the whole AND is just two NAND gates.',
+      'Two gates of 4 transistors each: par 8. Notice that a real AND gate costs 6 transistors, so building AND from NAND is more expensive. The next mission does the same for OR.'],
+    ['گیت NAND یعنی AND و بعد NOT. اگر یک NOT دیگر پشتش بگذاری، دو NOT همدیگر را خنثی می‌کنند و یک AND ساده می‌ماند.',
+      'ساختن NOT از NAND را از قبل بلدی (هر دو ورودی را به هم وصل کن)، پس کل AND فقط دو گیت NAND است.',
+      'دو گیت ۴ ترانزیستوری: حد استاندارد ۸. دقت کن که یک گیت AND واقعی ۶ ترانزیستور است، پس ساختن AND از NAND گران‌تر درمی‌آید. مرحلهٔ بعد همین کار را برای OR می‌کند.'],
+    'NAND followed by a NAND with tied inputs is an AND.', 'NAND و بعد یک NAND با ورودی‌های به‌هم‌وصل، یک AND است.',
+    'What does NAND(NAND(1, 1), NAND(1, 1)) give?', 'NAND(NAND(1, 1), NAND(1, 1)) چه می‌دهد؟',
+    ['1', '0', 'It floats'], ['۱', '۰', 'معلق می‌ماند'], 0,
+    'The inner NAND(1, 1) is 0. NAND(0, 0) is 1. So the result is 1, which equals 1 AND 1.', 'NAND داخلی (۱، ۱) برابر ۰ است. NAND(۰، ۰) برابر ۱ است. پس نتیجه ۱ است و با 1 AND 1 می‌خواند.');
+
+  LESSONS.L1d = X(
+    'OR from NAND only', 'ساختن OR فقط با NAND',
+    ['“A or B” has a mirror twin: it is the same as “not (not A and not B)”. This is one of De Morgan\'s laws.',
+      'So flip A and flip B first (two NAND gates with their inputs tied), then feed both to a NAND: it gives 0 only when both flipped signals are 1, i.e. when A and B are both 0.',
+      'Three gates, 12 transistors. You have now built NOT, AND and OR from NAND alone, which is why NAND is called universal. Next: XOR.'],
+    ['«A یا B» یک دوقلوی آینه‌ای دارد: همان «نه (نه‌A و نه‌B)» است. این یکی از قانون‌های دمورگان است.',
+      'پس اول A و B را وارونه کن (دو NAND با ورودی‌های به‌هم‌وصل) و بعد هر دو را به یک NAND بده: فقط وقتی ۰ می‌دهد که هر دو سیگنال وارونه ۱ باشند، یعنی A و B هر دو ۰ باشند.',
+      'سه گیت، ۱۲ ترانزیستور. حالا NOT و AND و OR را فقط با NAND ساخته‌ای و برای همین به NAND می‌گویند جامع. مرحلهٔ بعد: XOR.'],
+    'OR = NAND of the two inverted inputs (De Morgan).', 'OR یعنی NAND دو ورودی وارونه‌شده (دمورگان).',
+    'For A = 0 and B = 1, what do the two inverted signals NOT A and NOT B look like before the last NAND?', 'برای A = 0 و B = 1، دو سیگنال وارونهٔ NOT A و NOT B پیش از NAND آخر چه هستند؟',
+    ['1 and 0', '0 and 1', '1 and 1'], ['۱ و ۰', '۰ و ۱', '۱ و ۱'], 0,
+    'NOT 0 = 1 and NOT 1 = 0, so the last NAND sees 1 and 0 and returns 1, which is 0 OR 1.', 'NOT ۰ = ۱ و NOT ۱ = ۰، پس NAND آخر ۱ و ۰ را می‌بیند و ۱ برمی‌گرداند که برابر 0 OR 1 است.');
 
   LESSONS.L2 = X(
     'NAND: the universal gate', 'NAND: گیت همه‌کاره',
@@ -286,6 +325,19 @@
     'I3 and I1 are both pressed. What is Y1Y0?', 'I3 و I1 هر دو فشرده‌اند. Y1Y0 چیست؟',
     ['11', '01', '10'], ['۱۱', '۰۱', '۱۰'], 0,
     'I3 has the highest priority, so the code is 3 = 11.', 'I3 بالاترین اولویت را دارد، پس کد ۳ یعنی ۱۱ است.');
+
+  LESSONS.L7d = X(
+    'Are the two numbers equal?', 'دو عدد برابرند؟',
+    ['Two numbers are equal when every bit matches. Two single bits match when they are the same, which is exactly what an XNOR gate tells you.',
+      'Check the high bits with one XNOR and the low bits with another, then ask “both matched?” with an AND.',
+      'This is half of the comparator in the next mission, and the same idea is how a CPU decides whether two registers are equal.'],
+    ['دو عدد وقتی برابرند که همهٔ بیت‌هایشان یکی باشد. دو بیت وقتی یکی‌اند که یکسان باشند و XNOR دقیقاً همین را می‌گوید.',
+      'بیت‌های بالا را با یک XNOR و بیت‌های پایین را با XNOR دیگری بسنج و بعد با یک AND بپرس «هر دو یکی بودند؟».',
+      'این نیمهٔ مقایسه‌گر مرحلهٔ بعد است و CPU هم همین‌طور تشخیص می‌دهد دو ثبات برابرند یا نه.'],
+    'Equal numbers = every bit pair matches (XNOR) AND-ed together.', 'عددهای برابر یعنی هر جفت بیت یکی باشد (XNOR) و همه با AND ترکیب شوند.',
+    'For A1A0 = 10 and B1B0 = 11, what do the two XNORs give?', 'برای A1A0 = 10 و B1B0 = 11 دو XNOR چه می‌دهند؟',
+    ['1 and 0', '0 and 0', '1 and 1'], ['۱ و ۰', '۰ و ۰', '۱ و ۱'], 0,
+    'The high bits (1, 1) match so that XNOR is 1. The low bits (0, 1) differ so that XNOR is 0. The AND is 0: not equal.', 'بیت‌های بالا (۱، ۱) یکی‌اند پس XNOR اول ۱ است. بیت‌های پایین (۰، ۱) فرق دارند پس XNOR دوم ۰ است. AND برابر ۰ می‌شود: برابر نیستند.');
 
   LESSONS.L8 = X(
     'Comparing numbers', 'مقایسهٔ عددها',

@@ -15,14 +15,14 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   must(s.L4 && !s.L4.lock, 'L4 opens without solving the side mission L3b'); must(s.L5b && s.L5b.lock, 'L5b still locked (L5 unsolved)');
   must(s.B1a && s.B1a.lock && s.B1 && s.B1.lock, 'later missions stay locked');
   // fresh-save style: a save that only solved the main path keeps working (no side mission blocks anything)
-  await p.evaluate(() => { const o = { T0: { stars: 1 } }; ['L1', 'L1b', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'S1', 'S2', 'S3', 'S4', 'S5'].forEach((k) => { o[k] = { stars: 1 }; }); App.save.logic = o; App.persist(); });
+  await p.evaluate(() => { const o = { T0: { stars: 1 } }; ['L1', 'L1b', 'L1c', 'L1d', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L7d', 'L8', 'L9', 'S1', 'S2', 'S3', 'S4', 'S5'].forEach((k) => { o[k] = { stars: 1 }; }); App.save.logic = o; App.persist(); });
   await p.waitForTimeout(600); await p.reload(); await p.waitForSelector('.mlist'); s = await state();
   must(!s.B1.lock, 'B1 opens after S5 although the side missions B1a/S1b were skipped'); must(!s.S2.lock, 'S2 opens after S1 without S1b');
   // ---- the "next step" suggestion must follow the main path past side missions (CPU and logic)
-  await p.evaluate(() => { App.save.logic = { T0: { stars: 1 }, L1: { stars: 1 }, L1b: { stars: 1 }, L2: { stars: 1 } }; App.save.cpu = {}; App.persist(); });
+  await p.evaluate(() => { App.save.logic = { T0: { stars: 1 }, L1: { stars: 1 }, L1b: { stars: 1 }, L1c: { stars: 1 }, L1d: { stars: 1 }, L2: { stars: 1 } }; App.save.cpu = {}; App.persist(); });
   const nx = await p.evaluate(() => App.nextStep());
   must(nx.tab === 'logic' && nx.id === 'L3', 'next step after L2 is L3, not a side mission (got ' + JSON.stringify(nx) + ')');
-  await p.evaluate(() => { const o = { T0: { stars: 1 } }; ['L1', 'L1b', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'S1', 'S2', 'S3', 'S4', 'S5', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6'].forEach((k) => { o[k] = { stars: 1 }; }); App.save.logic = o; App.save.cpu = { C1: { stars: 3 }, C2: { stars: 3 } }; });
+  await p.evaluate(() => { const o = { T0: { stars: 1 } }; ['L1', 'L1b', 'L1c', 'L1d', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L7d', 'L8', 'L9', 'S1', 'S2', 'S3', 'S4', 'S5', 'B1', 'B2', 'B2b', 'B3', 'B4', 'B5', 'B6'].forEach((k) => { o[k] = { stars: 1 }; }); App.save.logic = o; App.save.cpu = { C1: { stars: 3 }, C2: { stars: 3 } }; });
   const nx2 = await p.evaluate(() => App.nextStep());
   must(nx2.tab === 'cpu' && nx2.id === 'C3', 'next CPU step after C2 is C3 (got ' + JSON.stringify(nx2) + ')');
   // ---- CPU list: side missions marked, locked until their parent is solved, main path not blocked by them

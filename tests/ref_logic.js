@@ -43,6 +43,12 @@ const REF = {
       L.addWire(c, b.id, n['Q' + i].id, 0, 0);
     }
   },
+  B2b: (c, n) => {
+    L.addWire(c, L.gate(c, 'NOT', n.A0).id, n.Y0.id, 0);
+    L.addWire(c, L.gate(c, 'XOR', n.A1, n.A0).id, n.Y1.id, 0);
+    const c2 = L.gate(c, 'AND', n.A1, n.A0); L.addWire(c, L.gate(c, 'XOR', n.A2, c2).id, n.Y2.id, 0);
+    const c3 = L.gate(c, 'AND', n.A2, c2); L.addWire(c, L.gate(c, 'XOR', n.A3, c3).id, n.Y3.id, 0);
+  },
   B3: (c, n) => {
     const d = [0, 1, 2, 3].map((i) => L.addNode(c, 'DFF', 400, 40 + i * 110));
     const nR = L.gate(c, 'NOT', n.RST);
@@ -122,6 +128,8 @@ const REF = {
   T0: (c, n) => { L.addWire(c, L.gate(c, 'NOT', n.A).id, n.Y.id, 0); },
   L1: (c, n) => { const g = L.gate(c, 'AND', n.A, n.B); L.addWire(c, g.id, n.Y.id, 0); },
   L1b: (c, n) => { const g = L.gate(c, 'NAND', n.A, n.A); L.addWire(c, g.id, n.Y.id, 0); },
+  L1c: (c, n) => { const g = L.gate(c, 'NAND', n.A, n.B); L.addWire(c, L.gate(c, 'NAND', g, g).id, n.Y.id, 0); },
+  L1d: (c, n) => { const a = L.gate(c, 'NAND', n.A, n.A), b = L.gate(c, 'NAND', n.B, n.B); L.addWire(c, L.gate(c, 'NAND', a, b).id, n.Y.id, 0); },
   L2: (c, n) => {
     const n1 = L.gate(c, 'NAND', n.A, n.B);
     const n2 = L.gate(c, 'NAND', n.A, n1);
@@ -158,6 +166,7 @@ const REF = {
     const cc = L.gate(c, 'AND', n.C, o);
     L.addWire(c, L.gate(c, 'OR', a, cc).id, n.Y.id, 0);
   },
+  L7d: (c, n) => { const e1 = L.gate(c, 'XNOR', n.A1, n.B1), e0 = L.gate(c, 'XNOR', n.A0, n.B0); L.addWire(c, L.gate(c, 'AND', e1, e0).id, n.EQ.id, 0); },
   L8: (c, n) => {
     const e1 = L.gate(c, 'XNOR', n.A1, n.B1), e0 = L.gate(c, 'XNOR', n.A0, n.B0);
     const eq = L.gate(c, 'AND', e1, e0);

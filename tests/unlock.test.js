@@ -34,7 +34,11 @@ test('a side mission opens exactly when the mission it branches from is solved',
     assert.ok(M.isUnlocked(list, i, stars(new Set([m.after])), false), m.id + ' opens after ' + m.after);
   });
 });
-test('AFTER alternative: L4..L9 open once L3 is solved even if the mission before them is not', () => {
-  const L = M.LOGIC, solved = new Set(['L3']);
-  for (const id of Object.keys(M.AFTER)) assert.ok(M.isUnlocked(L, L.findIndex(m => m.id === id), stars(solved), false), id);
+test('AFTER alternative: a mission also opens once its listed alternative is solved, even if the mission before it is not', () => {
+  const L = M.LOGIC;
+  for (const id of Object.keys(M.AFTER)) {
+    const i = L.findIndex(m => m.id === id);
+    assert.ok(M.isUnlocked(L, i, stars(new Set([M.AFTER[id]])), false), id + ' opens after ' + M.AFTER[id]);
+    assert.ok(!M.isUnlocked(L, i, stars(new Set()), false), id + ' is still locked at the start');
+  }
 });

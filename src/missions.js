@@ -53,6 +53,24 @@
       }
     },
     {
+      id: 'L1c', era: 1, kind: 'comb', inputs: ['A', 'B'], outputs: ['Y'], allowed: ['NAND'], par: 8,
+      fn: function (i) { return [i[0] & i[1]]; },
+      title: { en: 'AND from NAND only', fa: 'AND فقط با NAND' },
+      brief: {
+        en: 'Make Y = A AND B using only NAND gates. Hint: NAND is AND followed by NOT. You already know how to make a NOT from a NAND.',
+        fa: 'فقط با گیت NAND کاری کن که Y = A AND B شود. راهنمایی: NAND یعنی AND و بعد NOT. ساختن NOT از NAND را از قبل بلدی.'
+      }
+    },
+    {
+      id: 'L1d', era: 1, kind: 'comb', inputs: ['A', 'B'], outputs: ['Y'], allowed: ['NAND'], par: 12,
+      fn: function (i) { return [i[0] | i[1]]; },
+      title: { en: 'OR from NAND only', fa: 'OR فقط با NAND' },
+      brief: {
+        en: 'Make Y = A OR B using only NAND gates. Hint: “A or B” is the same as “not (not A and not B)”. Three NANDs are enough.',
+        fa: 'فقط با گیت NAND کاری کن که Y = A OR B شود. راهنمایی: «A یا B» یعنی «نه (نه‌A و نه‌B)». سه NAND کافی است.'
+      }
+    },
+    {
       id: 'L2', era: 1, kind: 'comb', inputs: ['A', 'B'], outputs: ['Y'], allowed: ['NAND'], par: 16,
       fn: function (i) { return [i[0] ^ i[1]]; },
       title: { en: 'XOR from NAND only', fa: 'XOR فقط با NAND' },
@@ -149,6 +167,15 @@
       brief: {
         en: 'Several buttons may be pressed together. Report the HIGHEST one as a 2-bit number Y1Y0, and set V = 1 when any button is pressed (otherwise Y = 00 and V = 0). Example: I2 and I0 pressed gives Y = 10.',
         fa: 'ممکن است چند دکمه با هم فشرده شوند. «بالاترین» را به‌صورت عدد دوبیتی Y1Y0 گزارش بده و V را ۱ کن وقتی هر دکمه‌ای فشرده است (وگرنه Y=۰۰ و V=۰). مثال: فشردن I2 و I0 می‌شود Y=۱۰.'
+      }
+    },
+    {
+      id: 'L7d', era: 1, kind: 'comb', inputs: ['A1', 'A0', 'B1', 'B0'], outputs: ['EQ'], allowed: COMB, par: 30,
+      fn: function (i) { return [(i[0] === i[2] && i[1] === i[3]) ? 1 : 0]; },
+      title: { en: 'Are the two numbers equal?', fa: 'دو عدد برابرند؟' },
+      brief: {
+        en: 'EQ is 1 when the 2-bit number A1A0 equals B1B0. Hint: two bits are equal when they are the same, and the whole numbers are equal when both bit pairs match. This is the first half of the comparator that comes next.',
+        fa: 'EQ وقتی ۱ است که عدد ۲ بیتی A1A0 با B1B0 برابر باشد. راهنمایی: دو بیت وقتی برابرند که یکسان باشند و دو عدد وقتی برابرند که هر دو جفت بیت یکسان باشند. این نیمهٔ اول مقایسه‌گر مرحلهٔ بعد است.'
       }
     },
     {
@@ -314,6 +341,15 @@
       brief: {
         en: 'A register remembers 4 bits. On each clock: if LD = 1 it copies D3..D0, otherwise it keeps its value. Build one bit (mux + flip-flop), pack it, and use four. At least 2 blocks.',
         fa: 'ثبات ۴ بیت را به یاد می‌سپارد. با هر کلاک: اگر LD = ۱ مقدار D3..D0 را برمی‌دارد، وگرنه مقدارش را نگه می‌دارد. یک بیت (مولتی‌پلکسر + فلیپ‌فلاپ) بساز، بلوکش کن و چهار تا بگذار. دست‌کم ۲ بلوک.'
+      }
+    },
+    {
+      id: 'B2b', era: 'B', kind: 'comb', inputs: ['A3', 'A2', 'A1', 'A0'], outputs: ['Y3', 'Y2', 'Y1', 'Y0'], allowed: COMB, par: 50,
+      fn: function (i) { var v = ((i[0] << 3 | i[1] << 2 | i[2] << 1 | i[3]) + 1) & 15; return [v >> 3 & 1, v >> 2 & 1, v >> 1 & 1, v & 1]; },
+      title: { en: 'Add one: a 4-bit incrementer', fa: 'یکی اضافه کن: افزایندهٔ ۴ بیتی' },
+      brief: {
+        en: 'Y = A + 1 (15 + 1 wraps to 0). Bit 0 always flips. Bit k flips when every lower bit is 1, so it is the carry idea from the adder. This is the heart of the counter in the next mission.',
+        fa: 'Y = A + ۱ (۱۵ + ۱ دوباره ۰ می‌شود). بیت ۰ همیشه برعکس می‌شود. بیت k وقتی برعکس می‌شود که همهٔ بیت‌های پایین‌تر ۱ باشند، همان ایدهٔ رقم نقلی جمع‌کننده. این قلب شمارندهٔ مرحلهٔ بعد است.'
       }
     },
     {
@@ -758,7 +794,7 @@
   // Smoother difficulty curve: after the half adder (L3) the combinational missions L4…L9 are all open,
   // so a player is not forced through the full adder (the hardest of them, 42 transistors) before the
   // gentler multiplexer, decoder or majority. A mission also still opens the old way, after the one before it.
-  var AFTER = { L4: 'L3', L5: 'L3', L6: 'L3', L7: 'L3', L8: 'L3', L9: 'L3' };
+  var AFTER = { B3: 'B2', L2: 'L1b', L4: 'L3', L5: 'L3', L6: 'L3', L7: 'L3', L8: 'L3', L9: 'L3' };
   // ---- the ONE unlock rule (logic and CPU lists share it; the UI and the hub's "next step" both call it) ----
   // prevMain: the closest earlier mission on the main path (side missions never gate it).
   function prevMain(list, k) { k--; while (k > 0 && list[k].optional) k--; return k; }
