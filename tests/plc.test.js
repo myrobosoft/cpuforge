@@ -146,3 +146,15 @@ test('PLC side missions: references match independent oracles and wrong programs
   assert.ok(!P.judge(TK('P3b'), 'Q0 = I0').ok);
   assert.ok(!P.judge(TK('P4b'), 'Q0 = (I0 | Q0) & !I1').ok);
 });
+
+test('PLC P2c (first timer): the reference matches an independent oracle and wrong programs fail', () => {
+  const seg = (l) => { const o = []; l.forEach((x) => { for (let i = 0; i < x[1]; i++) o.push(x[0]); }); return o; };
+  const t = TK('P2c'), tl = seg([[0, 3], [1, 10], [0, 4], [1, 30], [0, 3], [1, 19], [0, 2], [1, 20], [0, 2], [1, 25], [0, 5]]);
+  let run = 0; const want = tl.map((m) => { run = m & 1 ? run + 1 : 0; return run >= 20 ? 1 : 0; });
+  assert.deepStrictEqual(P.runTimeline(P.assemble(t.ref), tl), want, 'beacon on after 20 scans held, off on release');
+  assert.ok(!P.judge(t, 'Q0 = I0').ok, 'no timer');
+  assert.ok(!P.judge(t, 'TON T0, 10 = I0\nQ0 = T0').ok, 'timer far too short');
+  assert.ok(!P.judge(t, 'TON T0, 20 = I0\nSET Q0 = T0').ok, 'latching instead of following the button');
+  assert.ok(!P.judge(t, 'TON T0, 20 = I0 | Q0\nQ0 = T0').ok, 'a timer that is kept alive by its own output');
+  assert.ok(P.judge(t, t.stRef, 'st').ok, 'the Structured Text reference passes');
+});

@@ -279,3 +279,7 @@ Measured the size of every main-path mission's reference solution (parts wired b
 - **L7d** Are the two numbers equal? (before the 2-bit comparator, which needs 10 parts).
 - **B2b** 4-bit incrementer (before the counter, which was 14 parts after a 4-part mission).
 Saves keep working: L2 and B3 still open as before (`Missions.AFTER`), so nothing that was open becomes locked. A test (`tests/difficulty.test.js`) now fails if a main-path logic mission is more than 3.5x bigger than the one before it. One accepted exception is listed in the test: B5 (RAM).
+
+### v2.61.0 — PLC: a first timer before the traffic light
+The PLC main path jumped from a 2-line reference (P2) to an 11-line one (P3, the first timer and a state machine). New main-path mission **P2c "Delayed start"**: a beacon lights only after a button has been held for 2 s in a row, and letting go resets the count. It is the smallest possible `TON` exercise, with a hint, an independent test oracle and wrong-program checks (`Q0 = I0` and a 1.9 s timer fail). The judge's ±1-scan timer tolerance is unchanged. Nothing becomes locked for existing saves (PLC missions are not gated).
+

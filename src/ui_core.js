@@ -385,7 +385,7 @@
   // Difficulty guide shown next to contest / assembly-track / PLC missions: 1–3 dots. Contest and assembly levels follow the
   // size of the reference solution (<=14 lines or 24 bytes: 1; <=24 lines or ~100 bytes: 2; bigger: 3); PLC levels are by
   // concept (latch, interlock, counter: 1; timers and alarms: 2; closed loops, elevator, analog: 3). A guide, not a promise.
-  App.LEVELS = { P2: 1, P3: 1, P5: 1, P4: 2, P1: 2, P6: 3, A1: 1, A2: 2, A3: 2, A4: 3, A5: 3, PL1: 1, PL1b: 1, PL2b: 2, PL3b: 2, PL4b: 2, PL2: 1, PL4: 1, PL5: 2, PL3: 2, PL6: 3, PL7: 3, PL8: 3 };
+  App.LEVELS = { P2: 1, P3: 1, P5: 1, P4: 2, P1: 2, P6: 3, A1: 1, A2: 2, A3: 2, A4: 3, A5: 3, PL1: 1, PL1b: 1, PL2b: 2, PL2c: 1, PL3b: 2, PL4b: 2, PL2: 1, PL4: 1, PL5: 2, PL3: 2, PL6: 3, PL7: 3, PL8: 3 };
   App.dots = function (key) { var n = App.LEVELS[key]; return n ? '●●●'.slice(0, n) + '○○○'.slice(0, 3 - n) : ''; };
   // Copy text; the returned promise can be rejected (permissions), which must never surface as an error.
   // Phones with a Persian keyboard type Persian / Arabic-Indic digits and the Arabic comma; turn them into plain ASCII
