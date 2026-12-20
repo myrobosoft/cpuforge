@@ -459,3 +459,15 @@ svg.cv .node.sel .swon, svg.cv .node.sel .swoff, svg.cv .node.sel .lampon, svg.c
 /* mission list status at a glance (Nand Game style): green = every star, blue = solved, plain = open, dim = locked; stars still carry the meaning without colour */
 .mitem.s-done { border-inline-start: 4px solid var(--good); }
 .mitem.s-part { border-inline-start: 4px solid var(--accent); }
+
+/* PLC on a phone: the lamps and buttons sit first in the simulator panel, right next to their headings;
+   the editor is shorter, so the Judge button is close to the machine; controls are compact (3 per row). */
+html[dir=rtl] .plio { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .plsim { display: flex; flex-direction: column; }
+  .plsim .plioBox { order: -1; margin-bottom: 6px; }
+  .plsim .plioBox h4 { margin: 6px 0 4px; }
+  .plsim .row { gap: 6px; margin: 2px 0; }
+  .plsim .row button, .plsim .row select { padding: 6px 10px; font-size: .85rem; }
+  [data-pl-code] { min-height: 0; height: 9.5em; }
+}

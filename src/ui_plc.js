@@ -138,7 +138,7 @@
     var selT = h('select', { 'data-pl-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('plc'); } }, P.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, title: t('lv_tip'), text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] + ' ' + App.dots('PL' + x.id.slice(1)) }); }));
     S.ta = h('textarea', { class: 'asmbox', 'data-pl-code': '1', spellcheck: 'false', rows: 14 }); S.ta.value = srcStore()[tk.id] != null ? srcStore()[tk.id] : (plang() === 'st' ? '(* ' : '// ') + tk.io.inn.join(', ') + '  →  ' + tk.io.out.join(', ') + (plang() === 'st' ? ' *)' : '') + '\n';
     S.ta.addEventListener('input', function () { srcStore()[tk.id] = S.ta.value; App.persist(); });
-    S.errBox = h('div'); S.plBox = h('div'); S.ioBox = h('div'); S.ladBox = h('div'); S.jbox = App.live(h('div'));
+    S.errBox = h('div'); S.plBox = h('div'); S.ioBox = h('div', { class: 'plioBox' }); S.ladBox = h('div'); S.jbox = App.live(h('div'));
     S.btnBack = h('button', { 'data-pl-back': '1', text: t('pl_back'), onclick: function () { stop(); if (S.snaps.length && S.m) { var sn = S.snaps.pop(); if (S.sim) { S.m.restore(sn.m); S.sim.st = sn.sim.st; S.sim.scans = sn.sim.scans; S.sim.msg = sn.sim.msg; S.sim.at = sn.sim.at; } else S.m.restore(sn); } refresh(); } });
     S.btnPlay = h('button', { 'data-pl-play': '1', onclick: function () { if (S.playing) { stop(); refresh(); return; } if (!S.m) compile(); if (!S.m) { refresh(); return; } S.playing = true; timer = setInterval(function () { if (!S.ioBox.isConnected) { stop(); return; } scan(); refresh(); }, 100); refresh(); } });
     var bScan = h('button', { 'data-pl-scan': '1', text: t('pl_scan'), onclick: function () { stop(); if (!S.m) compile(); scan(); refresh(); } });
@@ -155,7 +155,7 @@
     var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('pl_task') + ' ', selT), h('label', null, t('pl_lang') + ' ', selL), h('span', { class: 'dim', 'data-pl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + P.TASKS.length * 3 })),
       h('p', { text: tk.brief[App.lang] }), S.ta, h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(plang() === 'st' ? 'pl_syntax_st' : 'pl_syntax') }),
       h('div', { class: 'row wrap' }, bAsm, bJ), S.errBox, S.jbox);
-    var right = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, bScan, S.btnBack, S.btnPlay), h('div', { class: 'row wrap' }, selR, bRep, bMan), S.plBox, S.ioBox, h('h4', { text: t('pl_ladder') }), S.ladBox);
+    var right = h('div', { class: 'panel plsim' }, h('div', { class: 'row wrap' }, bScan, S.btnBack, S.btnPlay), h('div', { class: 'row wrap' }, selR, bRep, bMan), S.plBox, S.ioBox, h('h4', { text: t('pl_ladder') }), S.ladBox);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('pl_learn') })); ['pl_l1', 'pl_l2', 'pl_l3', 'pl_l4', 'pl_l5', 'pl_l6', 'pl_l7'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     main.appendChild(learn); compile(); refresh();

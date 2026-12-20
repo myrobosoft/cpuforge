@@ -283,3 +283,6 @@ Saves keep working: L2 and B3 still open as before (`Missions.AFTER`), so nothin
 ### v2.61.0 — PLC: a first timer before the traffic light
 The PLC main path jumped from a 2-line reference (P2) to an 11-line one (P3, the first timer and a state machine). New main-path mission **P2c "Delayed start"**: a beacon lights only after a button has been held for 2 s in a row, and letting go resets the count. It is the smallest possible `TON` exercise, with a hint, an independent test oracle and wrong-program checks (`Q0 = I0` and a 1.9 s timer fail). The judge's ±1-scan timer tolerance is unchanged. Nothing becomes locked for existing saves (PLC missions are not gated).
 
+### v2.61.1 — PLC on a phone: lamps and buttons together, Judge closer
+On a phone the PLC inputs (buttons) and outputs (lamps) were far apart and the Judge button was a long scroll above the machine. Now the I/O block comes first in the simulator panel with its headings and items aligned on the same side, the control buttons are compact (about two rows instead of five), and the editor is shorter on phones, so Judge is about 110 px above the inputs instead of about 270 px. Desktop is unchanged.
+
