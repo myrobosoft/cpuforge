@@ -148,10 +148,12 @@
       '<li>به <b>آزمایشگاه CPU</b> برو. در تب <b>طراحی</b> قطعات و دستورها را انتخاب کن؛ در تب <b>برنامه</b> برایش اسمبلی بنویس و C1 تا C10 را حل کن.</li></ol>' +
       '<h3>ستاره‌ها</h3><p>منطق: ★ درست، ★ کوچک (ترانزیستور ≤ هدف). CPU: ★ درست، ★ سریع (کلاک ≤ هدف)، ★ لاغر (گیت و اندازهٔ برنامه ≤ هدف). ستاره اختیاری است: با حل یک مأموریت، مأموریت بعدی باز می‌شود.</p>' +
       '<h3>وقتی گیر کردی</h3><ul><li>هر مأموریت <b>راهنمایی مرحله‌ای</b> دارد: اول یک اشاره، بعد دستور ساخت یا راه‌حل کامل. دیدنش هیچ جریمه‌ای ندارد.</li><li><b>تور راهنما</b> (پایین) همهٔ بخش‌های صفحه را نشان می‌دهد.</li><li><b>واژه‌نامه</b> کلمه‌هایی مثل ALU، اپکد و پرچم را توضیح می‌دهد.</li><li>کارهایت خودکار در همین مرورگر ذخیره می‌شود. برای نسخهٔ پشتیبان از «خروجی» در نوار بالا استفاده کن.</li></ul>')));
-    d.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+    d.appendChild(h('div', { class: 'row wrap', style: 'margin-top:8px' },
       h('button', { class: 'primary', text: '🎯 ' + L('Tour: Logic Lab', 'تور آزمایشگاه منطق'), onclick: function () { goTour('logic'); } }),
       h('button', { class: 'primary', text: '🎯 ' + L('Tour: CPU design', 'تور طراحی CPU'), onclick: function () { goTour('design'); } }),
-      h('button', { class: 'primary', text: '🎯 ' + L('Tour: programming', 'تور برنامه‌نویسی'), onclick: function () { goTour('program'); } })));
+      h('button', { class: 'primary', text: '🎯 ' + L('Tour: programming', 'تور برنامه‌نویسی'), onclick: function () { goTour('program'); } }),
+      [['plc', 'PLC', 'PLC'], ['robot', 'Robot', 'ربات'], ['mach', 'Machines', 'ماشین‌ها'], ['chal', 'Security', 'امنیت'], ['contest', 'Contest', 'مسابقه'], ['console', 'Console', 'کنسول'], ['chip8', 'CHIP-8', 'CHIP-8'], ['cluster', 'Cluster', 'خوشه'], ['computer', 'Computer', 'کامپیوتر']].map(function (x) {
+        return h('button', { text: '🎯 ' + L('Tour: ', 'تور ') + L(x[1], x[2]), 'data-tour-go': x[0], onclick: function () { goTour(x[0]); } }); })));
     return d;
   }
 
@@ -535,6 +537,77 @@
       ['[data-tour="check"]', 'Check runs all the tests for this mission.', 'بررسی همهٔ آزمون‌های این مأموریت را اجرا می‌کند.'],
       ['.regs', 'Registers and flags update live. Yellow = just changed.', 'رجیسترها و پرچم‌ها زنده به‌روز می‌شوند. زرد = همین الان عوض شد.'],
       ['.brief', 'Stuck? The hint button gives a nudge first, then a full solution.', 'گیر کردی؟ دکمهٔ راهنمایی اول یک اشاره می‌دهد، بعد راه‌حل کامل.']
+    ],
+    plc: [
+      ['[data-pl-task]', 'Pick a mission. ✦ ones are optional side missions; the stars show your progress.', 'مأموریت را انتخاب کن. ✦ یعنی مأموریت فرعی و اختیاری؛ ستاره‌ها پیشرفتت را نشان می‌دهند.'],
+      ['[data-pl-lang]', 'Write the program as ladder text (one rung per line) or as Structured Text. Both run on the same machine.', 'برنامه را به‌صورت نردبان متنی (هر خط یک راگ) یا Structured Text بنویس. هر دو روی یک ماشین اجرا می‌شوند.'],
+      ['[data-pl-code]', 'Your program. Every scan the PLC reads the inputs, runs the rungs from top to bottom, then writes the outputs.', 'برنامهٔ تو. در هر اسکن PLC ورودی‌ها را می‌خواند، راگ‌ها را از بالا به پایین اجرا می‌کند و بعد خروجی‌ها را می‌نویسد.'],
+      ['[data-pl-asm]', 'Compile & reset reads your code and clears the machine. Errors appear in red with the line number.', '«کامپایل و ریست» کدت را می‌خواند و ماشین را پاک می‌کند. خطاها با شمارهٔ خط و رنگ قرمز می‌آیند.'],
+      ['[data-pl-in]', 'The input buttons: click one to press or release it (I0, I1, …).', 'دکمه‌های ورودی: روی هرکدام کلیک کن تا فشرده یا رها شود (I0، I1، …).'],
+      ['[data-pl-q]', 'The output lamps light up when your program turns Q0, Q1, … on.', 'لامپ‌های خروجی وقتی روشن می‌شوند که برنامه‌ات Q0، Q1، … را روشن کند.'],
+      ['[data-pl-scan]', 'One scan is one PLC cycle (100 ms). Step by hand to see exactly what happens; ◂ goes back.', 'یک اسکن یک چرخهٔ PLC است (۱۰۰ میلی‌ثانیه). دستی جلو برو تا ببینی دقیقاً چه می‌شود؛ ◂ عقب می‌رود.'],
+      ['[data-pl-replay]', 'Replay a test: watch your program on a recorded sequence of presses. For machine missions this starts the simulated machine.', 'پخش تست: برنامه‌ات را روی دنبالهٔ ثبت‌شده‌ای از فشارها ببین. در مأموریت‌های ماشین، ماشین شبیه‌سازی‌شده را راه می‌اندازد.'],
+      ['[data-pl-judge]', 'Judge runs every test, including hidden ones. Stars: correct on the shown tests, correct on the hidden ones, and compact enough.', 'داوری همهٔ تست‌ها از جمله پنهان را اجرا می‌کند. ستاره‌ها: درست روی تست‌های دیدنی، درست روی پنهان‌ها، و به‌اندازهٔ کافی فشرده.']
+    ],
+    robot: [
+      ['[data-rb-task]', 'Pick a track. Each one needs a smarter program than the last.', 'یک مسیر انتخاب کن. هر مسیر برنامهٔ هوشمندتری از قبلی می‌خواهد.'],
+      ['[data-rb-arch]', 'Choose the chip and the language: assembly, C or Python. They all end up as the same machine code.', 'تراشه و زبان را انتخاب کن: اسمبلی، C یا پایتون. همه در پایان به همان کد ماشین می‌رسند.'],
+      ['[data-rb-code]', 'Your program reads the line sensors and drives the two motors. In C or Python the “Example program” button loads a simple line follower.', 'برنامهٔ تو حسگرهای خط را می‌خواند و دو موتور را می‌راند. در C و پایتون دکمهٔ «برنامهٔ نمونه» یک دنبال‌کنندهٔ ساده می‌گذارد.'],
+      ['[data-rb-asm]', 'Assemble & reset builds your program and puts the robot back at the start.', '«اسمبل و ریست» برنامه‌ات را می‌سازد و ربات را به شروع برمی‌گرداند.'],
+      ['[data-rb-canvas]', 'The track. The dark line is what the sensors read; the robot is drawn with its sensors.', 'پیست. خط تیره همان چیزی است که حسگرها می‌خوانند؛ ربات با حسگرهایش کشیده شده است.'],
+      ['[data-rb-play]', 'Run the robot, or step 10 ms at a time to see why it left the line; ◂ goes back.', 'ربات را اجرا کن یا ۱۰ میلی‌ثانیه‌ای جلو برو تا ببینی چرا از خط خارج شد؛ ◂ عقب می‌رود.'],
+      ['[data-rb-judge]', 'Judge drives the visible track and a hidden mirrored one. Stars: finishes, finishes both, and is fast enough.', 'داوری هم مسیر دیده‌شده و هم قرینهٔ پنهان را می‌راند. ستاره‌ها: تمام می‌کند، هر دو را تمام می‌کند، و به‌اندازهٔ کافی سریع است.']
+    ],
+    mach: [
+      ['[data-mc-task]', 'Pick a mission: the same task on a tiny AVR (8-bit) or an ARM (32-bit) chip.', 'مأموریت را انتخاب کن: همان کار روی یک تراشهٔ کوچک AVR (۸ بیتی) یا ARM (۳۲ بیتی).'],
+      ['[data-mc-arch]', 'Choose the chip and the language: assembly, or C and Python that the game compiles for you.', 'تراشه و زبان را انتخاب کن: اسمبلی، یا C و پایتون که بازی برایت کامپایل می‌کند.'],
+      ['[data-mc-code]', 'Your program. The sample input and expected output are shown in the brief above.', 'برنامهٔ تو. ورودی نمونه و خروجی مورد انتظار در توضیح مأموریت بالا آمده است.'],
+      ['[data-mc-asm]', 'Assemble & reset builds it. Then step one instruction at a time and watch the registers; ◂ goes back.', '«اسمبل و ریست» آن را می‌سازد. بعد دستور‌به‌دستور جلو برو و رجیسترها را ببین؛ ◂ عقب می‌رود.'],
+      ['[data-mc-judge]', 'Judge runs every test. Stars: correct, fast (≤ 1.3× the reference), small (≤ reference + 4 bytes).', 'داوری همهٔ تست‌ها را اجرا می‌کند. ستاره‌ها: درست، سریع (حداکثر ۱٫۳ برابر مرجع)، کوچک (حداکثر مرجع + ۴ بایت).'],
+      ['[data-lc]', 'Compare assembly, C and Python for this same task: lines, bytes, cycles. Add your own code as a row.', 'اسمبلی، C و پایتون را برای همین کار مقایسه کن: خط، بایت، چرخه. کد خودت را هم به‌صورت یک ردیف اضافه کن.']
+    ],
+    chal: [
+      ['.mlist', 'Security challenges: each one is a small program with a weakness. Pick one here.', 'چالش‌های امنیتی: هر کدام یک برنامهٔ کوچک با یک ضعف است. یکی را اینجا انتخاب کن.'],
+      ['.brief', 'The story and the goal. Read it first: the clue is usually in the wording.', 'داستان و هدف. اول بخوانش: سرنخ معمولاً در همان متن است.'],
+      ['[data-ch-in]', 'Type your attack input here (numbers separated by commas). On a phone use the comma button next to it.', 'ورودی حمله‌ات را اینجا بنویس (عددها با ویرگول). روی گوشی از دکمهٔ ویرگول کنارش استفاده کن.'],
+      ['[data-ch-run]', 'Run feeds your input to the program and shows what it did.', '«اجرا» ورودی‌ات را به برنامه می‌دهد و نشان می‌دهد چه کرد.'],
+      ['[data-hint]', 'Stuck? The hint button gives a nudge first, then more.', 'گیر کردی؟ دکمهٔ راهنمایی اول یک اشاره می‌دهد، بعد بیشتر.']
+    ],
+    contest: [
+      ['.mlist', 'Contest problems: read the statement, write a program, submit. The dots show the difficulty.', 'مسائل مسابقه: صورت را بخوان، برنامه بنویس، ارسال کن. نقطه‌ها سختی را نشان می‌دهند.'],
+      ['[data-ct-lang]', 'Choose assembly or Mini (a small high-level language). Your code is judged on hidden tests.', 'اسمبلی یا Mini (یک زبان سطح‌بالای کوچک) را انتخاب کن. کدت روی تست‌های پنهان داوری می‌شود.'],
+      ['[data-ct-code]', 'Your solution. The judge runs it on many inputs, so handle the edge cases.', 'راه‌حل تو. داور آن را روی ورودی‌های زیادی اجرا می‌کند، پس حالت‌های مرزی را هم در نظر بگیر.'],
+      ['[data-ct-submit]', 'Submit judges your code. You get a verdict per test and your score; personal bests are kept below.', 'ارسال کدت را داوری می‌کند. برای هر تست حکم می‌گیری و امتیازت ثبت می‌شود؛ رکوردهای شخصی پایین نگه داشته می‌شوند.'],
+      ['[data-ce-new]', 'You can also write your own problem and share it as a code or a pack.', 'می‌توانی مسئلهٔ خودت را هم بنویسی و به‌صورت کد یا بسته به اشتراک بگذاری.']
+    ],
+    console: [
+      ['[data-cn-interp]', 'The console runs games with an interpreter that YOU write. Start from the reference interpreter if you like.', 'کنسول بازی‌ها را با مفسری اجرا می‌کند که خودت می‌نویسی. اگر خواستی از مفسر مرجع شروع کن.'],
+      ['[data-cn-judge]', 'Judge checks your interpreter. Stars: the bundled games match the reference exactly, a hidden opcode test passes, and it is fast.', 'داوری مفسرت را می‌سنجد. ستاره‌ها: بازی‌های همراه دقیقاً مثل مرجع اجرا شوند، یک آزمون پنهان دستورها پاس شود، و سریع باشد.'],
+      ['[data-cn-canvas]', 'The screen. Games run here once the console is switched on.', 'صفحهٔ نمایش. بازی‌ها بعد از روشن‌کردن کنسول اینجا اجرا می‌شوند.'],
+      ['[data-cn-run]', 'Switch on to run, or step one frame at a time. The arrow buttons are the controller.', 'برای اجرا روشن کن یا فریم‌به‌فریم جلو برو. دکمه‌های جهت همان دسته هستند.'],
+      ['[data-cn-rom]', 'Pick a game cartridge to load.', 'یک کارتریج بازی را برای بارگذاری انتخاب کن.'],
+      ['[data-cn-gsel]', 'Game-writing missions: you write the game itself in VM8 code, preview it and send it to the console.', 'مأموریت‌های بازی‌نویسی: خودت بازی را به کد VM8 می‌نویسی، پیش‌نمایش می‌بینی و به کنسول می‌فرستی.']
+    ],
+    chip8: [
+      ['[data-c8-rom]', 'CHIP-8 is a real classic virtual computer. Pick a built-in game (even Tetris) or your own program.', 'CHIP-8 یک کامپیوتر مجازی کلاسیک واقعی است. یک بازی آماده (حتی تتریس) یا برنامهٔ خودت را انتخاب کن.'],
+      ['[data-c8-canvas]', 'The 64×32 screen.', 'صفحهٔ ۶۴×۳۲.'],
+      ['[data-c8-play]', 'Play, or step one frame or one instruction at a time to see how the program works.', 'پخش کن، یا فریم‌به‌فریم یا دستور‌به‌دستور جلو برو تا ببینی برنامه چطور کار می‌کند.'],
+      ['[data-c8-pad]', 'The 16-key keypad. The keyboard works too: 1234 / QWER / ASDF / ZXCV.', 'کی‌پد ۱۶ کلیدی. کیبورد هم کار می‌کند: 1234 / QWER / ASDF / ZXCV.'],
+      ['[data-c8-code]', 'Write or edit the assembly of the game here, then Assemble & run.', 'اسمبلی بازی را اینجا بنویس یا ویرایش کن، بعد «اسمبل و اجرا» را بزن.']
+    ],
+    cluster: [
+      ['[data-cl-task]', 'A cluster is a grid of tiny cores that pass numbers to each other. Pick a mission.', 'خوشه شبکه‌ای از هسته‌های کوچک است که به هم عدد می‌دهند. یک مأموریت انتخاب کن.'],
+      ['[data-cl-cell]', 'Each core has its own tiny program. Arrows show where its input comes from and where its output goes.', 'هر هسته برنامهٔ کوچک خودش را دارد. پیکان‌ها نشان می‌دهند ورودی‌اش از کجا می‌آید و خروجی‌اش به کجا می‌رود.'],
+      ['[data-cl-src]', 'Write the program of the selected core here.', 'برنامهٔ هستهٔ انتخاب‌شده را اینجا بنویس.'],
+      ['[data-cl-compile]', 'Compile & reset loads every core. Then step one cycle at a time to watch the numbers flow.', '«کامپایل و ریست» همهٔ هسته‌ها را بارگذاری می‌کند. بعد چرخه‌به‌چرخه جلو برو تا جریان عددها را ببینی.'],
+      ['[data-cl-judge]', 'Judge runs visible and hidden tests. The third star needs a compact or faster-than-one-core solution.', 'داوری تست‌های دیدنی و پنهان را اجرا می‌کند. ستارهٔ سوم راه‌حل فشرده یا سریع‌تر از یک هسته می‌خواهد.']
+    ],
+    computer: [
+      ['[data-cm-task]', 'Build a whole computer for a scenario, within a price limit.', 'برای یک سناریو یک کامپیوتر کامل بساز، در چارچوب قیمت.'],
+      ['[data-cm-sel]', 'Pick the parts around your own CPU: memory, display, speaker.', 'قطعات اطراف CPU خودت را انتخاب کن: حافظه، نمایشگر، بلندگو.'],
+      ['[data-cm-check]', 'The checks tell you if the machine can run the game: memory fits, the interpreter works, speed is enough.', 'بررسی‌ها می‌گویند ماشین می‌تواند بازی را اجرا کند یا نه: حافظه جا می‌شود، مفسر کار می‌کند، سرعت کافی است.'],
+      ['[data-cm-price]', 'Live price and power. Stars: all requirements met, then with your own interpreter, then within the gold price.', 'قیمت و توان زنده. ستاره‌ها: همهٔ الزام‌ها، بعد با مفسر خودت، بعد در چارچوب قیمت طلایی.'],
+      ['[data-cm-hint]', 'Stuck? This suggests an acceptable build.', 'گیر کردی؟ این یک ساخت قابل قبول پیشنهاد می‌دهد.']
     ]
   };
 
@@ -581,10 +654,15 @@
     setTimeout(placeTour, 30);
   }
 
+  // which tab a tour belongs to, and the key under which "seen" is remembered (logic/cpu keep their old keys)
+  var TOUR_TAB = { logic: 'logic', design: 'cpu', program: 'cpu', plc: 'plc', robot: 'robot', mach: 'mach', chal: 'chal', contest: 'contest', console: 'console', chip8: 'chip8', cluster: 'cluster', computer: 'computer' };
+  function seenKey(name) { return name === 'logic' ? 'logic' : (name === 'design' || name === 'program') ? 'cpu' : name; }
+  function tourFor(tab) { return tab === 'logic' ? 'logic' : tab === 'cpu' ? (App.save.cpuSub === 'program' ? 'program' : 'design') : TOUR_TAB[tab] ? tab : null; }
+
   function startTour(name) {
     endTour(); close();
     tourSteps = (TOURS[name] || []).slice(); tourIdx = 0;
-    App.save.tourSeen = App.save.tourSeen || {}; App.save.tourSeen[name === 'logic' ? 'logic' : 'cpu'] = true; App.persist();
+    App.save.tourSeen = App.save.tourSeen || {}; App.save.tourSeen[seenKey(name)] = true; App.persist();
     tourEl = h('div', { class: 'tour' }, h('div', { class: 'tour-hole' }), h('div', { class: 'tour-card' }));
     document.body.appendChild(tourEl);
     document.addEventListener('keydown', onKey);
@@ -595,7 +673,7 @@
 
   // Switch to the right screen first (the tour needs its elements on screen), then start.
   function goTour(name) {
-    var needTab = name === 'logic' ? 'logic' : 'cpu';
+    var needTab = TOUR_TAB[name] || 'cpu';
     if (name === 'design' || name === 'program') App.save.cpuSub = name;
     if (App.tab !== needTab || name === 'design' || name === 'program') { close(); App.save.cpuSub = name === 'logic' ? App.save.cpuSub : name; App.persist(); App.setTab(needTab); }
     setTimeout(function () { startTour(name); }, 120);
@@ -603,11 +681,12 @@
 
   // Small banner shown once per lab for first-time visitors.
   function banner(tab) {
-    var key = tab === 'logic' ? 'logic' : 'cpu';
+    var tn = tourFor(tab); if (!tn) return null;
+    var key = seenKey(tn);
     App.save.tourSeen = App.save.tourSeen || {};
     if (tab === 'roadmap' || App.save.tourSeen[key]) return null;
-    var el = h('div', { class: 'msg good row' }, h('span', { class: 'grow', text: '🎯 ' + App.t('h_first') }),
-      h('button', { class: 'primary', text: App.t('h_take'), onclick: function () { el.remove(); goTour(tab === 'logic' ? 'logic' : (App.save.cpuSub === 'program' ? 'program' : 'design')); } }),
+    var el = h('div', { class: 'msg good row', 'data-tour-banner': '1' }, h('span', { class: 'grow', text: '🎯 ' + App.t('h_first') }),
+      h('button', { class: 'primary', text: App.t('h_take'), onclick: function () { el.remove(); goTour(tn); } }),
       h('button', { class: 'ghost', text: App.t('h_no'), onclick: function () { App.save.tourSeen[key] = true; App.persist(); el.remove(); } }));
     return el;
   }

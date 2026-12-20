@@ -286,3 +286,6 @@ The PLC main path jumped from a 2-line reference (P2) to an 11-line one (P3, the
 ### v2.61.1 — PLC on a phone: lamps and buttons together, Judge closer
 On a phone the PLC inputs (buttons) and outputs (lamps) were far apart and the Judge button was a long scroll above the machine. Now the I/O block comes first in the simulator panel with its headings and items aligned on the same side, the control buttons are compact (about two rows instead of five), and the editor is shorter on phones, so Judge is about 110 px above the inputs instead of about 270 px. Desktop is unchanged.
 
+### v2.62.0 — guided tours for every lab
+The guided tour used to exist only for the Logic Lab and the CPU lab. Now every lab that has a task has one: **PLC, Robot, Machines, Security challenges, Contest, Console, CHIP-8, Cluster and Computer**. The first time you open a lab a one-line banner offers "Take the tour" or "No thanks" (remembered per lab). Each tour is 5 to 8 steps that highlight the real controls: where to write code, how to compile and step, what the lamps and stars mean. The help (❓) lists a tour for every lab and switches to the right tab. A new UI test walks every tour in both languages and fails if any step cannot find its target.
+

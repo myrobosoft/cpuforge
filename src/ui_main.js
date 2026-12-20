@@ -369,7 +369,7 @@
     else if (App.tab === 'console') App.consoleLab.mount(main);
     else if (App.tab === 'computer') App.computerLab.mount(main);
     else App.cpuLab.mount(main);
-    if (App.tab !== 'roadmap' && App.tab !== 'chal' && App.tab !== 'contest' && App.tab !== 'arcade' && App.tab !== 'chip8' && App.tab !== 'gfx' && App.tab !== 'mach' && App.tab !== 'plc' && App.tab !== 'robot' && App.tab !== 'cluster' && App.tab !== 'console' && App.tab !== 'computer') { var bn = App.help.banner(App.tab); if (bn) main.insertBefore(bn, main.firstChild); }
+    if (App.tab !== 'roadmap') { var bn = App.help.banner(App.tab); if (bn) main.insertBefore(bn, main.firstChild); }
   }
 
   function doExport() {
