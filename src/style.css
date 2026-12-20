@@ -455,3 +455,7 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
 
 svg.cv .marq { fill: rgba(76,201,240,.12); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
 svg.cv .node.sel .swon, svg.cv .node.sel .swoff, svg.cv .node.sel .lampon, svg.cv .node.sel .lampoff { stroke: var(--warn); stroke-dasharray: none; }
+
+/* mission list status at a glance (Nand Game style): green = every star, blue = solved, plain = open, dim = locked; stars still carry the meaning without colour */
+.mitem.s-done { border-inline-start: 4px solid var(--good); }
+.mitem.s-part { border-inline-start: 4px solid var(--accent); }

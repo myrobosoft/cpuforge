@@ -269,3 +269,6 @@ What players of Turing Complete, Nand Game, Wokwi and Falstad praise or complain
 
 ### v2.59.0 — select, move, copy and paste several parts
 Logic lab: drag a box on empty space (mouse) or Shift/Ctrl+click to select several parts; drag any selected part to move the whole group; Ctrl+C / Ctrl+V pastes a copy with the wires between the copied parts; Delete removes the group (parts that belong to a mission stay); Ctrl+A selects all; Esc clears; undo covers all of it. A mission keeps its own inputs, outputs and clock, so those are not pasted into a mission. On touch screens dragging empty space still pans the board.
+
+### v2.59.1 — mission list status at a glance
+Taken from Nand Game (cleared levels green, working ones blue): in the logic and CPU mission lists a mission with every star has a green edge, a solved one a blue edge, an open one none, a locked one is dimmed. The stars stay, so the meaning never depends on colour alone.

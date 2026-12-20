@@ -417,7 +417,7 @@
     box.appendChild(h('h4', { text: t('era3') }));
     Missions.CPU.forEach(function (m, i) {
       var ok = unlocked(i);
-      box.appendChild(h('button', { class: 'mitem' + (CL.mid === m.id ? ' on' : '') + (ok ? '' : ' lock'), title: ok ? '' : t('locked'),
+      box.appendChild(h('button', { class: 'mitem' + (CL.mid === m.id ? ' on' : '') + (ok ? (stars(m.id) >= 3 ? ' s-done' : stars(m.id) >= 1 ? ' s-part' : '') : ' lock'), title: ok ? '' : t('locked'),
         onclick: function () { if (ok) switchMission(m.id); else App.toast(t('locked')); } },
       h('span', { text: (m.optional ? '✦ ' : '') + m.id + ' · ' + m.title[App.lang] }), h('span', { class: 'st', text: ok ? App.stars(stars(m.id), 3) : '🔒' })));
     });

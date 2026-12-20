@@ -578,7 +578,7 @@
         if (m.era !== era) return;
         var ok = unlocked(i), st = solvedStars(m.id);
         box.appendChild(h('button', {
-          class: 'mitem' + (LL.mid === m.id ? ' on' : '') + (ok ? '' : ' lock'), title: ok ? '' : t('locked'),
+          class: 'mitem' + (LL.mid === m.id ? ' on' : '') + (ok ? (st >= 2 ? ' s-done' : st >= 1 ? ' s-part' : '') : ' lock'), title: ok ? '' : t('locked'),
           onclick: function () { if (ok) switchMission(m.id); else App.toast(t('locked')); }
         }, h('span', { text: (m.optional ? '✦ ' : '') + m.id + ' · ' + m.title[App.lang] }), h('span', { class: 'st', text: ok ? App.stars(st, 2) : '🔒' })));
       });
