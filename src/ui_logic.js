@@ -27,6 +27,26 @@
   function solvedStars(id) { var p = App.save.logic[id]; return p ? p.stars : 0; }
   function unlocked(i) { return Missions.isUnlocked(Missions.LOGIC, i, solvedStars, App.save.unlockAll); }
 
+  // A pasted code or a whole shared link ("...#c=CODE") -> the bare code
+  function codeFrom(text) {
+    text = String(text || '').trim();
+    var k = text.indexOf('#c=');
+    if (k >= 0) { try { return decodeURIComponent(text.slice(k + 3)); } catch (e) { return text.slice(k + 3); } }
+    return text;
+  }
+  // Called once at start-up with the "#c=" part of the address. Returns { ok:true } or { error: i18nKey }.
+  App.prepareShare = function (code) {
+    var pk = CircuitCode.peek(code);
+    if (pk.error) return { error: 'cc_link_bad' };
+    if (pk.mission) {
+      var i = -1; Missions.LOGIC.forEach(function (m, k) { if (m.id === pk.mission) i = k; });
+      if (i < 0) return { error: 'cc_link_bad' };
+      if (!unlocked(i)) return { error: 'cc_link_locked' };
+    }
+    App.pendingShare = { code: code, mission: pk.mission || null };
+    return { ok: true };
+  };
+
   function ensureSim() {
     if (!LL.sim) { try { LL.sim = new Logic.Sim(LL.circuit); } catch (e) { LL.sim = null; } }
     return LL.sim;
@@ -436,9 +456,15 @@
           App.copy(e.code);
           say('cc_copied');
         } }),
+        h('button', { 'data-cc-link': '1', text: '🔗 ' + t('cc_link'), onclick: function () {
+          var e = CircuitCode.encode(LL.mid || '', LL.circuit);
+          if (e.error) { say('cc_err_' + e.error, true); return; }
+          var url = location.href.split('#')[0] + '#c=' + encodeURIComponent(e.code);
+          ta.value = url; App.copy(url); say('cc_linked');
+        } }),
         h('button', { 'data-cc-load': '1', text: '📥 ' + t('cc_load'), onclick: function () {
           var board = LL.mid ? Missions.boardFor(curMission()) : null;
-          var d = CircuitCode.decode(ta.value, LL.mid || '', board);
+          var d = CircuitCode.decode(codeFrom(ta.value), LL.mid || '', board);
           if (!d.ok) { say('cc_err_' + d.error, true); return; }
           LL.circuit = d.circuit; LL.sel = null; structural(); drawLive(); say('cc_loaded'); App.sfx && App.sfx('ok');
         } })),
@@ -544,7 +570,9 @@
     Logic.setLib(App.save.blocks);
     LL = { mid: App.save.lastLogic || null, circuit: null, sim: null, sel: null, wiring: null, drag: null, result: null, addCount: 0, hintSt: { level: 0 } };
     if (LL.mid && !Missions.LOGIC.some(function (m) { return m.id === LL.mid; })) LL.mid = null;
-    if (!LL.mid && !App.save.lastLogic && !Object.keys(App.save.logic).length) LL.mid = 'T0'; // brand-new player starts with the tutorial
+    var ps = App.pendingShare; App.pendingShare = null;
+    if (ps) LL.mid = ps.mission; // a shared link decides the mission
+    else if (!LL.mid && !App.save.lastLogic && !Object.keys(App.save.logic).length) LL.mid = 'T0'; // brand-new player starts with the tutorial
     var svgNS = 'http://www.w3.org/2000/svg';
     LL.svg = document.createElementNS(svgNS, 'svg');
     LL.svg.setAttribute('class', 'cv'); LL.svg.setAttribute('viewBox', '0 0 ' + VW + ' ' + VH);
@@ -579,7 +607,13 @@
     root.appendChild(h('div', { class: 'lab' }, left, center, right));
     if (!App.save.zoom && window.matchMedia && window.matchMedia('(max-width: 760px)').matches) App.save.zoom = 1.5;
     applyZoom();
-    loadCircuit(); histBtns(); drawMissionList(); drawBrief(); drawPalette(); drawLive();
+    loadCircuit();
+    if (ps) {
+      var d0 = CircuitCode.decode(ps.code, LL.mid || '', LL.mid ? Missions.boardFor(curMission()) : null);
+      if (d0.ok) { LL.circuit = d0.circuit; LL.sel = null; App.save.lastLogic = LL.mid; App.toast(t('cc_link_ok')); }
+      else App.toast(t(d0.error === 'mission' ? 'cc_link_bad' : 'cc_err_' + d0.error));
+    }
+    histBtns(); drawMissionList(); drawBrief(); drawPalette(); drawLive();
   }
 
   // ---------------------------------------------------------------- keyboard on the board

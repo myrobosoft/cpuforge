@@ -445,3 +445,10 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
 
 .brand .logo { display: inline-block; vertical-align: -6px; line-height: 0; }
 .brand .logo svg { display: block; }
+
+/* colour-blind friendly signals: a pattern cue on top of colour (blue = 0, orange = 1) */
+.cb .wire:not(.on):not(.sel) { stroke: #648fff; stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; }
+.cb .wire.on { stroke: #ffb000; stroke-width: 4.2; }
+.cb .lampoff { fill: #10213f; stroke: #648fff; stroke-dasharray: 3 4; }
+.cb .lampon { fill: #ffb000; stroke: #fff2cc; stroke-width: 5; filter: none; }
+.cb .swoff { stroke: #648fff; stroke-dasharray: 4 4; } .cb .swon { fill: #7a4f00; stroke: #ffb000; stroke-width: 4; }

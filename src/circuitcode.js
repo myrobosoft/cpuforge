@@ -32,6 +32,17 @@
     return { code: PREFIX + body + '.' + check(body) };
   }
 
+  // Which mission is this code for? (no board needed) -> { mission } | { error }
+  function peek(code) {
+    code = String(code || '').replace(/\s+/g, '');
+    if (code.length > MAX_LEN || code.indexOf(PREFIX) !== 0) return { error: 'format' };
+    var parts = code.slice(PREFIX.length).split('.');
+    if (parts.length !== 2 || check(parts[0]) !== parts[1]) return { error: 'check' };
+    var o; try { o = JSON.parse(unb64(parts[0])); } catch (e) { return { error: 'format' }; }
+    if (!o || !Array.isArray(o.n) || !Array.isArray(o.w)) return { error: 'format' };
+    return { mission: typeof o.m === 'string' ? o.m.slice(0, 12) : '' };
+  }
+
   function decode(code, mission, board) {
     code = String(code || '').replace(/\s+/g, '');
     if (code.length > MAX_LEN || code.indexOf(PREFIX) !== 0) return { error: 'format' };
@@ -65,5 +76,5 @@
     }
     return { ok: true, circuit: c, mission: o.m || '' };
   }
-  return { encode: encode, decode: decode, PREFIX: PREFIX, b64: b64, unb64: unb64, check: check };
+  return { encode: encode, decode: decode, peek: peek, PREFIX: PREFIX, b64: b64, unb64: unb64, check: check };
 });

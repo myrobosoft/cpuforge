@@ -48,3 +48,13 @@ test('limits: too many parts', () => {
   let h = 7; for (const ch of body) h = (h * 31 + ch.charCodeAt(0)) % 46656;
   assert.strictEqual(CC.decode('CFC1.' + body + '.' + h.toString(36), '').error, 'format');
 });
+
+test('peek names the mission without needing the board, and refuses damaged codes', () => {
+  const m = M.LOGIC.find(x => !L.hasBlocks(build(x.id, REF[x.id]).c));
+  const e = CC.encode(m.id, build(m.id, REF[m.id]).c);
+  assert.deepStrictEqual(CC.peek(e.code), { mission: m.id });
+  assert.deepStrictEqual(CC.peek(CC.encode('', L.create()).code), { mission: '' });
+  assert.strictEqual(CC.peek('nonsense').error, 'format');
+  assert.strictEqual(CC.peek(e.code.slice(0, -1) + (e.code.slice(-1) === 'a' ? 'b' : 'a')).error, 'check');
+  assert.strictEqual(CC.peek('CFC1.' + 'x'.repeat(70000)).error, 'format');
+});

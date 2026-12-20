@@ -274,6 +274,9 @@
     el.appendChild(h('div', { class: 'panel continue' }, h('h2', { text: t('title') + ' — ' + t('tagline') }), h('p', { style: 'margin:0 0 10px', text: t('rm_intro') }),
       h('div', { class: 'row wrap' }, h('button', { class: 'primary big', 'data-continue': nx.tab + ':' + (nx.id || ''), text: '▶ ' + t(nx.first ? 'rm_start' : 'rm_continue') + ' — ' + nx.title, onclick: function () { goNext(nx); } }),
         nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
+    if (nx.first && !App.save.unlockAll) el.appendChild(h('div', { class: 'row wrap dim', 'data-knowit': '1', style: 'margin:-4px 0 12px;gap:10px;align-items:center' },
+      h('span', { class: 'grow', style: 'font-size:.88rem', text: t('know_it') }),
+      h('button', { class: 'ghost', 'data-knowit-btn': '1', text: '⏩ ' + t('know_it_btn'), onclick: function () { App.save.unlockAll = true; App.persist(); render(); App.toast(t('know_it_done')); } })));
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
     var rc = reelCard(); if (rc) el.appendChild(rc);
@@ -313,6 +316,7 @@
     if (App.help) App.help.close();
     if (App.logicLab) App.logicLab.unmount();
     if (App.cpuLab) App.cpuLab.unmount();
+    document.documentElement.classList.toggle('cb', !!App.save.cb);
     document.documentElement.lang = App.lang;
     document.documentElement.dir = App.lang === 'fa' ? 'rtl' : 'ltr';
     document.title = t('title') + ' — ' + t('tagline');
@@ -343,6 +347,7 @@
           h('summary', { title: t('settings'), 'aria-label': t('settings'), text: '⚙' }),
           h('div', { class: 'cfg-pop' },
             h('label', null, h('input', { type: 'checkbox', checked: App.save.unlockAll, onchange: function (e) { App.save.unlockAll = e.target.checked; App.persist(); render(); } }), t('unlock_all')),
+            h('label', { title: t('cb_hint') }, h('input', { type: 'checkbox', 'data-cb': '1', checked: !!App.save.cb, onchange: function (e) { App.save.cb = e.target.checked; App.persist(); render(); } }), t('cb')),
             h('label', { title: t('calm_hint') }, h('input', { type: 'checkbox', 'data-calm': '1', checked: !!App.save.calm, onchange: function (e) { App.save.calm = e.target.checked; App.persist(); render(); } }), t('calm')),
             h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
@@ -383,6 +388,18 @@
     App.tab = ['roadmap', 'logic', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
     var q = /[?&]tab=(roadmap|logic|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
     if (q) App.tab = q[1];
+    // a shared circuit link: "...#c=CODE" (works at start-up and when pasted into an already open tab)
+    function openShare() {
+      var sh = /[#&]c=([^&]+)/.exec(location.hash || ''); if (!sh) return false;
+      var code = ''; try { code = decodeURIComponent(sh[1]); } catch (e) { code = sh[1]; }
+      var r = App.prepareShare ? App.prepareShare(code) : { error: 'cc_link_bad' };
+      if (r.ok) App.tab = 'logic';
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* keep the hash */ }
+      if (r.error) setTimeout(function () { App.toast(t(r.error)); }, 400);
+      return true;
+    }
+    openShare();
+    window.addEventListener('hashchange', function () { if (openShare()) render(); });
     render();
   });
 })();

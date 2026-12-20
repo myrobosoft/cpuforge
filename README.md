@@ -260,3 +260,9 @@ The robot arena canvas was squeezed into a square frame (the robot and track loo
 
 ### v2.57.1
 Phone: tighter spacing above the logic board (it now starts about 85 px higher than in v2.55). The header shows the chip mark of the app icon (inline SVG) instead of the ⚙ emoji.
+
+### v2.58.0 — ideas from similar games
+What players of Turing Complete, Nand Game, Wokwi and Falstad praise or complain about (reviews, Hacker News and Tildes threads) led to three additions:
+- **Share a circuit as a link:** in the logic lab, 🔗 «Copy link» gives an address ending in `#c=…`. Whoever opens it, at start-up or by pasting it into an already open tab, lands on that circuit (no install, no account). A mission that is still locked, or a damaged link, shows a message instead.
+- **Colour-blind friendly signals** (⚙): live wires and lamps are solid, thick and orange; dead ones are dotted, thin and blue, so the value never depends on colour alone.
+- **«I already know this»:** a brand-new player can open every mission from the first screen; stars still count.
