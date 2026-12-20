@@ -52,7 +52,14 @@ jobs:
         with:
           name: cpu-forge-apk
           path: android-wrapper/android/app/build/outputs/apk/**/*.apk
+      - name: Name the APK after the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          out=android-wrapper/android/app/build/outputs/apk
+          cp "$out/debug/app-debug.apk" "CPU-Forge-${GITHUB_REF_NAME}-debug.apk"
+          # the signed one only exists when the keystore secrets are set
+          if [ -f "$out/release/app-release.apk" ]; then cp "$out/release/app-release.apk" "CPU-Forge-${GITHUB_REF_NAME}.apk"; fi
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
-        with: { files: "android-wrapper/android/app/build/outputs/apk/**/*.apk" }
+        with: { files: "CPU-Forge-*.apk" }

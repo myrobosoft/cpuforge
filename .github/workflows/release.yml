@@ -1,25 +1,37 @@
 name: Release (web file)
-# Push a tag like v2.51.3 -> tests + build -> a GitHub Release with the single-file game attached.
+# Push a tag like v2.62.0 -> tests + build -> a GitHub Release with the single-file game and the source zip
+# attached, and release notes taken from the README's version section.
 # Kept separate from android.yml so the release exists even if the APK build fails.
+# Re-run for an existing tag (e.g. to fix its notes): Actions -> this workflow -> Run workflow -> tag = v2.61.0
 on:
   push: { tags: ["v*"] }
   workflow_dispatch:
+    inputs:
+      tag: { description: "Existing tag to (re)build the release for, e.g. v2.61.0", required: true }
 permissions: { contents: write }
+env: { TAG: "${{ inputs.tag || github.ref_name }}" }
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ env.TAG }}", fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm test && npm run build
-      - name: Name the files after the tag
+      - name: Release notes and files named after the tag
         run: |
-          cp dist/index.html "CPU-Forge-${GITHUB_REF_NAME}.html"
-          git archive --format=zip --prefix="cpuforge-${GITHUB_REF_NAME}/" -o "cpuforge-${GITHUB_REF_NAME}-source.zip" HEAD
+          # the notes tool comes from main, so an older tag can be re-released too
+          git show origin/main:tools/release-notes.js > "$RUNNER_TEMP/release-notes.js"
+          node "$RUNNER_TEMP/release-notes.js" "$TAG" > "$RUNNER_TEMP/notes.md"
+          cp dist/index.html "CPU-Forge-${TAG}.html"
+          git archive --format=zip --prefix="cpuforge-${TAG}/" -o "cpuforge-${TAG}-source.zip" "$TAG"
       - uses: softprops/action-gh-release@v2
         with:
-          name: CPU Forge ${{ github.ref_name }}
+          tag_name: ${{ env.TAG }}
+          name: CPU Forge ${{ env.TAG }}
+          body_path: ${{ runner.temp }}/notes.md
           generate_release_notes: true
           files: |
             CPU-Forge-*.html
+            cpuforge-*-source.zip

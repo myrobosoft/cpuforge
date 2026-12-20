@@ -20,3 +20,12 @@ node tests/ui/robot.js   # one browser test (needs Playwright + Chromium)
 
 ## گزارش مشکل / Reporting
 از تب Issues استفاده کن و قالب را پر کن؛ نسخه را از منوی ⚙ ← «درباره» بردار. / Use Issues and fill the template; the version is in ⚙ → About.
+
+## Releasing / انتشار نسخه
+
+1. Bump `version` in `package.json`, add a `### vX.Y.Z — title` section to `README.md`, then `node tools/release-notes.js --changelog > CHANGELOG.md` (a test fails if `CHANGELOG.md` is behind).
+2. `npm test`, commit, push to `main`.
+3. Check `git log --oneline -1` is the commit you mean, then `git tag vX.Y.Z && git push origin vX.Y.Z`. The tag builds the release: notes from the README section, the one-file game, the source zip and the APK.
+4. To fix the page of an old tag: Actions → "Release (web file)" → Run workflow → type the tag.
+
+۱. نسخه را در `package.json` بالا ببر، بخش `### vX.Y.Z` را به `README.md` اضافه کن و `CHANGELOG.md` را با دستور بالا بساز. ۲. تست بگیر و روی `main` push کن. ۳. اول مطمئن شو `git log --oneline -1` همان کامیت مورد نظر است، بعد تگ را بزن و push کن. ۴. برای اصلاح صفحهٔ ریلیز یک تگ قدیمی، از Actions همان workflow را دستی با نام تگ اجرا کن.
