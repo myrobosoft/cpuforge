@@ -160,6 +160,7 @@
   function topicLogic() {
     return html(L(
       '<h3>Wiring</h3><ul><li><b>Drag from a right-hand dot to a left-hand dot</b> to wire. Dropping on the body of a gate connects to its first free input.</li>' +
+      '<li><b>On a phone, tap instead of dragging:</b> tap the right-hand (output) dot, it glows and every input dot you can reach lights up; then tap an input dot, or the part itself for its first free input. Tap empty space or the same dot again to cancel.</li>' +
       '<li>An input pin accepts <b>one</b> wire (a new wire replaces the old one). One output can feed many inputs.</li>' +
       '<li>To <b>move or remove a wire</b>: drag from the input dot it ends on. Drop it on another dot to re-route it, or on empty space to delete it. You can also click a wire and press <b>Delete</b>.</li>' +
       '<li>Drag a part by its body to move it. Parts that belong to a mission (named switches and LEDs) can be moved but not deleted.</li></ul>' +
@@ -169,6 +170,7 @@
       '<h3>Common mistakes</h3><ul><li>Wire started from an <i>input</i> dot of an unwired pin: nothing happens. Start from an output dot.</li><li>Forgot to connect the output to the LED.</li><li>Used a gate that this mission does not allow (the list under the goal).</li><li>Check shows ✗ rows: compare “expected” and “got” in that row to see which input combination fails.</li></ul>' +
       '<h3>Sandbox</h3><p>Free build with every part. Name the switches and LEDs automatically; once the circuit has ≤ 6 switches, a live truth table appears.</p>',
       '<h3>سیم‌کشی</h3><ul><li><b>از نقطهٔ سمت راست یک قطعه به نقطهٔ سمت چپ قطعهٔ دیگر بکش</b> تا سیم شود. اگر روی بدنهٔ گیت رها کنی به اولین ورودی خالی وصل می‌شود.</li>' +
+      '<li><b>روی گوشی به‌جای کشیدن بزن:</b> روی نقطهٔ راست (خروجی) بزن؛ می‌درخشد و همهٔ ورودی‌هایی که می‌شود وصل کرد روشن می‌شوند. بعد روی یک نقطهٔ ورودی بزن، یا روی خود قطعه تا به اولین ورودی خالی وصل شود. برای لغو روی فضای خالی یا دوباره روی همان نقطه بزن.</li>' +
       '<li>هر پایهٔ ورودی <b>یک</b> سیم می‌گیرد (سیم جدید جای قبلی را می‌گیرد). یک خروجی می‌تواند به چند ورودی برود.</li>' +
       '<li>برای <b>جابه‌جایی یا حذف سیم</b>: از نقطهٔ ورودی‌ای که سیم به آن رسیده بکش. روی نقطهٔ دیگر رها کنی مسیرش عوض می‌شود، در جای خالی رها کنی حذف می‌شود. یا روی سیم کلیک کن و <b>Delete</b> بزن.</li>' +
       '<li>قطعه را از بدنه‌اش بکش تا جابه‌جا شود. قطعه‌های مأموریت (کلید و LED نام‌دار) جابه‌جا می‌شوند ولی حذف نمی‌شوند.</li></ul>' +

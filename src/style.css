@@ -493,3 +493,10 @@ html[dir=rtl] .plio { justify-content: flex-end; }
   .dia-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; direction: ltr; }
   .dia-scroll svg.dia { width: 600px; max-width: none; }
 }
+
+/* tap-to-wire: the picked source dot glows, and every input dot you can connect to grows and pulses, so no target hides under a fingertip */
+.port.armed { fill: var(--accent); stroke: var(--accent); stroke-width: 3; }
+.port.cand { fill: rgba(80, 200, 240, .22); stroke: var(--accent2); stroke-width: 2.5; animation: portpulse 1s ease-in-out infinite alternate; }
+@keyframes portpulse { from { stroke-opacity: .45; } to { stroke-opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .port.cand { animation: none; } }
+html.calm .port.cand { animation: none; }

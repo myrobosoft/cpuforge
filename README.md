@@ -295,3 +295,6 @@ The GitHub release pages only said "Full Changelog". Now each release carries no
 ### v2.63.0 — phone touch pass
 Measured on an iPhone 13 and a 360×640 phone across every tab: no sideways page scroll (good), but checkboxes were 13 px, collapsible headings 20 px high, and the CPU block diagram was scaled down until its labels were 5–7 px. Now: checkboxes are 22 px with a ≥ 40 px row (the instruction table rows too), headings are 40 px high, the two deliberately compact ones (the "more…" link and the tutorial list) keep their size but get a larger tap area, and the CPU diagram scrolls sideways at a readable size (smallest label 9.5 px, was 5.6 px) starting from its left edge. A new test (`tests/ui/touch.js`) keeps these floors on both phone sizes.
 
+### v2.64.0 — tap-to-wire for phones
+On a phone the connection dots hide under the finger while dragging a wire. Now you can also **tap the output dot, then tap the target**: the picked dot glows, every input dot you can reach grows and pulses, and a tap on an input dot (or on the part itself, which uses its first free input) makes the wire. Tapping the same dot again, empty space or Esc cancels; a taken input is replaced like a dragged wire. Dragging works exactly as before. A new UI test builds a four-wire circuit with taps only, on an iPhone viewport with real touch taps.
+

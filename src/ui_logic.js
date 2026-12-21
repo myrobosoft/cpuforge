@@ -103,7 +103,7 @@
     if (LL.last) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; }
     LL.last = Logic.clone(LL.circuit); LL.sim = null; LL.result = null; save(); histBtns();
   }
-  function restore(c) { LL.circuit = c; LL.last = Logic.clone(c); LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; save(); histBtns(); drawLive(); }
+  function restore(c) { LL.circuit = c; LL.last = Logic.clone(c); LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; LL.armed = null; save(); histBtns(); drawLive(); }
   function undo() { if (!LL.undo.length) return; LL.redo.push(Logic.clone(LL.circuit)); restore(LL.undo.pop()); }
   function redo() { if (!LL.redo.length) return; LL.undo.push(Logic.clone(LL.circuit)); restore(LL.redo.pop()); }
   function histBtns() {
@@ -183,13 +183,14 @@
       var pc = Logic.pinsOf(n);
       for (i = 0; i < pc; i++) {
         var p = inPort(n, i), pv = pinVal(n, i);
-        var hot = LL.wiring && LL.wiring.over === n.id + ':' + i;
-        out.push('<circle class="port' + (pv ? ' on' : '') + (hot ? ' hot' : '') + '" cx="' + p.x + '" cy="' + p.y + '" r="5" pointer-events="none"/>' +
+        var hot = LL.wiring && LL.wiring.over === n.id + ':' + i, cand = LL.armed && LL.armed.from !== n.id;
+        out.push('<circle class="port' + (pv ? ' on' : '') + (hot ? ' hot' : '') + (cand ? ' cand' : '') + '" cx="' + p.x + '" cy="' + p.y + '" r="' + (cand ? 8 : 5) + '" pointer-events="none"/>' +
           '<circle data-in="' + n.id + ':' + i + '" cx="' + p.x + '" cy="' + p.y + '" r="15" fill="transparent"/>');
       }
       for (var ko = 0, no = Logic.outsOf(n); ko < no; ko++) {
         var q = outPort(n, ko), ov = n.type === 'BLK' ? val(n.id, ko) : on;
-        out.push('<circle class="port' + (ov ? ' on' : '') + '" cx="' + q.x + '" cy="' + q.y + '" r="5" pointer-events="none"/>' +
+        var isArmed = LL.armed && LL.armed.from === n.id && (LL.armed.fp || 0) === ko;
+        out.push('<circle class="port' + (ov ? ' on' : '') + (isArmed ? ' armed' : '') + '" cx="' + q.x + '" cy="' + q.y + '" r="' + (isArmed ? 8 : 5) + '" pointer-events="none"/>' +
           '<circle data-out="' + n.id + '" data-fp="' + ko + '" cx="' + q.x + '" cy="' + q.y + '" r="15" fill="transparent"/>');
       }
     });
@@ -276,8 +277,18 @@
   function onDown(e) {
     var tg = e.target, el;
     var p = svgPt(e);
+    if (LL.armed) { // tap-to-wire: a source dot was tapped before; this tap picks the target
+      if ((el = tg.closest('[data-in]'))) { var qa = el.getAttribute('data-in').split(':'); connectArmed(qa[0], +qa[1]); e.preventDefault(); return; }
+      if (!tg.closest('[data-out]')) {
+        var nbA = tg.closest('[data-node]'), tnA = nbA && nodeById(nbA.getAttribute('data-node'));
+        if (tnA && tnA.id !== LL.armed.from && Logic.pinsOf(tnA) > 0) { connectArmed(tnA.id, freePin(tnA)); e.preventDefault(); return; }
+        LL.armed = null; drawSvg(); // a tap anywhere else cancels, then it works as usual
+      }
+    }
     if ((el = tg.closest('[data-out]'))) {
-      LL.wiring = { from: el.getAttribute('data-out'), fp: +(el.getAttribute('data-fp') || 0), pt: p, over: null };
+      if (LL.armed && LL.armed.from === el.getAttribute('data-out') && (LL.armed.fp || 0) === +(el.getAttribute('data-fp') || 0)) { LL.armed = null; drawSvg(); e.preventDefault(); return; } // tap the source again: cancel
+      LL.armed = null;
+      LL.wiring = { from: el.getAttribute('data-out'), fp: +(el.getAttribute('data-fp') || 0), pt: p, over: null, t0: { x: e.clientX, y: e.clientY }, moved: false };
       LL.svg.setPointerCapture(e.pointerId); LL.sel = null; LL.multi = {}; drawSvg(); e.preventDefault(); return;
     }
     if ((el = tg.closest('[data-in]'))) {
@@ -285,7 +296,7 @@
       var existing = LL.circuit.wires.filter(function (w) { return w.to === parts[0] && w.pin === pin; })[0];
       if (existing) { // pick the wire up again: re-route it or drop it into empty space to delete it
         Logic.removeWire(LL.circuit, existing.id);
-        LL.wiring = { from: existing.from, fp: existing.fp || 0, pt: p, over: null };
+        LL.wiring = { from: existing.from, fp: existing.fp || 0, pt: p, over: null, rewire: true };
         LL.svg.setPointerCapture(e.pointerId); structural(); drawLive(); e.preventDefault();
       }
       return;
@@ -329,6 +340,16 @@
     if (e.clientX < r.left + 24) w.scrollLeft -= 16; else if (e.clientX > r.right - 24) w.scrollLeft += 16;
   }
 
+  function freePin(tn) { // the first input pin with no wire; if all are taken, pin 0 (it will be replaced)
+    for (var k = 0, pc = Logic.pinsOf(tn); k < pc; k++) if (!LL.circuit.wires.some(function (w) { return w.to === tn.id && w.pin === k; })) return k;
+    return 0;
+  }
+  function connectArmed(to, pin) {
+    var a = LL.armed; LL.armed = null;
+    try { Logic.addWire(LL.circuit, a.from, to, pin, a.fp); } catch (er) { App.toast(er.message); }
+    structural(); drawLive();
+  }
+
   function onMove(e) {
     if (LL.pan) { LL.pan.w.scrollLeft = LL.pan.sl - (e.clientX - LL.pan.x); LL.pan.w.scrollTop = LL.pan.st - (e.clientY - LL.pan.y); return; }
     if (LL.wiring || LL.drag) edgeScroll(e);
@@ -349,6 +370,7 @@
     }
     if (LL.wiring) {
       LL.wiring.pt = p;
+      if (LL.wiring.t0 && Math.abs(e.clientX - LL.wiring.t0.x) + Math.abs(e.clientY - LL.wiring.t0.y) > 10) LL.wiring.moved = true;
       var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null;
       LL.wiring.over = el ? el.getAttribute('data-in') : null;
       drawSvg();
@@ -379,6 +401,9 @@
       var gd = LL.drag; LL.drag = null;
       if (gd.moved) { LL.undo.push(LL.last); if (LL.undo.length > HIST_MAX) LL.undo.shift(); LL.redo = []; LL.last = Logic.clone(LL.circuit); save(); histBtns(); }
       drawLive(); return;
+    }
+    if (LL.wiring && LL.wiring.t0 && !LL.wiring.moved && !LL.wiring.rewire) { // a tap, not a drag: pick this dot as the source
+      LL.armed = { from: LL.wiring.from, fp: LL.wiring.fp }; LL.wiring = null; drawSvg(); App.toast(t('wire_armed')); return;
     }
     if (LL.wiring) {
       var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest ? under.closest('[data-in]') : null, done = false;
@@ -665,7 +690,7 @@
 
   function mount(root) {
     Logic.setLib(App.save.blocks);
-    LL = { mid: App.save.lastLogic || null, circuit: null, sim: null, sel: null, wiring: null, drag: null, result: null, addCount: 0, hintSt: { level: 0 } };
+    LL = { mid: App.save.lastLogic || null, circuit: null, sim: null, sel: null, wiring: null, armed: null, drag: null, result: null, addCount: 0, hintSt: { level: 0 } };
     if (LL.mid && !Missions.LOGIC.some(function (m) { return m.id === LL.mid; })) LL.mid = null;
     var ps = App.pendingShare; App.pendingShare = null;
     if (ps) LL.mid = ps.mission; // a shared link decides the mission
@@ -678,7 +703,7 @@
     LL.svg.addEventListener('keydown', onBoardKey);
     LL.svg.addEventListener('pointerdown', onDown); LL.svg.addEventListener('pointermove', onMove);
     LL.svg.addEventListener('pointerup', onUp);
-    LL.svg.addEventListener('pointercancel', function () { LL.pan = null; LL.wiring = null; LL.drag = null; drawSvg(); });
+    LL.svg.addEventListener('pointercancel', function () { LL.pan = null; LL.wiring = null; LL.drag = null; LL.armed = null; drawSvg(); });
     LL.listBox = h('div', { class: 'mlist' });
     LL.briefBox = h('div'); LL.lessonBox = h('div', { 'data-lesson-box': '1' }); LL.tutBox = h('div'); LL.palBox = h('div', { class: 'pal' });
     LL.statsBox = h('div'); LL.resBox = App.live(h('div'));
@@ -815,6 +840,7 @@
     var k = (e.key || '').toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { if (e.shiftKey) redo(); else undo(); e.preventDefault(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'y') { redo(); e.preventDefault(); return; }
+    if (e.key === 'Escape' && LL.armed) { LL.armed = null; drawSvg(); return; }
     if (e.key === 'Escape' && !LL.wiring && (LL.sel || multiIds().length)) { LL.sel = null; LL.multi = {}; drawSvg(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'c') { copySel(); e.preventDefault(); return; }
     if ((e.ctrlKey || e.metaKey) && k === 'v') { pasteClip(); e.preventDefault(); return; }
