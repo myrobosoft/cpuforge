@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.1 — Difficulty guard for robot and machine tasks / نگهبان سختی برای ربات و ماشین‌ها
+
+- **EN:** measured the size of the reference solutions of all robot tasks (AVR and ARM) and the six machine tasks. The nine line-following tracks share one reference program, so their difficulty is the track, not the code; machine references are 6 to 14 lines with no jump. One real outlier is recorded: R7b on ARM (109 lines after 48) because its reference is the compiled C example. A new test fails if any robot or machine reference jumps by more than 2.1x / 2.5x. No task was changed.
+- **FA:** اندازهٔ برنامهٔ مرجع همهٔ مأموریت‌های ربات (AVR و ARM) و شش مأموریت ماشین اندازه گرفته شد. نُه مسیر خط‌دنبال‌کن یک برنامهٔ مرجع مشترک دارند، پس سختی‌شان در خود مسیر است نه حجم کد؛ مرجع ماشین‌ها بین ۶ تا ۱۴ خط است و جهشی ندارد. یک استثنای واقعی ثبت شد: R7b روی ARM (۱۰۹ خط بعد از ۴۸) چون مرجعش مثال C کامپایل‌شده است. تست تازه شکست می‌خورد اگر مرجع ربات یا ماشین بیش از ۲٫۱ یا ۲٫۵ برابر جهش کند. هیچ مأموریتی عوض نشد.
+
 ## v2.66.0 — Select mode for touch screens / حالت انتخاب برای صفحهٔ لمسی
 
 - **EN:** the logic lab has a **☑ Select** button. While it is on, tapping a part adds it to (or removes it from) the group and dragging a finger over empty space draws a selection box, so group move, copy/paste and delete now work on phones too. Tap the button again to go back to normal (dragging empty space pans the board). Release workflow: if the signed-APK step fails (for example a wrong secret) the debug APK is still attached and a warning explains what happened.

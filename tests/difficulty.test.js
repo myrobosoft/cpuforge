@@ -26,3 +26,31 @@ test('every KNOWN exception is still a real exception (the list must not rot)', 
   const main = M.LOGIC.filter((m) => !m.optional);
   for (const id of Object.keys(KNOWN)) { const i = main.findIndex((m) => m.id === id); assert.ok(i > 0 && hand(id) / hand(main[i - 1].id) > 3.5, id + ' is no longer steep, delete it from KNOWN'); }
 });
+
+// Robot and machine tasks: the reference solutions (the smallest working program we ship) must not jump in size.
+test('difficulty: robot and machine references grow smoothly', () => {
+  const R = require('../src/robot.js'), Mc = require('../src/machines.js');
+  const lines = s => String(s || '').split('\n').filter(l => l.trim() && !/^\s*(;|@|\/\/)/.test(l)).length;
+  for (const kind of ['avr', 'arm']) {
+    let prev = 0;
+    for (const t of R.TASKS) {
+      const n = lines(R.refSrc(kind, t.id)), ref = R.refTicks(kind, t.id);
+      assert.ok(ref.ok, 'robot ' + kind + ' ' + t.id + ': the reference must finish the track');
+      assert.ok(n <= 120, 'robot ' + kind + ' ' + t.id + ' reference is ' + n + ' lines (max 120)');
+      // KNOWN exception: R7b's reference is the C example compiled to assembly (see HL_REF_TASKS in robot.js), so on ARM it
+      // counts 109 lines after 48 (2.3x) although the C a player writes is far shorter. Not measured with a real player yet.
+      const known = kind === 'arm' && t.id === 'R7b';
+      if (prev && !known) assert.ok(n / prev <= 2.1, 'robot ' + kind + ' ' + t.id + ': ' + n + ' lines after ' + prev + ' is a jump of more than 2.1x');
+      prev = n;
+    }
+  }
+  for (const key of ['avr', 'arm']) {
+    let prev = 0;
+    for (const t of Mc.TASKS) {
+      const n = lines(t.ref[key]);
+      assert.ok(n >= 3 && n <= 40, 'machine ' + key + ' ' + t.id + ' reference is ' + n + ' lines');
+      if (prev) assert.ok(n / prev <= 2.5, 'machine ' + key + ' ' + t.id + ': ' + n + ' lines after ' + prev + ' is a jump of more than 2.5x');
+      prev = n;
+    }
+  }
+});
