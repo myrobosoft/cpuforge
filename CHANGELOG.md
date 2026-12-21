@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.0 — Select mode for touch screens / حالت انتخاب برای صفحهٔ لمسی
+
+- **EN:** the logic lab has a **☑ Select** button. While it is on, tapping a part adds it to (or removes it from) the group and dragging a finger over empty space draws a selection box, so group move, copy/paste and delete now work on phones too. Tap the button again to go back to normal (dragging empty space pans the board). Release workflow: if the signed-APK step fails (for example a wrong secret) the debug APK is still attached and a warning explains what happened.
+- **FA:** در آزمایشگاه منطق دکمهٔ **☑ انتخاب** هست. تا وقتی روشن است، زدن روی هر قطعه آن را به گروه اضافه یا از آن حذف می‌کند و کشیدن انگشت روی فضای خالی کادر انتخاب می‌کشد؛ پس جابه‌جایی گروهی، کپی/paste و حذف روی گوشی هم کار می‌کند. برای برگشت دوباره دکمه را بزن (کشیدن فضای خالی دوباره تخته را جابه‌جا می‌کند). در ساخت ریلیز: اگر مرحلهٔ APK امضاشده شکست بخورد (مثلاً secret اشتباه)، APK دیباگ باز هم ضمیمه می‌شود و یک هشدار دلیلش را می‌گوید.
+
 ## v2.65.0 — Update awareness / آگاهی از نسخهٔ تازه
 
 - **EN:** when the web app downloads a new version in the background, a bar says so and offers *Reload now* / *Later* (your progress is kept; the bar never appears on the very first install). ⚙ → *Check for updates* asks GitHub for the latest release **only when you press it** (nothing runs in the background) and links to the download. The game now asks the browser for persistent storage once you have earned a star, so idle-site cleanup (Safari) is less likely to erase progress. Fixed: the settings popover could widen the whole page on phones.

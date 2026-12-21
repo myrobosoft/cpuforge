@@ -304,7 +304,7 @@
     if ((el = tg.closest('[data-wire]'))) { LL.sel = { kind: 'wire', id: el.getAttribute('data-wire') }; LL.multi = {}; drawSvg(); return; }
     if ((el = tg.closest('[data-node]'))) {
       var n = nodeById(el.getAttribute('data-node'));
-      if (e.shiftKey || e.ctrlKey || e.metaKey) { // add to / remove from the group
+      if (e.shiftKey || e.ctrlKey || e.metaKey || LL.selMode) { // add to / remove from the group (selection mode = the touch way)
         var ids = selectedNodeIds(), at = ids.indexOf(n.id);
         if (at >= 0) ids.splice(at, 1); else ids.push(n.id);
         setMulti(ids); if (!ids.length) LL.sel = null; drawSvg(); e.preventDefault(); return;
@@ -319,8 +319,8 @@
       LL.drag = { id: n.id, dx: p.x - n.x, dy: p.y - n.y, moved: false, sx: p.x, sy: p.y };
       LL.svg.setPointerCapture(e.pointerId); drawSvg(); e.preventDefault(); return;
     }
-    LL.sel = null; if (!(e.shiftKey || e.ctrlKey || e.metaKey)) LL.multi = {};
-    if (e.pointerType === 'mouse' && e.button === 0) { LL.marq = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; LL.svg.setPointerCapture(e.pointerId); drawSvg(); return; }
+    LL.sel = null; if (!(e.shiftKey || e.ctrlKey || e.metaKey || LL.selMode)) LL.multi = {};
+    if ((e.pointerType === 'mouse' && e.button === 0) || LL.selMode) { LL.marq = { x0: p.x, y0: p.y, x1: p.x, y1: p.y }; LL.svg.setPointerCapture(e.pointerId); drawSvg(); return; }
     drawSvg();
     var w = LL.svg.parentNode; // empty space: on touch screens a drag pans the zoomed board
     if (e.pointerType !== 'mouse' && w.scrollWidth > w.clientWidth + 2) {
@@ -391,7 +391,7 @@
       var mq = LL.marq; LL.marq = null;
       var x0 = Math.min(mq.x0, mq.x1), x1 = Math.max(mq.x0, mq.x1), y0 = Math.min(mq.y0, mq.y1), y1 = Math.max(mq.y0, mq.y1);
       if (x1 - x0 + y1 - y0 > 8) {
-        var keep = (e.shiftKey || e.ctrlKey || e.metaKey) ? selectedNodeIds() : [];
+        var keep = (e.shiftKey || e.ctrlKey || e.metaKey || LL.selMode) ? selectedNodeIds() : [];
         LL.circuit.nodes.forEach(function (n) { var d = dims(n); if (n.x < x1 && n.x + d.w > x0 && n.y < y1 && n.y + d.h > y0 && keep.indexOf(n.id) < 0) keep.push(n.id); });
         setMulti(keep); if (!keep.length) LL.sel = null;
       }
@@ -716,6 +716,10 @@
       h('div', { class: 'row', style: 'margin-top:8px' },
         LL.undoBtn = h('button', { class: 'ghost', 'data-undo': '1', title: 'Ctrl+Z', text: '↶ ' + t('undo'), onclick: undo }),
         LL.redoBtn = h('button', { class: 'ghost', 'data-redo': '1', title: 'Ctrl+Y', text: '↷ ' + t('redo'), onclick: redo }),
+        LL.selBtn = h('button', { class: 'ghost selmode', 'data-selmode': '1', 'aria-pressed': LL.selMode ? 'true' : 'false', title: t('selmode_hint'), text: '☑ ' + t('selmode'), onclick: function () {
+          LL.selMode = !LL.selMode; LL.selBtn.setAttribute('aria-pressed', LL.selMode ? 'true' : 'false'); LL.armed = null;
+          App.toast(t(LL.selMode ? 'selmode_on' : 'selmode_off')); drawSvg();
+        } }),
         h('button', { onclick: deleteSel, text: '🗑 ' + t('del') }),
         h('button', { onclick: pulse, text: '⏱ ' + t('pulse') }),
         h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? Missions.boardFor(curMission()) : Logic.create(); LL.sel = null; structural(); drawLive(); } }),

@@ -40,6 +40,9 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
       - name: Build signed release APK (optional)
         if: ${{ env.KS != '' }}
+        # a wrong signing secret must not cost the release its debug APK; the warning below says what happened
+        continue-on-error: true
+        id: signed
         working-directory: android-wrapper/android
         run: |
           echo "$KS" | base64 -d > "$RUNNER_TEMP/release.keystore"
@@ -48,6 +51,9 @@ jobs:
             -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
             -Pandroid.injected.signing.key.alias="${{ secrets.ANDROID_KEY_ALIAS }}" \
             -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+      - name: Warn if signing failed
+        if: ${{ steps.signed.outcome == 'failure' }}
+        run: echo "::warning::The signed release APK could not be built - check ANDROID_KEYSTORE_B64 / _PASSWORD / _ALIAS. The debug APK is still attached."
       - uses: actions/upload-artifact@v4
         with:
           name: cpu-forge-apk

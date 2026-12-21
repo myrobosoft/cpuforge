@@ -508,3 +508,6 @@ html.calm .port.cand { animation: none; }
 .updbar { position: fixed; z-index: 60; inset-inline: 8px; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel, #131a24); box-shadow: 0 6px 24px rgba(0,0,0,.45); font-size: .9rem; }
 .updbar .grow { flex: 1 1 200px; }
 @media (max-width: 760px) { .updbar { bottom: calc(66px + env(safe-area-inset-bottom)); } }
+
+/* selection mode toggle (touch multi-select) */
+button.selmode[aria-pressed="true"] { background: var(--accent, #4fc3f7); color: #05121a; border-color: transparent; font-weight: 700; }
