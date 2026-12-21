@@ -471,3 +471,25 @@ html[dir=rtl] .plio { justify-content: flex-end; }
   .plsim .row button, .plsim .row select { padding: 6px 10px; font-size: .85rem; }
   [data-pl-code] { min-height: 0; height: 9.5em; }
 }
+
+/* phone, fourth pass: touch targets and the CPU diagram */
+@media (max-width: 760px), (pointer: coarse) {
+  /* checkboxes were 13 px: bigger box, and the whole label row is the tap area */
+  input[type=checkbox] { width: 22px; height: 22px; flex: none; accent-color: var(--accent); }
+  label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+  /* collapsible headings (lessons, share, achievements ...) were 20-23 px high */
+  summary { min-height: 40px; display: flex; align-items: center; }
+  .tutorial.compact .tutall summary { min-height: 0; }
+  details.cfg > summary { min-height: 40px; }
+  [data-about-src] { min-height: 36px; display: inline-flex; align-items: center; padding: 0 10px; }
+  /* these two are kept compact on purpose (they keep the board high on the screen): grow only the tap area */
+  .brief .more, .tutorial.compact .tutall summary { position: relative; }
+  .brief .more::after, .tutorial.compact .tutall summary::after { content: ''; position: absolute; inset: -12px -10px; }
+  input[data-class-file] { min-height: 40px; }
+  /* the CPU diagram is drawn for 568 px: scaled to a phone its labels were 5-7 px, so it scrolls sideways at a readable size */
+  /* the instruction table: a checkbox per row, so the rows must be finger-sized */
+  .isa td { padding-top: 9px; padding-bottom: 9px; }
+  .isa .grp td { padding-top: 4px; padding-bottom: 4px; }
+  .dia-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; direction: ltr; }
+  .dia-scroll svg.dia { width: 600px; max-width: none; }
+}

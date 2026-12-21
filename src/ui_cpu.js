@@ -133,7 +133,7 @@
         h('button', { text: t('isa_all'), onclick: function () { setOps(CPU.ALL); } }),
         h('button', { text: t('isa_basic'), onclick: function () { setOps(CPU.PRESETS.nano4.ops); } }),
         h('button', { text: t('isa_none'), onclick: function () { setOps([]); } })), tbl));
-    CL.dStats = h('div'); CL.dMsgs = h('div'); CL.dWord = h('div'); CL.dCost = h('div'); CL.dDia = h('div');
+    CL.dStats = h('div'); CL.dMsgs = h('div'); CL.dWord = h('div'); CL.dCost = h('div'); CL.dDia = h('div', { class: 'dia-scroll' });
     var right = h('div', null,
       h('div', { class: 'panel', 'data-tour': 'cost' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('cost') }), h('button', { class: 'ghost', 'data-ds': '1', text: '📄 ' + t('datasheet'), onclick: function () { var htm = window.Datasheet.html(CL.cfg, App.lang), blob = new Blob([htm], { type: 'text/html' }), a = h('a', { href: URL.createObjectURL(blob), download: (CL.cfg.name || 'cpu').replace(/[^\w\-\u0600-\u06FF ]+/g, '').trim().replace(/ +/g, '-') + '-datasheet.html' }); document.body.appendChild(a); a.click(); a.remove(); } }), h('button', { class: 'ghost', text: '❓ ' + t('help'), onclick: function () { App.help.open('design'); } })), CL.dStats, CL.dMsgs, h('h4', { text: t('word_fmt') }), CL.dWord, CL.dCost),
       h('div', { class: 'panel' }, h('h3', { text: t('diagram') }), CL.dDia, h('p', { class: 'dim', style: 'font-size:.82rem', text: t('rm_fde') })));
@@ -508,7 +508,7 @@
     E.wv = App.wave.make();
     E.bRec = h('button', { 'data-wave-rec': '1', text: t('wv_record'), onclick: function () {
       if (!CL.asm || !CL.asm.ok) return; var tr = window.Wave.cpuTrace(CL.cfg, CL.asm, initFor(), 800); E.wv.show(tr); } });
-    E.stackBox = h('div', { class: 'mono dim', style: 'direction:ltr;font-size:.8rem' }); E.list = h('div', { class: 'listing' }); E.dia = h('div');
+    E.stackBox = h('div', { class: 'mono dim', style: 'direction:ltr;font-size:.8rem' }); E.list = h('div', { class: 'listing' }); E.dia = h('div', { class: 'dia-scroll' });
     E.list.addEventListener('click', function (e) {
       var d = e.target.closest('[data-addr]'); if (!d) return; var a = +d.getAttribute('data-addr');
       if (CL.bp[a]) delete CL.bp[a]; else CL.bp[a] = true; drawState();
