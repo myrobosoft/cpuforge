@@ -42,6 +42,12 @@
     unlock_all: { en: 'Open all missions', fa: 'باز کردن همهٔ مأموریت‌ها' },
     export: { en: 'Export', fa: 'خروجی' }, import: { en: 'Import', fa: 'ورودی' },
     reset_all: { en: 'Reset progress', fa: 'پاک‌کردن پیشرفت' },
+    upd_ready: { en: 'A new version was downloaded. Reload to use it (your progress is kept).', fa: 'نسخهٔ تازه دانلود شد. برای استفاده دوباره بارگذاری کن (پیشرفتت می‌ماند).' },
+    upd_reload: { en: 'Reload now', fa: 'همین الان' }, upd_later: { en: 'Later', fa: 'بعداً' },
+    upd_check: { en: 'Check for updates', fa: 'نسخهٔ تازه‌ای هست؟' }, upd_checking: { en: 'Checking…', fa: 'در حال بررسی…' },
+    upd_new: { en: 'A newer release is available: version', fa: 'نسخهٔ تازه‌تری منتشر شده:' }, upd_get: { en: 'Download it', fa: 'دریافت' },
+    upd_ok: { en: 'You have the latest release', fa: 'آخرین نسخهٔ منتشرشده را داری' }, upd_fail: { en: 'Could not check (offline?)', fa: 'بررسی نشد (آفلاینی؟)' },
+    upd_note: { en: 'Contacts github.com only when you press the button. On the web, updates load by themselves. On Android, install the new APK. Use Export (above) first to keep a copy of your progress.', fa: 'فقط وقتی دکمه را بزنی به github.com وصل می‌شود. در وب نسخهٔ تازه خودکار بارگذاری می‌شود. در اندروید باید APK تازه را نصب کنی. قبلش از «خروجی» (بالا) یک نسخهٔ پشتیبان از پیشرفتت بگیر.' },
     about: { en: 'About', fa: 'درباره' }, about_by: { en: 'Made by', fa: 'ساخته‌شده توسط' }, about_src: { en: 'Source code and issues', fa: 'کد منبع و گزارش مشکل' }, about_ver: { en: 'Version', fa: 'نسخه' },
     confirm_reset: { en: 'Delete ALL saved progress and designs?', fa: 'همهٔ پیشرفت و طراحی‌های ذخیره‌شده پاک شود؟' },
     imported: { en: 'Imported.', fa: 'بارگذاری شد.' }, bad_file: { en: 'That file is not a valid save.', fa: 'این فایل ذخیرهٔ معتبری نیست.' },
@@ -285,13 +291,23 @@
     if (raw) { try { App.save = App.sanitizeSave(JSON.parse(raw)); } catch (e) { App.save = blank(); } }
   }
   var timer = null;
+  App.flush = function () { // write now (before a reload)
+    clearTimeout(timer);
+    var s = JSON.stringify(App.save);
+    mem = s;
+    try { window.localStorage.setItem(KEY, s); } catch (e) { /* private mode etc. */ }
+  };
   App.persist = function () {
     clearTimeout(timer);
-    timer = setTimeout(function () {
-      var s = JSON.stringify(App.save);
-      mem = s;
-      try { window.localStorage.setItem(KEY, s); } catch (e) { /* private mode etc. */ }
-    }, 200);
+    timer = setTimeout(App.flush, 200);
+  };
+  // Ask the browser not to evict our storage (Safari drops idle site data after about 7 days). Once, and only when there is progress to protect.
+  App.askPersist = function () {
+    var s = App.save; if (s.persistAsked) return;
+    var has = ['logic', 'cpu'].some(function (k) { var o = s[k] || {}; return Object.keys(o).some(function (id) { return o[id] && o[id].stars > 0; }); });
+    if (!has) return;
+    s.persistAsked = true; App.persist();
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* not available */ }
   };
   App.importSave = function (text) {
     var o = JSON.parse(text);

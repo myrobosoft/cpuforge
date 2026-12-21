@@ -303,8 +303,47 @@
     if (I.version) kids.push(h('div', { class: 'dim', 'data-about-ver': '1', text: t('about_ver') + ' ' + I.version }));
     if (I.author) kids.push(h('div', { 'data-about-by': '1', text: t('about_by') + ' ' + I.author }));
     if (I.url) kids.push(h('a', { href: I.url, target: '_blank', rel: 'noopener noreferrer', 'data-about-src': '1', style: 'display:block;overflow-wrap:anywhere;color:var(--accent)', text: t('about_src') }));
+    if (I.url && I.version) {
+      var res = h('div', { 'data-upd-res': '1', 'aria-live': 'polite' }), btn = h('button', { class: 'ghost', 'data-upd-check': '1', text: '🔄 ' + t('upd_check'), onclick: function () { checkUpdate(I, res, btn); } });
+      kids.push(btn, res, h('div', { class: 'dim', style: 'font-size:.78rem;line-height:1.5', text: t('upd_note') }));
+    }
     return h('div', { class: 'about', 'data-about': '1', style: 'border-top:1px solid var(--line,#2a3342);padding:.5em 0 .6em;margin:.3em 0;font-size:.85rem;line-height:1.7;display:flex;flex-direction:column;gap:.15em' }, kids);
   }
+  // newer(a, b): is version a newer than b? ("2.64.0" vs "v2.61.1")
+  function vnewer(a, b) {
+    var x = String(a).replace(/^v/i, '').split('.'), y = String(b).replace(/^v/i, '').split('.');
+    for (var i = 0; i < 3; i++) { var d = (parseInt(x[i], 10) || 0) - (parseInt(y[i], 10) || 0); if (d) return d > 0; }
+    return false;
+  }
+  App.vnewer = vnewer;
+  // Manual only: nothing is sent anywhere until the button is pressed.
+  function checkUpdate(I, res, btn) {
+    var repo = /github\.com\/([^/]+\/[^/#?]+)/.exec(I.url); if (!repo) return;
+    res.textContent = t('upd_checking'); btn.disabled = true;
+    var done = function () { btn.disabled = false; };
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, to = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : 0;
+    fetch('https://api.github.com/repos/' + repo[1].replace(/\.git$/, '') + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) {
+        clearTimeout(to); done(); var tag = String((j && j.tag_name) || ''); if (!/\d/.test(tag)) throw new Error('no tag');
+        res.textContent = '';
+        if (vnewer(tag, I.version)) {
+          res.appendChild(document.createTextNode(t('upd_new') + ' ' + tag.replace(/^v/i, '') + ' · '));
+          res.appendChild(h('a', { href: I.url + '/releases/latest', target: '_blank', rel: 'noopener noreferrer', 'data-upd-link': '1', style: 'color:var(--accent)', text: t('upd_get') }));
+        } else res.textContent = '✓ ' + t('upd_ok') + ' (' + I.version + ')';
+      })
+      .catch(function () { clearTimeout(to); done(); res.textContent = t('upd_fail'); });
+  }
+  // "A new version was downloaded" bar (the service worker took over a page that was already open)
+  App.reloadNow = function () { if (App.flush) App.flush(); location.reload(); };
+  App.showUpdate = function () {
+    if (document.querySelector('[data-upd-bar]')) return;
+    var bar = h('div', { class: 'updbar', role: 'status', 'data-upd-bar': '1' },
+      h('span', { class: 'grow', text: '⬆ ' + t('upd_ready') }),
+      h('button', { class: 'primary', 'data-upd-reload': '1', text: t('upd_reload'), onclick: function () { App.reloadNow(); } }),
+      h('button', { class: 'ghost', 'data-upd-later': '1', text: t('upd_later'), onclick: function () { bar.remove(); } }));
+    document.body.appendChild(bar);
+  };
   // the chip mark of the installed app icon (assets/icon.svg); constant markup, no user data
   function logo() {
     var el = document.createElement('span'); el.className = 'logo'; el.setAttribute('aria-hidden', 'true');
@@ -312,7 +351,9 @@
     return el;
   }
   function render() {
-    stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); }, 0);
+    try { document.documentElement.classList.toggle('calm', !!App.save.calm); } catch (e) { /* no DOM */ }
+    stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); if (App.askPersist) App.askPersist(); }, 0);
+    if (window.__cfUpdate && App.showUpdate) App.showUpdate();
     if (App.help) App.help.close();
     if (App.logicLab) App.logicLab.unmount();
     if (App.cpuLab) App.cpuLab.unmount();

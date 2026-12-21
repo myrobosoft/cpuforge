@@ -36,7 +36,13 @@ ${src('style.css')}
 <noscript>This game needs JavaScript. / این بازی به جاوااسکریپت نیاز دارد.</noscript>
 ${scripts.map((f) => `<script>\n/* ---- ${f} ---- */\n${safe(srcOrDeep(f))}\n</script>`).join('\n')}
 <script>
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+// An update is "ready" when a NEW service worker takes over a page that already had one (the first install does not count).
+window.__cfWatchSW = function (sw) {
+  if (!sw || !sw.addEventListener) return;
+  var had = !!sw.controller;
+  sw.addEventListener('controllerchange', function () { if (!had) { had = true; return; } window.__cfUpdate = true; if (window.App && App.showUpdate) App.showUpdate(); });
+};
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { window.__cfWatchSW(navigator.serviceWorker); navigator.serviceWorker.register('sw.js').catch(function () {}); }
 </script>
 </body>
 </html>

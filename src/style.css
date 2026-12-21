@@ -367,6 +367,9 @@ details.cfg > summary { list-style: none; cursor: pointer; padding: 6px 10px; bo
 details.cfg > summary::-webkit-details-marker { display: none; }
 details.cfg[open] > summary { border-color: var(--accent); color: var(--accent); }
 .cfg-pop { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); z-index: 60; min-width: 220px; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px #0009; }
+/* a hard cap, not only a viewport-relative one: if the popover ever overflows, the phone widens its layout viewport and a 100vw cap stops clamping */
+.cfg-pop { max-width: 340px; white-space: normal; } /* .top-tools > * is nowrap and inherits into the popover */
+.cfg-pop .dim, .cfg-pop .about { overflow-wrap: anywhere; }
 .cfg-pop label { padding: 4px 2px; }
 .cfg-pop button { text-align: start; }
 .cfg-pop .danger { color: #ff8b8b; border-color: #5a2a2a; }
@@ -500,3 +503,8 @@ html[dir=rtl] .plio { justify-content: flex-end; }
 @keyframes portpulse { from { stroke-opacity: .45; } to { stroke-opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .port.cand { animation: none; } }
 html.calm .port.cand { animation: none; }
+
+/* "a new version was downloaded" bar: sits above the bottom world bar on phones */
+.updbar { position: fixed; z-index: 60; inset-inline: 8px; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 12px; background: var(--panel, #131a24); box-shadow: 0 6px 24px rgba(0,0,0,.45); font-size: .9rem; }
+.updbar .grow { flex: 1 1 200px; }
+@media (max-width: 760px) { .updbar { bottom: calc(66px + env(safe-area-inset-bottom)); } }

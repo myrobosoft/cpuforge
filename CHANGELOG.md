@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.65.0 — Update awareness / آگاهی از نسخهٔ تازه
+
+- **EN:** when the web app downloads a new version in the background, a bar says so and offers *Reload now* / *Later* (your progress is kept; the bar never appears on the very first install). ⚙ → *Check for updates* asks GitHub for the latest release **only when you press it** (nothing runs in the background) and links to the download. The game now asks the browser for persistent storage once you have earned a star, so idle-site cleanup (Safari) is less likely to erase progress. Fixed: the settings popover could widen the whole page on phones.
+- **FA:** وقتی وب‌اپ نسخهٔ تازه را در پس‌زمینه گرفت، نواری می‌گوید و «همین الان / بعداً» می‌دهد (پیشرفتت می‌ماند؛ در اولین نصب نشان داده نمی‌شود). ⚙ ← «بررسی نسخهٔ تازه» فقط وقتی دکمه را بزنی از GitHub آخرین ریلیز را می‌پرسد (چیزی در پس‌زمینه اجرا نمی‌شود) و لینک دانلود می‌دهد. بعد از گرفتن اولین ستاره، بازی از مرورگر «ذخیرهٔ ماندگار» می‌خواهد تا پاک‌سازی سایت‌های بی‌استفاده (Safari) پیشرفت را نبرد. رفع شد: منوی تنظیمات روی گوشی می‌توانست کل صفحه را پهن کند.
+
 ## v2.64.0 — tap-to-wire for phones
 
 On a phone the connection dots hide under the finger while dragging a wire. Now you can also **tap the output dot, then tap the target**: the picked dot glows, every input dot you can reach grows and pulses, and a tap on an input dot (or on the part itself, which uses its first free input) makes the wire. Tapping the same dot again, empty space or Esc cancels; a taken input is replaced like a dragged wire. Dragging works exactly as before. A new UI test builds a four-wire circuit with taps only, on an iPhone viewport with real touch taps.
