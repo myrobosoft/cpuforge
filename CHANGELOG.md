@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.5 — Full adder lesson names its signals / درس تمام‌جمع‌کننده نام سیگنال‌ها را می‌گوید
+
+- **EN:** fourth read-through (logic missions after L2). The full-adder lesson (L4) used Cin and later missions use Cout, but no lesson said what they stand for; it now says Cin is the carry coming in and Cout the carry handed to the next column, next to the sum bit S. A scan for lessons pointing at missions the player has not reached yet found none in the logic or CPU lists. Not read in detail: L5 to L9b, S-series beyond a skim, B3 onward. Text only; a read-through, not a test with real beginners.
+- **FA:** مرور چهارم (مأموریت‌های منطق بعد از L2). درس تمام‌جمع‌کننده (L4) از Cin استفاده می‌کرد و مأموریت‌های بعدی از Cout، ولی هیچ درسی نگفته بود این‌ها چیستند؛ حالا می‌گوید Cin رقم نقلی ورودی است و Cout رقمی که به ستون بعد می‌رسد، کنار بیت مجموع S. یک بررسی خودکار برای درس‌هایی که به مأموریتی اشاره کنند که بازیکن هنوز نرسیده، در فهرست منطق و CPU چیزی پیدا نکرد. با دقت نخوانده‌ام: L5 تا L9b، سری S جز مرور سریع، و B3 به بعد. فقط متن؛ مرور است، نه آزمایش با تازه‌کار واقعی.
+
 ## v2.66.4 — CPU lessons C4b and C9 explain their own words / درس‌های C4b و C9 اصطلاح‌هایشان را توضیح می‌دهند
 
 - **EN:** third read-through (C4 to C10). C4b used JC / JNC in the brief and never said what they do; the lesson now does (jump if the carry flag is 1 / 0). C9 used "immediate field" without a definition; it now says it is the part of an instruction that holds a number written inside it, with LDI R0, 5 as the example. C4, C5, C5b, C6, C7, C7b, C8 and C10 were read and needed no change. Text only. A read-through, not a test with real beginners.

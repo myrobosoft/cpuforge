@@ -249,10 +249,10 @@
 
   LESSONS.L4 = X(
     'The full adder', 'تمام‌جمع‌کننده',
-    ['To add numbers with several bits, each column must also add the <b>carry</b> that arrives from the column on its right. That makes three inputs: A, B and Cin.',
+    ['To add numbers with several bits, each column must also add the <b>carry</b> that arrives from the column on its right. That makes three inputs: A, B and Cin (<b>c</b>arry <b>in</b>). The two outputs are the sum bit S and Cout (carry <b>out</b>), the carry handed to the next column.',
       'A <b>full adder</b> is two half adders in a row plus an OR gate that merges their two carries.',
       'Chain eight full adders (each carry-out into the next carry-in) and you can add two 8-bit numbers. That chain is the adder inside your CPU’s ALU.'],
-    ['برای جمع عددهای چندبیتی، هر ستون باید <b>رقم نقلی</b> ستون سمت راست را هم جمع کند. پس سه ورودی داریم: A و B و Cin.',
+    ['برای جمع عددهای چندبیتی، هر ستون باید <b>رقم نقلی</b> ستون سمت راست را هم جمع کند. پس سه ورودی داریم: A و B و Cin (رقم نقلی ورودی، از carry in). دو خروجی هم داریم: بیت مجموع S و Cout (رقم نقلی خروجی)، همان رقمی که به ستون بعدی می‌رسد.',
       '<b>تمام‌جمع‌کننده</b> یعنی دو نیم‌جمع‌کننده پشت سر هم، به‌اضافهٔ یک گیت OR که دو رقم نقلی را یکی می‌کند.',
       'هشت تمام‌جمع‌کننده را زنجیر کن (خروجی نقلی هرکدام به ورودی نقلی بعدی) تا دو عدد ۸ بیتی را جمع کنی. این زنجیره همان جمع‌کنندهٔ داخل ALU پردازندهٔ توست.'],
     'Full adder = 2 half adders + OR. Chain them to add bigger numbers.', 'تمام‌جمع‌کننده = ۲ نیم‌جمع‌کننده + OR. زنجیرشان کن تا عددهای بزرگ‌تر را جمع کنی.',
