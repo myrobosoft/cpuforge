@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.3 — CPU lessons: define "port", no forward references / درس‌های CPU: تعریف «پورت»، بدون اشارهٔ پیش‌رو
+
+- **EN:** second read-through, this time the CPU lessons. C1 now says what a *port* is (IN takes the next value from the input port, OUT sends one to the output port) before the brief uses the word. The side mission C2c ("sum 1 to N") pointed at C3, which a player may not have reached yet; it now points at C2b, and its remark about the N(N+1)/2 formula no longer uses "MUL and shifts" before they are introduced. Text only. Still a read-through, not a test with real beginners; C4 to C10 were not read in detail.
+- **FA:** مرور دوم، این بار درس‌های CPU. در C1 حالا پیش از آنکه مأموریت کلمهٔ *پورت* را بیاورد، گفته می‌شود پورت چیست (IN مقدار بعدی را از پورت ورودی می‌گیرد و OUT یکی را به پورت خروجی می‌فرستد). مأموریت فرعی C2c («جمع ۱ تا N») به C3 اشاره می‌کرد که ممکن است بازیکن هنوز نرسیده باشد؛ حالا به C2b اشاره می‌کند و جملهٔ فرمول N(N+1)/2 دیگر پیش از معرفی از «MUL و شیفت» حرف نمی‌زند. فقط متن. هنوز مرور است نه آزمایش با تازه‌کار واقعی؛ C4 تا C10 را با دقت نخواندم.
+
 ## v2.66.2 — Plainer first missions / توضیح روشن‌تر برای مأموریت‌های اول
 
 - **EN:** read the first logic missions as a newcomer would. L1 now says "AND gate" instead of "a gate"; the NAND lesson (L1b) now defines NAND (an AND followed by a NOT) before using it; the "universal" note in L2 now says what universal means. Text only, no mission changed. This was a read-through, not a test with real beginners.

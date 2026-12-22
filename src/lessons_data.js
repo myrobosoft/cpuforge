@@ -451,10 +451,10 @@
   LESSONS.C1 = X(
     'What is a program?', 'برنامه چیست؟',
     ['An <b>instruction</b> is a number stored in ROM. A CPU repeats three steps forever: <b>fetch</b> (read the instruction at PC), <b>decode</b> (work out what it means, like your decoder from the logic lab), <b>execute</b> (do it, then move PC on).',
-      '<b>IN</b> and <b>OUT</b> connect the CPU to the outside world. <b>ADD</b> uses the ALU, the adder you built from gates. <b>Registers</b> (R0, R1…) hold the numbers being worked on.',
+      '<b>IN</b> and <b>OUT</b> connect the CPU to the outside world through <b>ports</b>: a port is a channel where values enter or leave the CPU. IN takes the next value from the input port, OUT sends one to the output port. <b>ADD</b> uses the ALU, the adder you built from gates. <b>Registers</b> (R0, R1…) hold the numbers being worked on.',
       'A program is just a list of instructions run one after another, ending with <b>HLT</b>. Watch the demo below: every row is one instruction.'],
     ['<b>دستور</b> یک عدد ذخیره‌شده در ROM است. CPU سه کار را برای همیشه تکرار می‌کند: <b>واکشی</b> (خواندن دستور محل PC)، <b>رمزگشایی</b> (فهمیدن معنایش، مثل همان دیکودری که در آزمایشگاه منطق ساختی)، <b>اجرا</b> (انجام دادن و جلو بردن PC).',
-      '<b>IN</b> و <b>OUT</b> CPU را به دنیای بیرون وصل می‌کنند. <b>ADD</b> از ALU استفاده می‌کند، همان جمع‌کننده‌ای که از گیت‌ها ساختی. <b>رجیسترها</b> (R0، R1، …) عددهایی را که روی آن‌ها کار می‌شود نگه می‌دارند.',
+      '<b>IN</b> و <b>OUT</b> CPU را از راه <b>پورت</b> به دنیای بیرون وصل می‌کنند: پورت مسیری است که مقدارها از آن وارد یا خارج CPU می‌شوند: IN مقدار بعدی را از پورت ورودی می‌گیرد و OUT یک مقدار را به پورت خروجی می‌فرستد. <b>ADD</b> از ALU استفاده می‌کند، همان جمع‌کننده‌ای که از گیت‌ها ساختی. <b>رجیسترها</b> (R0، R1، …) عددهایی را که روی آن‌ها کار می‌شود نگه می‌دارند.',
       'برنامه فقط فهرستی از دستورهاست که یکی‌یکی اجرا می‌شوند و با <b>HLT</b> تمام می‌شوند. نمایش پایین را ببین: هر ردیف یک دستور است.'],
     'Fetch → decode → execute, again and again, until HLT.', 'واکشی ← رمزگشایی ← اجرا، بارها، تا HLT.',
     'Which register-like part tells the CPU which instruction to fetch next?', 'کدام بخش به CPU می‌گوید دستور بعدی را از کجا واکشی کند؟',
@@ -485,8 +485,8 @@
 
   LESSONS.C2c = X(
     'The accumulator pattern', 'الگوی انباره',
-    ['A register that keeps a <b>running result</b> while a loop goes past the data is called an <b>accumulator</b>. Start it at a neutral value (0 for a sum), add something each round, print it at the end.', 'This is the same shape as the multiplication loop in C3, but simpler: the thing you add changes every round (N, N−1, … 1) instead of staying constant.', 'There is also a formula, N(N+1)/2, that gives the answer with no loop at all. A CPU without MUL or shifts cannot use it easily, which is why the loop is the practical choice here.'],
-    ['رجیستری که وقتی حلقه روی داده‌ها می‌گذرد <b>نتیجهٔ جاری</b> را نگه می‌دارد <b>انباره</b> نام دارد. آن را با مقدار خنثی شروع کن (برای جمع ۰)، هر دور چیزی به آن اضافه کن و آخر چاپش کن.', 'شکلش مثل حلقهٔ ضرب C3 است ولی ساده‌تر: چیزی که اضافه می‌شود هر دور عوض می‌شود (N و N−۱ و … ۱) و ثابت نیست.', 'فرمول N(N+1)/2 هم هست که بدون حلقه جواب می‌دهد. CPU بدون MUL و شیفت به‌راحتی از آن استفاده نمی‌کند و برای همین حلقه انتخاب عملی است.'],
+    ['A register that keeps a <b>running result</b> while a loop goes past the data is called an <b>accumulator</b>. Start it at a neutral value (0 for a sum), add something each round, print it at the end.', 'This is the same shape as the count-down loop you wrote in C2b, with one extra register that collects the total: the thing you add changes every round (N, N−1, … 1) instead of staying constant.', 'There is also a formula, N(N+1)/2, that gives the answer with no loop at all. It needs a multiplication and a division by 2, and your CPU may not have instructions for those, which is why the loop is the practical choice here.'],
+    ['رجیستری که وقتی حلقه روی داده‌ها می‌گذرد <b>نتیجهٔ جاری</b> را نگه می‌دارد <b>انباره</b> نام دارد. آن را با مقدار خنثی شروع کن (برای جمع ۰)، هر دور چیزی به آن اضافه کن و آخر چاپش کن.', 'شکلش مثل حلقهٔ شمارش معکوس C2b است، با یک رجیستر اضافه که مجموع را جمع می‌کند: چیزی که اضافه می‌شود هر دور عوض می‌شود (N و N−۱ و … ۱) و ثابت نیست.', 'فرمول N(N+1)/2 هم هست که بدون حلقه جواب می‌دهد. این فرمول ضرب و تقسیم بر ۲ می‌خواهد و ممکن است CPU تو دستوری برایشان نداشته باشد؛ برای همین حلقه انتخاب عملی است.'],
     'An accumulator starts at a neutral value and collects a result round by round.', 'انباره از مقدار خنثی شروع می‌کند و دور به دور نتیجه را جمع می‌کند.',
     'Which starting value is right for an accumulator that sums?', 'مقدار شروع درست برای انبارهٔ جمع کدام است؟',
     ['0', '1', 'N'], ['۰', '۱', 'N'], 0,
