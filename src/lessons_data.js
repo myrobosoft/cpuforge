@@ -520,8 +520,8 @@
 
   LESSONS.C4b = X(
     'Looking at single bits', 'نگاه‌کردن به تک‌تک بیت‌ها',
-    ['A number is just a row of bits, and a CPU can look at them one at a time. <b>SHR</b> shifts everything one place to the right and drops the lowest bit into the <b>carry flag</b>, where a conditional jump can see it.', 'Counting the 1 bits is called a <b>population count</b>. It is used in checksums, error-correcting codes, chess programs (the squares a piece attacks are stored as bits) and cryptography.', 'Eight bits means exactly eight rounds, so a second register counts rounds while the first one is being shifted away.'],
-    ['عدد فقط ردیفی از بیت‌هاست و CPU می‌تواند یکی‌یکی به آن‌ها نگاه کند. <b>SHR</b> همه‌چیز را یک جا به راست می‌برد و کم‌ارزش‌ترین بیت را در <b>پرچم نقلی</b> می‌اندازد، جایی که پرش شرطی می‌تواند آن را ببیند.', 'شمردن بیت‌های ۱ <b>شمارش جمعیت</b> (population count) نام دارد. در کد بررسی، کدهای تصحیح خطا، برنامه‌های شطرنج (خانه‌هایی که مهره می‌زند به‌صورت بیت ذخیره می‌شوند) و رمزنگاری استفاده می‌شود.', 'هشت بیت یعنی دقیقاً هشت دور، پس رجیستر دومی دورها را می‌شمارد در حالی که اولی کم‌کم کنار می‌رود.'],
+    ['A number is just a row of bits, and a CPU can look at them one at a time. <b>SHR</b> shifts everything one place to the right and drops the lowest bit into the <b>carry flag</b>, where a conditional jump can see it: <b>JC</b> jumps if the carry flag is 1, <b>JNC</b> jumps if it is 0.', 'Counting the 1 bits is called a <b>population count</b>. It is used in checksums, error-correcting codes, chess programs (the squares a piece attacks are stored as bits) and cryptography.', 'Eight bits means exactly eight rounds, so a second register counts rounds while the first one is being shifted away.'],
+    ['عدد فقط ردیفی از بیت‌هاست و CPU می‌تواند یکی‌یکی به آن‌ها نگاه کند. <b>SHR</b> همه‌چیز را یک جا به راست می‌برد و کم‌ارزش‌ترین بیت را در <b>پرچم نقلی</b> می‌اندازد، جایی که پرش شرطی می‌تواند آن را ببیند: <b>JC</b> اگر پرچم نقلی ۱ باشد می‌پرد و <b>JNC</b> اگر ۰ باشد.', 'شمردن بیت‌های ۱ <b>شمارش جمعیت</b> (population count) نام دارد. در کد بررسی، کدهای تصحیح خطا، برنامه‌های شطرنج (خانه‌هایی که مهره می‌زند به‌صورت بیت ذخیره می‌شوند) و رمزنگاری استفاده می‌شود.', 'هشت بیت یعنی دقیقاً هشت دور، پس رجیستر دومی دورها را می‌شمارد در حالی که اولی کم‌کم کنار می‌رود.'],
     'SHR puts the lowest bit in the carry flag, so a loop can test every bit.', 'SHR کم‌ارزش‌ترین بیت را در پرچم نقلی می‌گذارد و حلقه می‌تواند همهٔ بیت‌ها را بیازماید.',
     'After SHR R0, where is the bit that was shifted out?', 'بعد از SHR R0 بیتی که بیرون افتاد کجاست؟',
     ['In the carry flag', 'In R1', 'It is lost'], ['در پرچم نقلی', 'در R1', 'از بین می‌رود'], 0,
@@ -600,10 +600,10 @@
   LESSONS.C9 = X(
     'Engineering is choosing what to leave out', 'مهندسی یعنی انتخاب اینکه چه چیزی نباشد',
     ['Real chips have budgets for <b>area, memory and power</b>. Good engineering means giving the program exactly what it needs and nothing more.',
-      'Here RAM is limited to 8 words and the gate budget is 3000. Open the Design tab: RAM size, the immediate field (which sets ROM size = 2^bits) and unused instructions all cost gates. Trim them.',
+      'Here RAM is limited to 8 words and the gate budget is 3000. Open the Design tab: RAM size, the immediate field (the bits of an instruction that carry a number written right inside it, like the 5 in LDI R0, 5; it sets ROM size = 2^bits) and unused instructions all cost gates. Trim them.',
       'To reverse an array in place use <b>two pointers</b>, one at each end, swapping and moving towards each other until they meet.'],
     ['تراشه‌های واقعی برای <b>مساحت، حافظه و توان</b> بودجه دارند. مهندسی خوب یعنی به برنامه دقیقاً آنچه لازم دارد بدهی و بیشتر نه.',
-      'اینجا RAM حداکثر ۸ کلمه و بودجهٔ گیت ۳۰۰۰ است. تب طراحی را باز کن: اندازهٔ RAM، فیلد immediate (که اندازهٔ ROM = ۲ به توان بیت را تعیین می‌کند) و دستورهای بلااستفاده همه گیت می‌خورند. کمشان کن.',
+      'اینجا RAM حداکثر ۸ کلمه و بودجهٔ گیت ۳۰۰۰ است. تب طراحی را باز کن: اندازهٔ RAM، فیلد immediate (بیت‌هایی از دستور که عددی را مستقیم داخل خودش نگه می‌دارند، مثل ۵ در LDI R0, 5؛ که اندازهٔ ROM = ۲ به توان بیت را تعیین می‌کند) و دستورهای بلااستفاده همه گیت می‌خورند. کمشان کن.',
       'برای برعکس‌کردن آرایه در همان‌جا از <b>دو اشاره‌گر</b> استفاده کن، یکی در هر سر، و جابه‌جا کن و به هم نزدیک شو تا به هم برسند.'],
     'Every part costs gates. Give the program only what it needs.', 'هر قطعه گیت می‌خورد. فقط آنچه برنامه لازم دارد را بده.',
     'In the two-pointer reverse, when do you stop swapping?', 'در برعکس‌کردن با دو اشاره‌گر کِی از جابه‌جایی دست می‌کشی؟',

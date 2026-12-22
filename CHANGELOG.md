@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.4 — CPU lessons C4b and C9 explain their own words / درس‌های C4b و C9 اصطلاح‌هایشان را توضیح می‌دهند
+
+- **EN:** third read-through (C4 to C10). C4b used JC / JNC in the brief and never said what they do; the lesson now does (jump if the carry flag is 1 / 0). C9 used "immediate field" without a definition; it now says it is the part of an instruction that holds a number written inside it, with LDI R0, 5 as the example. C4, C5, C5b, C6, C7, C7b, C8 and C10 were read and needed no change. Text only. A read-through, not a test with real beginners.
+- **FA:** مرور سوم (C4 تا C10). C4b در مأموریت JC / JNC را آورده بود ولی هیچ‌جا نگفته بود چه می‌کنند؛ حالا درس می‌گوید (پرش اگر پرچم نقلی ۱ / ۰ باشد). C9 «فیلد immediate» را بی‌تعریف به کار برده بود؛ حالا می‌گوید بخشی از دستور است که عددی را داخل خودش نگه می‌دارد، با مثال LDI R0, 5. C4 و C5 و C5b و C6 و C7 و C7b و C8 و C10 خوانده شدند و تغییری لازم نداشتند. فقط متن. مرور است، نه آزمایش با تازه‌کار واقعی.
+
 ## v2.66.3 — CPU lessons: define "port", no forward references / درس‌های CPU: تعریف «پورت»، بدون اشارهٔ پیش‌رو
 
 - **EN:** second read-through, this time the CPU lessons. C1 now says what a *port* is (IN takes the next value from the input port, OUT sends one to the output port) before the brief uses the word. The side mission C2c ("sum 1 to N") pointed at C3, which a player may not have reached yet; it now points at C2b, and its remark about the N(N+1)/2 formula no longer uses "MUL and shifts" before they are introduced. Text only. Still a read-through, not a test with real beginners; C4 to C10 were not read in detail.
