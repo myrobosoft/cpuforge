@@ -39,8 +39,8 @@
       fn: function (i) { return [i[0] & i[1]]; },
       title: { en: 'Both switches', fa: 'هر دو کلید' },
       brief: {
-        en: 'Lamp Y must light only when BOTH switches A and B are on. Drop a gate, then drag from an output dot (right side) to an input dot (left side) to wire it.',
-        fa: 'لامپ Y فقط وقتی روشن شود که هر دو کلید A و B روشن باشند. یک گیت بگذار و از نقطهٔ خروجی (سمت راست) به نقطهٔ ورودی (سمت چپ) بکش تا سیم‌کشی شود.'
+        en: 'Lamp Y must light only when BOTH switches A and B are on. Drop an AND gate, then drag from an output dot (right side) to an input dot (left side) to wire it.',
+        fa: 'لامپ Y فقط وقتی روشن شود که هر دو کلید A و B روشن باشند. یک گیت AND بگذار و از نقطهٔ خروجی (سمت راست) به نقطهٔ ورودی (سمت چپ) بکش تا سیم‌کشی شود.'
       }
     },
     {
@@ -75,8 +75,8 @@
       fn: function (i) { return [i[0] ^ i[1]]; },
       title: { en: 'XOR from NAND only', fa: 'XOR فقط با NAND' },
       brief: {
-        en: 'Y is 1 when A and B differ. You may only use NAND gates — NAND is “universal”, every circuit can be built from it. Hint: four NANDs are enough.',
-        fa: 'Y وقتی ۱ است که A و B متفاوت باشند. فقط گیت NAND مجاز است؛ NAND «جامع» است و هر مداری را می‌توان با آن ساخت. راهنمایی: چهار NAND کافی است.'
+        en: 'Y is 1 when A and B differ. You may only use NAND gates — NAND is “universal”: every other gate, and so every circuit, can be built from it. Hint: four NANDs are enough.',
+        fa: 'Y وقتی ۱ است که A و B متفاوت باشند. فقط گیت NAND مجاز است؛ NAND «جامع» است، یعنی هر گیت دیگری و در نتیجه هر مداری را می‌شود فقط با آن ساخت. راهنمایی: چهار NAND کافی است.'
       }
     },
     {

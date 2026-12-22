@@ -166,10 +166,10 @@
 
   LESSONS.L1b = X(
     'Warm-up: NOT from NAND', 'گرم‌کن: ساختن NOT از NAND',
-    ['From this mission on you may only use <b>NAND</b> gates. That sounds limiting, but NAND is the building block of real chips.',
+    ['A <b>NAND</b> gate is an AND followed by a NOT: its output is 0 only when both inputs are 1, and 1 in every other case. From this mission on you may only use NAND gates. That sounds limiting, but NAND is the building block of real chips.',
       'The trick is to give both inputs of a NAND the <b>same</b> signal. NAND(x, x) is 1 unless x is 1, which is exactly NOT x.',
       'One NAND costs 4 transistors, so this circuit has a par of 4. Next you will use the same idea to build XOR.'],
-    ['از این مأموریت به بعد فقط می‌توانی از گیت <b>NAND</b> استفاده کنی. محدودکننده به نظر می‌رسد ولی NAND آجر ساختمانی تراشه‌های واقعی است.',
+    ['گیت <b>NAND</b> یعنی AND و بعد NOT: فقط وقتی ۰ می‌دهد که هر دو ورودی ۱ باشند و در بقیهٔ حالت‌ها ۱. از این مأموریت به بعد فقط می‌توانی از گیت NAND استفاده کنی. محدودکننده به نظر می‌رسد ولی NAND آجر ساختمانی تراشه‌های واقعی است.',
       'ترفند این است که به هر دو ورودی NAND <b>یک</b> سیگنال بدهی. NAND(x, x) همیشه ۱ است مگر x برابر ۱ باشد، یعنی دقیقاً NOT x.',
       'یک NAND ۴ ترانزیستور هزینه دارد، پس حد استاندارد این مدار ۴ است. در مأموریت بعد با همین ایده XOR می‌سازی.'],
     'NAND with both inputs tied together is a NOT gate.', 'NAND که هر دو ورودی‌اش به هم وصل باشد، یک گیت NOT است.',

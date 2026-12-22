@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.66.2 — Plainer first missions / توضیح روشن‌تر برای مأموریت‌های اول
+
+- **EN:** read the first logic missions as a newcomer would. L1 now says "AND gate" instead of "a gate"; the NAND lesson (L1b) now defines NAND (an AND followed by a NOT) before using it; the "universal" note in L2 now says what universal means. Text only, no mission changed. This was a read-through, not a test with real beginners.
+- **FA:** مأموریت‌های اول منطق را از دید یک تازه‌کار خواندم. در L1 حالا «گیت AND» نوشته شده نه «یک گیت»؛ درس NAND (L1b) پیش از استفاده، NAND را تعریف می‌کند (AND و بعد NOT)؛ و جملهٔ «جامع» در L2 معنایش را می‌گوید. فقط متن عوض شد و هیچ مأموریتی تغییر نکرد. این یک مرور بود، نه آزمایش با تازه‌کار واقعی.
+
 ## v2.66.1 — Difficulty guard for robot and machine tasks / نگهبان سختی برای ربات و ماشین‌ها
 
 - **EN:** measured the size of the reference solutions of all robot tasks (AVR and ARM) and the six machine tasks. The nine line-following tracks share one reference program, so their difficulty is the track, not the code; machine references are 6 to 14 lines with no jump. One real outlier is recorded: R7b on ARM (109 lines after 48) because its reference is the compiled C example. A new test fails if any robot or machine reference jumps by more than 2.1x / 2.5x. No task was changed.

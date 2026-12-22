@@ -1,6 +1,6 @@
 {
   "name": "cpu-forge",
-  "version": "2.66.1",
+  "version": "2.66.2",
   "private": true,
   "description": "Educational game: logic gates -> your own CPU -> assembly. Single-file, offline.",
   "scripts": {
