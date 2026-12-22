@@ -8,7 +8,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   for (const k in bad) {
     const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } }); const p = await ctx.newPage(); const pe = [];
     p.on('pageerror', e => pe.push(e.message.slice(0, 80)));
-    await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(250);
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(250);
     await p.evaluate(o => window.App.importSave(JSON.stringify(o)), bad[k]); await p.waitForTimeout(700);
     await p.reload(); await p.waitForTimeout(600);
     const n = await p.evaluate(() => document.querySelectorAll('button').length), pwn = await p.evaluate(() => window.__pwn || 0);

@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const q0 = () => p.locator('[data-pl-q]').first().getAttribute('data-pl-q');
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=plc'); await p.waitForSelector('[data-pl-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=plc'); await p.waitForSelector('[data-pl-code]');
   must(await p.locator('[data-pl-task] option').count() === await p.evaluate(() => window.Plc.TASKS.length), 'every mission is listed (including the ✦ side missions)');
   await p.fill('[data-pl-code]', 'Q0 = I0 &\n'); await p.click('[data-pl-asm]'); must(await p.locator('[data-pl-err]').count() === 1, 'compile error shown');
   await p.fill('[data-pl-code]', 'Q0 = (I0 | Q0) & !I1\n'); await p.click('[data-pl-asm]'); must(await p.locator('[data-pl-err]').count() === 0, 'compiles');

@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1300, height: 1200 } }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p.waitForSelector('.chgrid'); await p.click('[data-ct-packs]'); await p.waitForSelector('[data-pk-sample]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=contest'); await p.waitForSelector('.chgrid'); await p.click('[data-ct-packs]'); await p.waitForSelector('[data-pk-sample]');
   must(await p.locator('[data-pk-pick]').count() === 0, 'no problems to export at first');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-pk-sample]')]); const file = path.join(os.tmpdir(), 'pack_' + Date.now() + '.json'); await dl.saveAs(file);
   const txt = fs.readFileSync(file, 'utf8'); must(JSON.parse(txt).problems.length === 3, 'sample pack has 3 problems');

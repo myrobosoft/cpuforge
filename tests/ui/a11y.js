@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 900 } }); const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.App.save.unlockAll = true; });
   // 1. the announcer speaks when a mission is won (fa and en)
   for (const lang of ['fa', 'en']) {

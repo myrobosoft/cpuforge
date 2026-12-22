@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 1100 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('.mlist');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('.mlist');
   await p.click('.mlist .mitem >> nth=0'); await p.waitForSelector('[data-synth]');
   await p.click('[data-sy-open]'); await p.click('[data-sy-preset="maj"]');
   const ex = (await p.locator('[data-sy-expr]').textContent()).replace(/\s+/g, ' ');

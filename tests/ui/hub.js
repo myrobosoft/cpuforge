@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForSelector('[data-continue]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForSelector('[data-continue]');
   must(await p.locator('[data-continue]').getAttribute('data-continue') === 'logic:T0', 'new player is sent to the tutorial');
   must(/شروع بازی/.test(await p.locator('[data-continue]').innerText()), 'first label is "start"');
   must(!/در برنامه/.test(await p.innerText('body')), 'no era is marked "planned" any more');

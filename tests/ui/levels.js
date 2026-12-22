@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(400);
   await p.evaluate(() => window.App.setTab('contest')); await p.waitForTimeout(300);
   const lv = await p.$$eval('[data-lv]', els => els.map(e => e.closest('[data-ct]').getAttribute('data-ct') + '=' + e.textContent));
   const want = { P2: '●○○', P3: '●○○', P5: '●○○', P4: '●●○', P1: '●●○', P6: '●●●', A1: '●○○', A2: '●●○', A3: '●●○', A4: '●●●', A5: '●●●' };

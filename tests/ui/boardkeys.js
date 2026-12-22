@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 900 } }); const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.App.lang = 'en'; window.App.setTab('logic'); }); await p.waitForTimeout(200);
   await p.evaluate(() => { const b = [...document.querySelectorAll('.mitem')].find(x => /🧪/.test(x.textContent)); b && b.click(); }); await p.waitForTimeout(200);
   const addBtn = async re => p.evaluate(src => { const r = new RegExp(src); const x = [...document.querySelectorAll('.pal button')].find(y => r.test(y.textContent.trim())); if (x) { x.click(); return true; } return false; }, re);

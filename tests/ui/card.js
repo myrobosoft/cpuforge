@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); const errs = []; const must = (c, m) => { if (!c) errs.push(m); };
   p.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { App.save.logic = { L1: { stars: 2 }, L2: { stars: 1 } }; App.persist(); });
   await p.waitForTimeout(700); await p.reload(); await p.waitForTimeout(400);
   must(await p.locator('[data-card]').count() === 0, 'no card until asked');

@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await p.waitForSelector('[data-mc-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await p.waitForSelector('[data-mc-code]');
   await p.evaluate(() => { window.App.lang = 'en'; window.App.save.lang = 'en'; window.App.setTab('mach'); }); await p.waitForSelector('[data-mc-code]');
   const opts = await p.$$eval('[data-mc-lang] option', o => o.map(x => x.value)); must(opts.join() === 'asm,c,py', 'language options: ' + opts);
   await p.selectOption('[data-mc-lang]', 'py'); await p.waitForSelector('[data-mc-cex]');
@@ -55,7 +55,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.evaluate(() => { window.App.lang = 'fa'; }); await p.selectOption('[data-mc-lang]', 'py'); await p.waitForSelector('[data-mc-cex]');
   must(/پایتون/.test(await p.locator('[data-mc-lang]').evaluate(e => e.parentElement.textContent)), 'Persian label for Python');
   const q = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); q.on('pageerror', e => errs.push('phone ' + String(e)));
-  await q.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await q.waitForSelector('[data-mc-code]'); await q.selectOption('[data-mc-lang]', 'py'); await q.waitForSelector('[data-mc-cex]'); await q.click('[data-mc-cex]'); await q.click('[data-mc-asm]');
+  await q.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await q.waitForSelector('[data-mc-code]'); await q.selectOption('[data-mc-lang]', 'py'); await q.waitForSelector('[data-mc-cex]'); await q.click('[data-mc-cex]'); await q.click('[data-mc-asm]');
   must(!(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no horizontal scroll on a phone');
   console.log(errs.length ? errs.join('\n') : 'py ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
 })();

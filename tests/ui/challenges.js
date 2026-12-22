@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept());
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=chal'); await p.waitForSelector('.chgrid');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=chal'); await p.waitForSelector('.chgrid');
   must(await p.locator('.mitem').count() === C.LIST.length, 'challenge list');
   for (const ch of C.LIST) {
     await p.click(`.mitem[data-ch="${ch.id}"]`);
@@ -30,7 +30,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   must((await p.locator('.mitem .st:has-text("✓")').count()) === C.LIST.length, 'all solved marks persist');
   // phone: no horizontal overflow
   const m = await (await b.newContext({ ...devices['iPhone 13'] })).newPage();
-  await m.goto('file://' + ROOT + '/dist/index.html?tab=chal'); await m.waitForSelector('.chgrid');
+  await m.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=chal'); await m.waitForSelector('.chgrid');
   for (const id of ['X1', 'X3', 'X5']) { await m.click(`.mitem[data-ch="${id}"]`); const o = await m.evaluate(() => document.documentElement.scrollWidth - innerWidth); must(o <= 1, 'phone overflow ' + id + ' ' + o); }
   await m.screenshot({ path: require('os').tmpdir() + '/chal_mobile.png' });
   await p.click('.mitem[data-ch="X3"]'); await p.screenshot({ path: require('os').tmpdir() + '/chal.png' });

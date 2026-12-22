@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 900 } }), errs = [];
   p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('.mlist');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('.mlist');
   const state = () => p.evaluate(() => { const o = {}; document.querySelectorAll('.mlist .mitem').forEach((e) => { const t = e.textContent; const m = /(?:✦ )?([A-Z][0-9]+[a-z]?) ·/.exec(t); if (m) o[m[1]] = { lock: e.classList.contains('lock'), side: t.indexOf('✦') === 0 }; }); return o; });
   let s = await state();
   const must = (c, m) => { if (!c) errs.push(m); };
@@ -27,7 +27,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   must(nx2.tab === 'cpu' && nx2.id === 'C3', 'next CPU step after C2 is C3 (got ' + JSON.stringify(nx2) + ')');
   // ---- CPU list: side missions marked, locked until their parent is solved, main path not blocked by them
   await p.evaluate(() => { App.save.cpu = { C1: { stars: 3 }, C2: { stars: 3 } }; App.save.cpuSub = 'program'; App.persist(); });
-  await p.waitForTimeout(600); await p.goto('file://' + ROOT + '/dist/index.html?tab=cpu'); await p.waitForSelector('.mlist');
+  await p.waitForTimeout(600); await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=cpu'); await p.waitForSelector('.mlist');
   const cs = await p.evaluate(() => { const o = {}; document.querySelectorAll('.mlist .mitem').forEach((e) => { const m = /(?:✦ )?(C[0-9]+[a-z]?) ·/.exec(e.textContent); if (m) o[m[1]] = { lock: e.classList.contains('lock'), side: e.textContent.indexOf('✦') === 0 }; }); return o; });
   must(cs.C2b && cs.C2b.side && !cs.C2b.lock, 'C2b is a marked side mission and open after C2'); must(cs.C2c && !cs.C2c.lock, 'C2c open after C2');
   must(cs.C3 && !cs.C3.lock, 'C3 opens without the side missions'); must(cs.C4b && cs.C4b.lock && cs.C7b && cs.C7b.lock, 'later side missions stay locked');

@@ -6,7 +6,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const b = await chromium.launch(), errs = [], must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 1400 } }), p = await ctx.newPage();
   p.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   await p.evaluate(() => {
     App.save.tourSeen = { logic: true, cpu: true }; App.save.logic = { T0: { stars: 1 } };
     App.save.circuits.sandbox = { seq: 20, nodes: [

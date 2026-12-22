@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const ticks = async () => +await p.locator('[data-rb-ticks]').getAttribute('data-rb-ticks');
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=robot'); await p.waitForSelector('[data-rb-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=robot'); await p.waitForSelector('[data-rb-code]');
   must(await p.locator('[data-rb-task] option').count() === await p.evaluate(() => window.Robot.TASKS.length), 'every track is listed');
   await p.fill('[data-rb-code]', 'foo\n'); await p.click('[data-rb-asm]'); must(await p.locator('[data-rb-err]').count() === 1, 'assembly error shown');
   const ref = await p.evaluate(() => window.Robot.REF.avr); await p.fill('[data-rb-code]', ref); await p.click('[data-rb-asm]');

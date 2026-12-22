@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1400, height: 1000 } }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=cpu'); await p.waitForSelector('[data-tour]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=cpu'); await p.waitForSelector('[data-tour]');
   await p.evaluate(() => { document.querySelectorAll('.subtabs button')[1].click(); }); await p.waitForSelector('[data-wave-rec]');
   await p.fill('textarea', '  LDI R0, 3\n  LDI R1, 0\nl:\n  ADD R1, R0\n  DEC R0\n  JNZ l\n  OUT R1\n  HLT\n'); await p.waitForTimeout(500);
   await p.click('[data-wave-rec]'); await p.waitForTimeout(200);

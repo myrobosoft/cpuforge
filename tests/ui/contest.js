@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept());
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p.waitForSelector('.chgrid');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=contest'); await p.waitForSelector('.chgrid');
   must(await p.locator('.mitem').count() === K.PROBLEMS.length + require('../../src/asmtrack.js').PROBLEMS.length + 1, 'list has problems + archive');
   for (const pr of K.PROBLEMS) {
     await p.click(`.mitem[data-ct="${pr.id}"]`);

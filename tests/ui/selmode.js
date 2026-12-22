@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'] }); const p = await ctx.newPage(); const errs = []; const must = (c, m) => { if (!c) errs.push(m); };
   p.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   await p.evaluate(() => {
     App.save.tourSeen = { logic: true, cpu: true }; App.save.updBannerSeen = true;
     App.save.circuits.sandbox = { seq: 20, nodes: [

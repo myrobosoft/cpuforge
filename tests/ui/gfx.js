@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('dialog', d => d.accept());
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=gfx'); await p.waitForSelector('.chgrid');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=gfx'); await p.waitForSelector('.chgrid');
   must(await p.locator('.mitem').count() === G.MISSIONS.length, 'mission list');
   for (const m of G.MISSIONS) {
     await p.click(`.mitem[data-gf="${m.id}"]`);
@@ -20,6 +20,6 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.waitForTimeout(400); await p.reload(); await p.waitForSelector('.chgrid');
   must((await p.locator('.mitem[data-gf="G1"] .st').textContent()).includes('★★★'), 'stars persist');
   const mp = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); mp.on('pageerror', e => errs.push('mobile ' + e));
-  await mp.goto('file://' + ROOT + '/dist/index.html?tab=gfx'); await mp.waitForSelector('.chgrid'); must(await mp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'no overflow on phone');
+  await mp.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=gfx'); await mp.waitForSelector('.chgrid'); must(await mp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'no overflow on phone');
   await b.close(); if (errs.length) { console.log(errs.join('\n')); process.exit(1); } console.log('GFX UI OK');
 })();

@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; const must = (c, m) => { if (!c) errs.push(m); };
   p.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   await p.evaluate(() => { App.save.tourSeen = { logic: true, cpu: true }; App.save.logic = { T0: { stars: 1 }, L1: { stars: 2 }, L1b: { stars: 1 } }; App.persist(); App.setTab('logic'); });
   await p.waitForSelector('.mlist .mitem'); await p.waitForTimeout(300);
   const cls = id => p.evaluate((id) => { const e = [...document.querySelectorAll('.mlist .mitem')].find(x => x.textContent.indexOf(id + ' ·') >= 0); return e ? e.className : null; }, id);

@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=plc'); await p.waitForSelector('[data-pl-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=plc'); await p.waitForSelector('[data-pl-code]');
   await p.selectOption('[data-pl-lang]', 'st'); await p.waitForSelector('[data-pl-code]');
   must((await p.inputValue('[data-pl-code]')).startsWith('(*'), 'ST stub comment');
   await p.fill('[data-pl-code]', 'Q0 := I0 AND;\n'); await p.click('[data-pl-asm]'); must(await p.locator('[data-pl-err]').count() === 1, 'ST error shown');

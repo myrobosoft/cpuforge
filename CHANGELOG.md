@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.67.0 — English is the default language / زبان پیش‌فرض انگلیسی است
+
+- **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
+- **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
+
 ## v2.66.5 — Full adder lesson names its signals / درس تمام‌جمع‌کننده نام سیگنال‌ها را می‌گوید
 
 - **EN:** fourth read-through (logic missions after L2). The full-adder lesson (L4) used Cin and later missions use Cout, but no lesson said what they stand for; it now says Cin is the carry coming in and Cout the carry handed to the next column, next to the sum bit S. A scan for lessons pointing at missions the player has not reached yet found none in the logic or CPU lists. Not read in detail: L5 to L9b, S-series beyond a skim, B3 onward. Text only; a read-through, not a test with real beginners.

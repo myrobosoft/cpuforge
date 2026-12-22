@@ -7,7 +7,7 @@ const FAKE = () => { window.__osc = 0; window.__vib = 0; class Gain { constructo
 (async () => {
   const b = await chromium.launch(), errs = [];
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  async function fresh(opts) { const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, opts || {})); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.addInitScript(FAKE); await p.goto('file://' + ROOT + '/dist/index.html?tab=plc'); await p.waitForSelector('[data-pl-code]'); return p; }
+  async function fresh(opts) { const ctx = await b.newContext(Object.assign({ viewport: { width: 1280, height: 900 } }, opts || {})); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.addInitScript(FAKE); await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=plc'); await p.waitForSelector('[data-pl-code]'); return p; }
   let p = await fresh();
   // a real judge: P1 in Structured Text, 3 stars -> burst, sound, vibration
   await p.selectOption('[data-pl-lang]', 'st'); await p.waitForSelector('[data-pl-code]');

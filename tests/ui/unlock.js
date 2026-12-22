@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(400);
   async function state() { await p.evaluate(() => window.App.setTab('logic')); await p.waitForTimeout(250); return p.$$eval('.mitem', els => els.map(e => [e.querySelector('span').textContent.split(' ')[0], e.classList.contains('lock')])); }
   // fresh player: only the first missions are open
   let s = Object.fromEntries(await state()); if (s.L4 !== true) errs.push('L4 must be locked for a fresh player: ' + JSON.stringify(s));

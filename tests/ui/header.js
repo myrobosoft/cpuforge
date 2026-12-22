@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   for (const mode of ['desktop', 'phone']) {
     const ctx = await b.newContext(mode === 'phone' ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 800 } });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(mode + ' pageerror ' + e.message));
-    await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
     await p.evaluate(() => { App.save.tourSeen = { logic: true, cpu: true }; App.persist(); App.setTab('logic'); }); await p.waitForTimeout(300);
     const geo = await p.evaluate(() => {
       const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, l: b.left, r: b.right, b: b.bottom, w: b.width }; };

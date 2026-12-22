@@ -1,7 +1,7 @@
 /* ui_core.js — shared UI helpers: i18n, storage, DOM builder. Exposes window.App. */
 (function () {
   'use strict';
-  var App = window.App = { lang: 'fa', tab: 'roadmap', listeners: [] };
+  var App = window.App = { lang: 'en', tab: 'roadmap', listeners: [] };
 
   // ------------------------------------------------------------- strings
   var STR = {
@@ -267,7 +267,7 @@
 
   // ------------------------------------------------------------- storage
   var KEY = 'cpuforge.v1', mem = null;
-  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, lang: 'fa', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
+  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
   App.save = blank();
   // A hand-edited or half-written save must never brick the game: every key keeps the TYPE of its default
   // (plain object stays a plain object, string a string, ...). Anything else falls back to the default.
@@ -321,7 +321,9 @@
   };
   App.resetSave = function () { App.save = blank(); App.persist(); };
   load();
-  App.lang = App.save.lang === 'en' ? 'en' : 'fa';
+  // Default language is English; a saved choice wins; ?lang=fa or ?lang=en picks the language for that visit (handy for sharing a Persian link).
+  App.lang = App.save.lang === 'fa' ? 'fa' : 'en';
+  try { var qm = /[?&]lang=(fa|en)\b/.exec(location.search); if (qm) App.lang = qm[1]; } catch (e) { /* no location */ }
 
   // ------------------------------------------------------------- DOM helpers
   App.esc = function (s) {

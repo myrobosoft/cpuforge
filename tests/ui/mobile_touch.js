@@ -7,7 +7,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const drag = async (a, c) => { await touch('touchStart', a.x, a.y); for (let i = 1; i <= 8; i++) await touch('touchMove', a.x + (c.x - a.x) * i / 8, a.y + (c.y - a.y) * i / 8); await touch('touchEnd'); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('svg.cv');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('svg.cv');
   await p.evaluate(() => { App.save.seen = true; });
   await p.locator('.mitem').nth(2).click();                       // L1
   await p.locator('.lesson > summary').click().catch(() => {});   // collapse lesson if open

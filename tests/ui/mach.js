@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await p.waitForSelector('[data-mc-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await p.waitForSelector('[data-mc-code]');
   must(await p.locator('[data-mc-task] option').count() === 6, 'six missions');
   must(await p.locator('[data-mc-cmp] tr').count() >= 3, 'comparison table has rows');
   const avr = '  in r16, PINB\n  clr r17\nloop:\n  tst r16\n  breq done\n  add r17, r16\n  dec r16\n  rjmp loop\ndone:\n  out PORTB, r17\n  sleep\n';

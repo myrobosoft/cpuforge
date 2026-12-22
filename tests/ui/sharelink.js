@@ -7,14 +7,14 @@ const { REF, build } = require(ROOT + '/tests/ref_logic.js');
   const fresh = async (hash, seed) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
     p.on('pageerror', e => errs.push('pageerror ' + e.message));
-    await p.goto('file://' + ROOT + '/dist/index.html'); if (seed) { await p.evaluate(seed); await p.reload(); }
-    await p.goto('file://' + ROOT + '/dist/index.html' + hash); await p.waitForTimeout(700); return p;
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); if (seed) { await p.evaluate(seed); await p.reload(); }
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa' + hash); await p.waitForTimeout(700); return p;
   };
   // 1. sender: copy link
   const { c } = build('L2', REF.L2);
   const sctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const sp = await sctx.newPage();
   sp.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await sp.goto('file://' + ROOT + '/dist/index.html');
+  await sp.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   await sp.evaluate((c) => { App.save.tourSeen = { logic: true, cpu: true }; App.save.unlockAll = true; App.save.circuits.L2 = c; App.save.lastLogic = 'L2'; App.persist(); App.setTab('logic'); }, c);
   await sp.waitForSelector('.sharebox'); await sp.click('.sharebox summary'); await sp.click('[data-cc-link]');
   const link = await sp.inputValue('[data-code]'); must(/#c=CFC1\./.test(link), 'link has #c=CFC1.: ' + link.slice(0, 60));
@@ -31,7 +31,7 @@ const { REF, build } = require(ROOT + '/tests/ref_logic.js');
   // 2b. the same link opened as a brand-new page load (not a hash change)
   const bctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); await bctx.addInitScript(seed);
   const bp = await bctx.newPage(); bp.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await bp.goto('file://' + ROOT + '/dist/index.html' + hash); await bp.waitForTimeout(700);
+  await bp.goto('file://' + ROOT + '/dist/index.html?lang=fa' + hash); await bp.waitForTimeout(700);
   must(await bp.evaluate(() => App.tab + ':' + App.save.lastLogic) === 'logic:L2', 'a fresh page load with the link opens L2');
   // 3. receiver WITHOUT the mission unlocked -> message, stays on the hub, no crash
   const lp = await fresh(hash, null);

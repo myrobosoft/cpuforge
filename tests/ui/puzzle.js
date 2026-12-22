@@ -4,7 +4,7 @@ const { REF, build } = require(ROOT + '/tests/ref_logic.js');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 1000 } }); const errs = []; const must = (c, m) => { if (!c) errs.push(m); };
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('dialog', d => d.accept());
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { App.save.tourSeen = { logic: true, cpu: true }; App.save.lastLogic = null; App.save.logic = { T0: { stars: 1 } }; App.persist(); App.setTab('logic'); });
   await p.waitForSelector('[data-puzzle]'); await p.evaluate(() => { document.querySelector('[data-puzzle]').open = true; });
   must(await p.locator('[data-pz-grid] th').count() === 3, 'table header shows the input and output names');

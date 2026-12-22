@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 900 } });
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(400);
   async function openHelp() { await p.click('button:has-text("?"), [data-help], button[aria-label="Help"], button[aria-label="راهنما"]').catch(async () => { await p.evaluate(() => window.App.help.open()); }); }
   // context: machines tab (AVR by default) opens the AVR reference
   await p.evaluate(() => { window.App.save.unlockAll = true; window.App.setTab('mach'); }); await p.waitForTimeout(300);

@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 1000 } }); const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message)); p.on('dialog', d => d.accept());
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.App.lang = 'en'; window.App.save.unlockAll = true; window.App.setTab('chip8'); }); await p.waitForTimeout(300);
   const open = async kind => p.evaluate(k => { const d = document.querySelector('[data-sprite-panel=' + k + ']'); d.open = true; return !!d; }, kind);
   if (!(await open('chip8'))) errs.push('no chip8 sprite panel');

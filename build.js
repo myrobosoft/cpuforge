@@ -15,7 +15,7 @@ const srcOrDeep = (f) => (f === 'deep.js' ? 'window.DeepData = ' + JSON.stringif
 const PKG = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'));
 const INFO = { name: 'CPU Forge', version: PKG.version, author: PKG.author || '', url: PKG.homepage || '' };
 const html = `<!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

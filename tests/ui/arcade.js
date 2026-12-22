@@ -6,7 +6,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const st = async () => { const e = p.locator('.ar-stats'); return { f: +await e.getAttribute('data-ar-frame'), s: +await e.getAttribute('data-ar-score'), x: +await e.getAttribute('data-ar-px'), y: +await e.getAttribute('data-ar-py'), d: await e.getAttribute('data-ar-done') }; };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=arcade'); await p.waitForSelector('[data-ar-canvas]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=arcade'); await p.waitForSelector('[data-ar-canvas]');
   let s = await st(); must(s.f === 0 && s.x === 1 && s.y === 1, 'initial state ' + JSON.stringify(s));
   await p.click('[data-ar-dir="right"]'); s = await st(); must(s.f === 1 && s.x === 2 && s.s === 10, 'one frame right ' + JSON.stringify(s));
   await p.click('[data-ar-dir="right"]'); await p.click('[data-ar-dir="down"]'); s = await st(); must(s.f === 3, 'three frames');
@@ -50,7 +50,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.fill('[data-ac-code="A3"]', await p.evaluate(() => Arcade.PROGRAM)); await p.click('[data-ac-check="A3"]'); must(await p.locator('[data-ac-fixed]').count() === 1, 'A3 fixed');
   // mobile layout: no horizontal overflow
   const mp = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); mp.on('pageerror', e => errs.push('mobile ' + e));
-  await mp.goto('file://' + ROOT + '/dist/index.html?tab=arcade'); await mp.waitForSelector('[data-ar-canvas]');
+  await mp.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=arcade'); await mp.waitForSelector('[data-ar-canvas]');
   must(await mp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), 'no horizontal overflow on phone');
   await b.close(); if (errs.length) { console.log(errs.join('\n')); process.exit(1); } console.log('ARCADE UI OK');
 })();

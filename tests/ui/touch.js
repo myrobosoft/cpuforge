@@ -9,10 +9,10 @@ const TABS = ['roadmap', 'logic', 'cpu', 'mach', 'plc', 'robot', 'chal', 'contes
   for (const [name, dev] of [['iphone13', devices['iPhone 13']], ['360x640', { viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) {
     const ctx = await b.newContext(dev), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(String(e)));
-    await p.goto('file://' + ROOT + '/dist/index.html?tab=roadmap');
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=roadmap');
     await p.evaluate(() => localStorage.setItem('cpuforge.v1', JSON.stringify({ lang: 'fa', unlockAll: true, tourSeen: { logic: 1, cpu: 1, plc: 1, robot: 1, mach: 1, chal: 1, contest: 1, console: 1, chip8: 1, cluster: 1, computer: 1 } })));
     for (const tab of TABS) {
-      await p.goto('file://' + ROOT + '/dist/index.html?tab=' + tab); await p.waitForTimeout(500);
+      await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=' + tab); await p.waitForTimeout(500);
       const r = await p.evaluate(() => {
         const rows = [], sums = [];
         document.querySelectorAll('input[type=checkbox]').forEach(c => { if (c.offsetParent === null) return; const r = c.getBoundingClientRect(), l = c.closest('label, td'); rows.push([Math.round(r.width), l ? Math.round(l.getBoundingClientRect().height) : 0]); });
@@ -23,7 +23,7 @@ const TABS = ['roadmap', 'logic', 'cpu', 'mach', 'plc', 'robot', 'chal', 'contes
       must(r.boxes.every(x => x[0] >= 20 && x[1] >= 36), name + ' ' + tab + ': checkboxes >= 20 px in a >= 36 px row ' + JSON.stringify(r.boxes.filter(x => !(x[0] >= 20 && x[1] >= 36)).slice(0, 3)));
       must(r.sums.every(h => h >= 36), name + ' ' + tab + ': collapsible headings >= 36 px ' + JSON.stringify(r.sums.filter(h => h < 36)));
     }
-    await p.goto('file://' + ROOT + '/dist/index.html?tab=cpu'); await p.waitForTimeout(600);
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=cpu'); await p.waitForTimeout(600);
     const d = await p.evaluate(() => { const s = document.querySelector('svg.dia'); if (!s) return null; const sc = s.getBoundingClientRect().width / s.viewBox.baseVal.width; const fs = [...s.querySelectorAll('text')].map(t => parseFloat(getComputedStyle(t).fontSize) * sc); return { min: Math.min(...fs), scrolls: s.parentElement.scrollWidth > s.parentElement.clientWidth, dir: getComputedStyle(s.parentElement).direction, left: s.parentElement.scrollLeft }; });
     must(d && d.min >= 8.5, name + ': CPU diagram text >= 8.5 px (is ' + (d && d.min.toFixed(1)) + ')');
     must(d && d.scrolls && d.dir === 'ltr' && d.left === 0, name + ': the diagram scrolls sideways and starts at its left edge');

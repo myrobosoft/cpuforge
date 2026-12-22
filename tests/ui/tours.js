@@ -10,9 +10,9 @@ const TOURS = { plc: 'plc', robot: 'robot', mach: 'mach', chal: 'chal', contest:
     const ctx = await b.newContext({ viewport: { width: 1300, height: 1000 } }), p = await ctx.newPage();
     p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
     // seed the save once (an init script that re-seeds on every load can race with the page's own save)
-    await p.goto('file://' + ROOT + '/dist/index.html?tab=plc'); await p.evaluate(l => localStorage.setItem('cpuforge.v1', JSON.stringify({ lang: l, unlockAll: true })), lang);
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=plc'); await p.evaluate(l => localStorage.setItem('cpuforge.v1', JSON.stringify({ lang: l, unlockAll: true })), lang);
     for (const tab of Object.keys(TOURS)) {
-      await p.goto('file://' + ROOT + '/dist/index.html?tab=' + tab); await p.waitForTimeout(500);
+      await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=' + tab); await p.waitForTimeout(500);
       must(await p.locator('[data-tour-banner] button.primary').count() === 1, lang + ' ' + tab + ': first-visit banner with a tour button');
       await p.click('[data-tour-banner] button.primary'); await p.waitForTimeout(400);
       let n = 0, seen = 0, shown = 0;
@@ -25,7 +25,7 @@ const TOURS = { plc: 'plc', robot: 'robot', mach: 'mach', chal: 'chal', contest:
       must(shown === seen, lang + ' ' + tab + ': every step found its target (showed ' + shown + ' of ' + seen + ')');
       must(seen >= 4, lang + ' ' + tab + ': at least 4 steps (' + seen + ')');
       await p.waitForTimeout(350); // the save is debounced (200 ms); a real player is never this fast
-      await p.goto('file://' + ROOT + '/dist/index.html?tab=' + tab); await p.waitForTimeout(400);
+      await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=' + tab); await p.waitForTimeout(400);
       must(await p.locator('[data-tour-banner]').count() === 0, lang + ' ' + tab + ': banner gone after the tour');
     }
     await ctx.close();
@@ -33,7 +33,7 @@ const TOURS = { plc: 'plc', robot: 'robot', mach: 'mach', chal: 'chal', contest:
   // "No thanks" is remembered too, and the help can start any tour again
   const c2 = await b.newContext({ viewport: { width: 1300, height: 1000 } }), q = await c2.newPage();
   q.on('pageerror', e => errs.push(String(e)));
-  await q.goto('file://' + ROOT + '/dist/index.html?tab=plc'); await q.waitForTimeout(400);
+  await q.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=plc'); await q.waitForTimeout(400);
   await q.click('[data-tour-banner] button.ghost'); await q.waitForTimeout(200);
   await q.reload(); await q.waitForTimeout(400); must(await q.locator('[data-tour-banner]').count() === 0, 'No thanks is remembered');
   await q.click('[data-help]'); await q.waitForTimeout(300);

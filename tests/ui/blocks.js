@@ -8,7 +8,7 @@ const { REF, build } = require('../ref_logic.js');
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept(d.type() === 'prompt' ? 'FA' : undefined));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const circ = build('L4', REF.L4).c;
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('svg.cv');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('svg.cv');
   await p.evaluate((c) => { App.save.unlockAll = true; App.save.circuits.L4 = c; App.save.lastLogic = 'L4'; App.persist(); }, circ);
   await p.waitForTimeout(400); await p.reload(); await p.waitForSelector('svg.cv');
   await p.locator('[data-pack]').click();

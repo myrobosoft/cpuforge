@@ -6,7 +6,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const attr = (sel, a) => p.locator(sel).getAttribute(a);
   const choose = async (key, v) => { await p.selectOption('[data-cm-sel="' + key + '"]', String(v)); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=computer'); await p.waitForSelector('[data-cm-task]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=computer'); await p.waitForSelector('[data-cm-task]');
   // no interpreter yet: the software check fails with a pointer to the Console tab
   must(await p.locator('[data-cm-check="soft:0"]').count() === 1, 'no interpreter → software check fails');
   // give the player the reference interpreter (as if written in the Console tab)

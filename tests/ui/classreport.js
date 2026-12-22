@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true }); const errs = []; const must = (c, m) => { if (!c) errs.push(m); };
   p.on('pageerror', e => errs.push('pageerror ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   const mk = (id, evs) => ({ format: 'cpu-forge-research', version: 1, id, start: '2026-12-01', events: evs });
   const j = (t, m, s) => ({ t, k: 'judge', tab: 'logic', m, s, p: 0 });
   const files = [

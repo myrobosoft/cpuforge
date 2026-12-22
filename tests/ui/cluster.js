@@ -6,7 +6,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const attr = (sel, a) => p.locator(sel).getAttribute(a);
   const fillAll = async (srcs) => { for (let i = 0; i < srcs.length; i++) await p.fill('[data-cl-src="' + i + '"]', srcs[i]); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=cluster'); await p.waitForSelector('[data-cl-task]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=cluster'); await p.waitForSelector('[data-cl-task]');
   must(await p.locator('[data-cl-src]').count() === 2, 'C1 has two cores');
   // empty cores: the machine deadlocks, not hangs
   await p.click('[data-cl-play]'); await p.waitForTimeout(500); must(await attr('[data-cl-status]', 'data-cl-status') === 'deadlock', 'starter programs deadlock and are reported');

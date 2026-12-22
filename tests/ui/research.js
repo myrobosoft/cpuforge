@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ acceptDownloads: true, viewport: { width: 1200, height: 900 } }); const p = await ctx.newPage();
   p.on('pageerror', e => errs.push('pageerror ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text()); });
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(400);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(400);
   // off by default: playing records nothing
   await p.evaluate(() => { window.App.save.unlockAll = true; window.App.setTab('logic'); window.App.setTab('roadmap'); }); await p.waitForTimeout(300);
   if (await p.evaluate(() => !!window.App.save.research)) errs.push('research must be off by default');

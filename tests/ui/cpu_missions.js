@@ -19,7 +19,7 @@ const SP = require('os').tmpdir();
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('CONSOLE ' + m.text()); });
   page.on('dialog', (d) => d.accept());
-  await page.goto('file://' + ROOT + '/dist/index.html');
+  await page.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   await page.waitForSelector('.era');
   await page.evaluate(() => { App.save.unlockAll = true; App.save.tourSeen = { logic: true, cpu: true }; App.persist(); });
   let bad = 0;

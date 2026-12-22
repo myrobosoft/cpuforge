@@ -29,3 +29,9 @@ node tests/ui/robot.js   # one browser test (needs Playwright + Chromium)
 4. To fix the page of an old tag: Actions → "Release (web file)" → Run workflow → type the tag.
 
 ۱. نسخه را در `package.json` بالا ببر، بخش `### vX.Y.Z` را به `README.md` اضافه کن و `CHANGELOG.md` را با دستور بالا بساز. ۲. تست بگیر و روی `main` push کن. ۳. اول مطمئن شو `git log --oneline -1` همان کامیت مورد نظر است، بعد تگ را بزن و push کن. ۴. برای اصلاح صفحهٔ ریلیز یک تگ قدیمی، از Actions همان workflow را دستی با نام تگ اجرا کن.
+
+## UI tests and language / تست‌های رابط و زبان
+The game starts in English; the UI tests were written against the Persian text, so they open it as `dist/index.html?lang=fa` (`?tab=…` can follow: `?lang=fa&tab=logic`). A new UI test should do the same unless it is about English.
+
+بازی با انگلیسی شروع می‌شود؛ تست‌های رابط برای متن فارسی نوشته شده‌اند و بازی را با `dist/index.html?lang=fa` باز می‌کنند (بعدش می‌شود `?lang=fa&tab=logic` نوشت). تست رابط تازه هم باید همین کار را بکند، مگر دربارهٔ انگلیسی باشد.
+

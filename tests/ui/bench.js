@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 1300 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('.mlist'); await p.click('.mlist .mitem >> nth=0'); await p.waitForSelector('[data-bench]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('.mlist'); await p.click('.mlist .mitem >> nth=0'); await p.waitForSelector('[data-bench]');
   // build a XOR on the board via the synthesizer panel, then test it from the free bench
   await p.click('[data-sy-open]'); await p.click('[data-sy-preset="xor"]'); await p.click('[data-sy-build]'); await p.waitForTimeout(300);
   await p.click('[data-bn-open]'); await p.click('[data-bn-gen]'); const gen = await p.inputValue('[data-bn-script]'); must(/A=1 B=1\s+expect F=0/.test(gen), 'generated script from circuit: ' + gen);

@@ -11,7 +11,7 @@ const SP = require('os').tmpdir();
   const errors = [];
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
   page.on('dialog', (d) => d.accept());
-  await page.goto('file://' + ROOT + '/dist/index.html?tab=logic');
+  await page.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic');
   await page.waitForSelector('svg.cv');
   await page.click('.top-tools details.cfg > summary'); await page.click('.top-tools label input'); // open all missions
   const center = async (s) => { const b = await page.locator(s).first().boundingBox(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };

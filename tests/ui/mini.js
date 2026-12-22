@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1200 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('dialog', d => d.accept()); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=contest'); await p.waitForSelector('.chgrid');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=contest'); await p.waitForSelector('.chgrid');
   await p.click('.mitem[data-ct="P3"]'); await p.selectOption('[data-ct-lang]', 'mini'); await p.waitForTimeout(150);
   await p.fill('[data-ct-code]', 'a = in(); b = ; out(a);'); await p.click('[data-ct-submit]');
   must(await p.locator('[data-ct-minierr] li').count() === 1, 'syntax error shown with a message'); must(/1/.test(await p.locator('[data-ct-minierr] li').textContent()), 'error has a line number');

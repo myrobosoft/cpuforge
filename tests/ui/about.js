@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
   for (const [name, ctxOpt] of [['desktop', { viewport: { width: 1200, height: 800 } }], ['phone', { ...devices['iPhone 13'] }]]) {
     const ctx = await b.newContext(ctxOpt), p = await ctx.newPage();
     p.on('pageerror', e => errs.push('pageerror ' + String(e).slice(0, 120)));
-    await p.goto('file://' + require('path').resolve(__dirname, '../../dist/index.html')); await p.waitForTimeout(300);
+    await p.goto('file://' + require('path').resolve(__dirname, '../../dist/index.html?lang=fa')); await p.waitForTimeout(300);
     await p.click('[data-cfg] summary'); await p.waitForSelector('[data-about]');
     must((await p.textContent('[data-about-by]')).includes(pkg.author), name + ': creator name shown');
     must((await p.textContent('[data-about-ver]')).includes(pkg.version), name + ': version shown');

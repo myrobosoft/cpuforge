@@ -365,7 +365,7 @@
     var fileIn = h('input', { type: 'file', accept: '.json,application/json', style: 'display:none', onchange: function (e) {
       var f = e.target.files[0]; if (!f) return;
       var rd = new FileReader();
-      rd.onload = function () { try { App.importSave(String(rd.result)); App.lang = App.save.lang === 'en' ? 'en' : 'fa'; App.toast(t('imported')); render(); } catch (er) { App.toast(t('bad_file')); } };
+      rd.onload = function () { try { App.importSave(String(rd.result)); App.lang = App.save.lang === 'fa' ? 'fa' : 'en'; App.toast(t('imported')); render(); } catch (er) { App.toast(t('bad_file')); } };
       rd.readAsText(f);
     } });
     var wk = App.worldOf(App.tab);
@@ -393,7 +393,7 @@
             h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
             aboutBlock(),
-            h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'fa'; App.tab = 'roadmap'; render(); } } })))));
+            h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'en'; App.tab = 'roadmap'; render(); } } })))));
     var main = h('main');
     root.appendChild(header); root.appendChild(main);
     if (App.tab === 'roadmap') roadmap(main);

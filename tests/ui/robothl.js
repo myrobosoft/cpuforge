@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const b = await chromium.launch(), errs = [], must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=robot'); await p.waitForSelector('[data-rb-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=robot'); await p.waitForSelector('[data-rb-code]');
   await p.evaluate(() => { window.App.lang = 'en'; window.App.save.lang = 'en'; window.App.setTab('robot'); }); await p.waitForSelector('[data-rb-code]');
   must(await p.locator('[data-rb-lang] option').count() === 3, 'three languages');
   must(await p.locator('[data-rb-ex]').count() === 0, 'no example button in assembly mode (the reference is the old behaviour)');
@@ -48,7 +48,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.evaluate(() => { window.App.lang = 'fa'; window.App.setTab('robot'); }); await p.waitForSelector('[data-rb-lang]');
   must(/زبان/.test(await p.locator('label:has([data-rb-lang])').innerText()), 'Persian language label');
   const q = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); q.on('pageerror', e => errs.push('phone ' + e));
-  await q.goto('file://' + ROOT + '/dist/index.html?tab=robot'); await q.waitForSelector('[data-rb-lang]'); await q.selectOption('[data-rb-lang]', 'py'); await q.waitForSelector('[data-rb-ex]');
+  await q.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=robot'); await q.waitForSelector('[data-rb-lang]'); await q.selectOption('[data-rb-lang]', 'py'); await q.waitForSelector('[data-rb-ex]');
   must(!(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no horizontal scroll on a phone');
   console.log(errs.length ? errs.join('\n') : 'robothl ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
 })();

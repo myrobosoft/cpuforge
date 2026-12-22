@@ -7,7 +7,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   p.on('pageerror', e => errs.push(String(e)));
   const tabs = ['logic', 'cpu', 'mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer'];
   for (const lang of ['fa', 'en']) {
-    await p.goto('file://' + ROOT + '/dist/index.html'); await p.evaluate(l => { window.App.lang = l; window.App.save.lang = l; }, lang);
+    await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.evaluate(l => { window.App.lang = l; window.App.save.lang = l; }, lang);
     for (const tab of tabs) {
       await p.evaluate(t => window.App.setTab(t), tab); await p.waitForTimeout(250);
       const r = await p.evaluate(() => {

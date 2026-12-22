@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1400, height: 950 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e)));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic'); await p.waitForSelector('svg.cv');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic'); await p.waitForSelector('svg.cv');
   const step = () => p.getAttribute('.tutorial', 'data-tut');
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   must(await step() === '0', 'starts at step 0, got ' + await step());

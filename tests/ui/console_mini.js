@@ -2,7 +2,7 @@
 const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require(require.resolve('playwright', { paths: [ROOT] }));
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => App.setTab('console')); await p.waitForTimeout(300);
   const ok = async (c, m) => { if (!(await p.evaluate(c))) errs.push('FAIL ' + m); };
   // switch to Mini

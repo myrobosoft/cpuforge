@@ -5,7 +5,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const frames = async () => +await p.locator('[data-cn-frames]').getAttribute('data-cn-frames');
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=console'); await p.waitForSelector('[data-cn-interp]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=console'); await p.waitForSelector('[data-cn-interp]');
   await p.click('[data-cn-step]'); must(await p.locator('[data-cn-msg]').count() === 1, 'the stub interpreter produces no frame: a hint is shown');
   await p.click('[data-cn-ref]'); await p.click('[data-cn-step]'); must(await frames() === 1, 'reference interpreter produces a frame');
   await p.click('[data-cn-run]'); await p.waitForTimeout(700); await p.click('[data-cn-run]'); must(await frames() > 4, 'power on keeps producing frames');

@@ -14,7 +14,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
       body: JSON.stringify({ tag_name: mode === 'newer' ? 'v99.0.0' : 'v' + current }) });
   });
   let current = '0.0.0';
-  await p.goto('file://' + ROOT + '/dist/index.html');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa');
   current = await p.evaluate(() => APP_INFO.version);
   must(hits === 0, 'no network call before the button is pressed (' + hits + ')');
   must(await p.evaluate(() => App.vnewer('2.10.0', '2.9.9') && !App.vnewer('2.9.9', '2.10.0') && !App.vnewer('2.64.0', '2.64.0') && App.vnewer('v3.0.0', '2.99.9')), 'version compare');

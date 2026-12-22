@@ -3,7 +3,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.goto('file://' + ROOT + '/dist/index.html'); await p.waitForTimeout(300);
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa'); await p.waitForTimeout(300);
   await p.evaluate(() => { window.App.lang = 'en'; window.App.save.unlockAll = true; window.App.setTab('chip8'); }); await p.waitForTimeout(300);
   await p.selectOption('[data-c8-rom]', 'tetris'); await p.waitForTimeout(300);
   const ipf = await p.inputValue('[data-c8-ipf]'); if (ipf !== '100') errs.push('choosing Tetris should set the speed to 100, got ' + ipf);

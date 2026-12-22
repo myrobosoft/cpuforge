@@ -3,7 +3,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1400, height: 950 } }), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=logic');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=logic');
   await p.waitForSelector('svg.cv');
   await p.click('.top-tools details.cfg > summary'); await p.click('.top-tools label input');
   const must = async (c, msg) => { if (!c) { errs.push('FAIL ' + msg); } };

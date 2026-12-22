@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage(), errs = [];
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await p.waitForSelector('[data-mc-code]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await p.waitForSelector('[data-mc-code]');
   must(await p.locator('[data-mc-lang]').count() === 1, 'AVR shows the language switch');
   must((await p.inputValue('[data-mc-code]')).includes('PORTB') && !(await p.inputValue('[data-mc-code]')).includes('void main'), 'assembly skeleton first');
   await p.selectOption('[data-mc-lang]', 'c'); await p.waitForSelector('[data-mc-cex]');

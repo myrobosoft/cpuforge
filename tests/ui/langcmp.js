@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const b = await chromium.launch(), errs = [], must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const p = await (await b.newContext({ viewport: { width: 1300, height: 1000 } })).newPage();
   p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
-  await p.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await p.waitForSelector('[data-lc-table]');
+  await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await p.waitForSelector('[data-lc-table]');
   await p.evaluate(() => { window.App.lang = 'en'; window.App.save.lang = 'en'; window.App.setTab('mach'); }); await p.waitForSelector('[data-lc-table]');
   const rows = async () => p.$$eval('[data-lc-row]', r => r.map(x => ({ id: x.dataset.lcRow, ok: x.dataset.lcOk, t: x.innerText.replace(/\s+/g, ' ') })));
   let r = await rows(); must(r.map(x => x.id).join() === 'asm,c,py' && r.every(x => x.ok === '1'), 'three correct reference rows: ' + JSON.stringify(r));
@@ -32,7 +32,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.evaluate(() => { window.App.lang = 'fa'; window.App.setTab('mach'); }); await p.waitForSelector('[data-lc-table]');
   must(/مقایسهٔ اسمبلی/.test(await p.locator('[data-lc]').evaluate(e => e.parentElement.textContent)), 'Persian title');
   const q = await (await b.newContext({ ...devices['iPhone 13'] })).newPage(); q.on('pageerror', e => errs.push('phone ' + String(e)));
-  await q.goto('file://' + ROOT + '/dist/index.html?tab=mach'); await q.waitForSelector('[data-lc-table]');
+  await q.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=mach'); await q.waitForSelector('[data-lc-table]');
   must(!(await q.evaluate(() => document.documentElement.scrollWidth > innerWidth)), 'no horizontal scroll on a phone');
   console.log(errs.length ? errs.join('\n') : 'langcmp ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
 })();
