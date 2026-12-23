@@ -553,7 +553,7 @@
     ],
     robot: [
       ['[data-rb-task]', 'Pick a track. Each one needs a smarter program than the last.', 'یک مسیر انتخاب کن. هر مسیر برنامهٔ هوشمندتری از قبلی می‌خواهد.'],
-      ['[data-rb-arch]', 'Choose the chip and the language: assembly, C or Python. They all end up as the same machine code.', 'تراشه و زبان را انتخاب کن: اسمبلی، C یا پایتون. همه در پایان به همان کد ماشین می‌رسند.'],
+      ['[data-rb-arch]', 'Choose the chip and the language: assembly, Arduino-style C or MicroPython. They all end up as the same machine code.', 'تراشه و زبان را انتخاب کن: اسمبلی، C به سبک آردوینو یا MicroPython. همه در پایان به همان کد ماشین می‌رسند.'],
       ['[data-rb-code]', 'Your program reads the line sensors and drives the two motors. In C or Python the “Example program” button loads a simple line follower.', 'برنامهٔ تو حسگرهای خط را می‌خواند و دو موتور را می‌راند. در C و پایتون دکمهٔ «برنامهٔ نمونه» یک دنبال‌کنندهٔ ساده می‌گذارد.'],
       ['[data-rb-asm]', 'Assemble & reset builds your program and puts the robot back at the start.', '«اسمبل و ریست» برنامه‌ات را می‌سازد و ربات را به شروع برمی‌گرداند.'],
       ['[data-rb-canvas]', 'The track. The dark line is what the sensors read; the robot is drawn with its sensors.', 'پیست. خط تیره همان چیزی است که حسگرها می‌خوانند؛ ربات با حسگرهایش کشیده شده است.'],

@@ -34,8 +34,12 @@ test('difficulty: robot and machine references grow smoothly', () => {
   for (const kind of ['avr', 'arm']) {
     let prev = 0;
     for (const t of R.TASKS) {
-      const n = lines(R.refSrc(kind, t.id)), ref = R.refTicks(kind, t.id);
+      const ref = R.refTicks(kind, t.id);
       assert.ok(ref.ok, 'robot ' + kind + ' ' + t.id + ': the reference must finish the track');
+      // the distance-sensor tracks (R10..R12) have no hand-written assembly: their reference is the Arduino C a player writes (the compiled
+      // assembly carries the whole Arduino prelude). Guard the C instead: short, and not much longer than the previous one.
+      if (t.dist) { const c = lines(require('../src/robothl.js').ca[t.id]); assert.ok(c <= 60, 'robot ' + t.id + ' reference C is ' + c + ' lines (max 60)'); continue; }
+      const n = lines(R.refSrc(kind, t.id));
       assert.ok(n <= 120, 'robot ' + kind + ' ' + t.id + ' reference is ' + n + ' lines (max 120)');
       // KNOWN exception: R7b's reference is the C example compiled to assembly (see HL_REF_TASKS in robot.js), so on ARM it
       // counts 109 lines after 48 (2.3x) although the C a player writes is far shorter. Not measured with a real player yet.

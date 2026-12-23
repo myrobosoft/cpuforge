@@ -61,7 +61,7 @@ test('R6: 75 % duty is over the limit, 50 % passes; a 25 % crawl finishes but mi
   assert.strictEqual(j.stage, 'run'); assert.strictEqual(j.stars[2], false);
 });
 test('robot side missions: the generic reference solves each new track on both chips and in the mirror; a program that ignores the line fails', () => {
-  const side = R.TASKS.filter((t) => t.optional);
+  const side = R.TASKS.filter((t) => t.optional && !t.dist);   // the distance-sensor tracks (R10..R12) have their own tests in robotdist.test.js
   assert.deepStrictEqual(side.map((t) => t.id), ['R1b', 'R2b', 'R4b', 'R5b', 'R8', 'R7b', 'R9']);
   for (const t of side) {
     assert.ok(R.TASKS.some((x) => x.id === t.after && !x.optional), t.id + ' branches from a main mission');

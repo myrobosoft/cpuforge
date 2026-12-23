@@ -2,7 +2,7 @@
 // v2.54: the line-following robot can be programmed in the C and Python subsets as well as in assembly.
 const test = require('node:test'), assert = require('node:assert');
 const R = require('../src/robot.js');
-const PLAIN = R.TASKS.filter(t => !t.pwm && t.id !== 'R8');   // R8 needs bar counting: the plain follower stops at the first bar
+const PLAIN = R.TASKS.filter(t => !t.pwm && !t.dist && t.id !== 'R8');   // R8 needs bar counting: the plain follower stops at the first bar
 
 test('robot: the C and the Python reference earn 3 stars on every non-PWM track, on both chips', () => {
   for (const kind of ['avr', 'arm']) for (const lang of ['c', 'py']) for (const t of PLAIN) {
