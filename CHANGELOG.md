@@ -2,6 +2,12 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.69.1 — The whole logic board fits on a phone / کل بوم منطق روی گوشی جا می‌شود
+
+- **EN:** on phones the logic board used to start zoomed in 1.5x, so the output lamp (and wires going to it) sat off the right edge of the screen. It now starts with the whole board in view. Zoom in with 🔍+ when you want bigger parts; that choice is remembered, and while zoomed you can still drag empty space to pan. Parts are smaller at the default zoom: that is the price of seeing the whole circuit at once on a narrow screen.
+  - Test: `tests/ui/mobile_touch.js` now checks that a phone starts with no sideways scrolling, then zooms in on purpose and checks that panning works.
+- **FA:** روی گوشی بوم منطق از ابتدا ۱٫۵ برابر بزرگ بود و لامپ خروجی (و سیم‌هایش) بیرون از لبهٔ راست صفحه می‌افتاد. حالا با دیدن کل بوم شروع می‌شود. هر وقت قطعات بزرگ‌تر خواستی با 🔍+ زوم کن؛ این انتخاب یادآوری می‌شود و در حالت زوم هم می‌توانی فضای خالی را بکشی و بوم را جابه‌جا کنی. قطعات در زوم پیش‌فرض کوچک‌ترند: بهای دیدن کل مدار روی صفحهٔ باریک.
+
 ## v2.69.0 — Obstacles, a maze and a strip chart in the robot lab / مانع، ماز و نمودار در آزمایشگاه ربات
 
 - **EN:** the robot now has a **distance sensor** and three new optional missions that use it (all three earn stars the usual way; the third star needs the hidden mirrored variant too).

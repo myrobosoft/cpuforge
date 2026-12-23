@@ -330,7 +330,7 @@
   }
 
   function setZoom(d) {
-    var z = Math.max(1, Math.min(2.4, (App.save.zoom || 1) + d)); App.save.zoom = z; App.persist(); applyZoom();
+    var z = Math.max(1, Math.min(2.4, (App.save.zoom || 1) + d)); App.save.zoom = z; App.save.zoomSet = true; App.persist(); applyZoom();
   }
   function applyZoom() { if (LL && LL.svg) LL.svg.style.width = Math.round((App.save.zoom || 1) * 100) + '%'; }
 
@@ -731,7 +731,8 @@
       h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'primary', text: '✔ ' + t('check'), onclick: check }))),
     h('div', { class: 'panel', style: 'margin-top:12px' }, LL.resBox));
     root.appendChild(h('div', { class: 'lab' }, left, center, right));
-    if (!App.save.zoom && window.matchMedia && window.matchMedia('(max-width: 760px)').matches) App.save.zoom = 1.5;
+    // phones start with the whole board in view (an old 1.5x default pushed the output lamp off screen); zooming in is the player's choice
+    if (!App.save.zoomSet) App.save.zoom = 1;
     applyZoom();
     loadCircuit();
     if (ps) {

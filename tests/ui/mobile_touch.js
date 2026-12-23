@@ -11,6 +11,9 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.evaluate(() => { App.save.seen = true; });
   await p.locator('.mitem').nth(2).click();                       // L1
   await p.locator('.lesson > summary').click().catch(() => {});   // collapse lesson if open
+  const fit = await p.evaluate(() => { const c = document.querySelector('.cvwrap'); return [c.scrollWidth, c.clientWidth]; });
+  if (fit[0] > fit[1] + 2) errs.push('on a phone the whole board must be in view at first (no sideways scroll) ' + fit);
+  await p.locator('.zoombar button').nth(1).tap(); await p.locator('.zoombar button').nth(1).tap();   // zoom in on purpose: panning must work then
   const w = await p.evaluate(() => { const c = document.querySelector('.cvwrap'); return [c.scrollWidth, c.clientWidth]; });
   if (!(w[0] > w[1])) errs.push('canvas not zoomed/scrollable ' + w);
   await p.locator('.pal button:text-is("AND")').tap();
