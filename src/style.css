@@ -511,3 +511,15 @@ html.calm .port.cand { animation: none; }
 
 /* selection mode toggle (touch multi-select) */
 button.selmode[aria-pressed="true"] { background: var(--accent, #4fc3f7); color: #05121a; border-color: transparent; font-weight: 700; }
+
+/* full-screen workbench: parts, board and buttons fill the screen (a phone has little room to wire in) */
+.benchgoal { display: none; }
+.benchcheck { display: contents; }
+html.benchfull, html.benchfull body { overflow: hidden; }
+.bench.full { position: fixed; inset: 0; z-index: 90; background: var(--bg, #0b1118); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+.bench.full .benchgoal { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: .8rem; line-height: 1.35; color: var(--dim, #9fb0c3); overflow: hidden; }
+.bench.full .cvwrap { flex: 1 1 auto; max-height: none; min-height: 160px; }
+.bench.full .zoombar .dim { display: none; }
+.bench.full .fullbtn { margin-inline-start: auto; }
+/* the page-enter animation keeps a transform, which would make "fixed" relative to the lab instead of the screen */
+html.benchfull main > *, html.benchfull .lab > * { animation: none !important; transform: none !important; }

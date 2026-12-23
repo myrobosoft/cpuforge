@@ -330,7 +330,52 @@
   }
 
   function setZoom(d) {
-    var z = Math.max(1, Math.min(2.4, (App.save.zoom || 1) + d)); App.save.zoom = z; App.save.zoomSet = true; App.persist(); applyZoom();
+    var z = Math.max(1, Math.min(3, (App.save.zoom || 1) + d)); App.save.zoom = z; App.save.zoomSet = true; App.persist(); applyZoom();
+  }
+  // two fingers on the board: pinch to zoom, keeping the point between the fingers where it is. Listeners run in the capture
+  // phase so that the one-finger handlers (wire, drag, pan) never see the second finger.
+  function pinchSetup(svg) {
+    var pts = {}, dist = function () { var k = Object.keys(pts); return Math.hypot(pts[k[0]].x - pts[k[1]].x, pts[k[0]].y - pts[k[1]].y) || 1; };
+    var mid = function () { var k = Object.keys(pts); return { x: (pts[k[0]].x + pts[k[1]].x) / 2, y: (pts[k[0]].y + pts[k[1]].y) / 2 }; };
+    function stop(e) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); }
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pts).length === 2) {
+        LL.wiring = LL.drag = LL.marq = LL.pan = LL.armed = null; LL.swallow = true; // the first finger's gesture is abandoned
+        var w = svg.parentNode, r = svg.getBoundingClientRect(), m = mid();
+        LL.pinch = { d0: dist(), z0: App.save.zoom || 1, w: w, fx: (m.x - r.left) / r.width, fy: (m.y - r.top) / r.height };
+        drawSvg(); stop(e);
+      } else if (LL.swallow) stop(e);
+    }, true);
+    svg.addEventListener('pointermove', function (e) {
+      if (pts[e.pointerId]) { pts[e.pointerId].x = e.clientX; pts[e.pointerId].y = e.clientY; }
+      if (LL.pinch && Object.keys(pts).length >= 2) {
+        var pc = LL.pinch, z = Math.max(1, Math.min(3, pc.z0 * dist() / pc.d0)), m = mid(), wr = pc.w.getBoundingClientRect();
+        App.save.zoom = z; applyZoom();
+        var r2 = svg.getBoundingClientRect();
+        pc.w.scrollLeft += (r2.left + pc.fx * r2.width) - m.x; pc.w.scrollTop += (r2.top + pc.fy * r2.height) - m.y; // the point under the fingers stays put
+        stop(e);
+      } else if (LL.swallow) stop(e);
+    }, true);
+    function lift(e) {
+      if (e.pointerType !== 'touch') return;
+      var was = !!pts[e.pointerId]; delete pts[e.pointerId];
+      if (LL.pinch) { App.save.zoomSet = true; App.persist(); LL.pinch = null; }
+      if (LL.swallow) { if (!Object.keys(pts).length) LL.swallow = false; if (was) stop(e); }
+    }
+    svg.addEventListener('pointerup', lift, true); svg.addEventListener('pointercancel', lift, true);
+  }
+  // full screen for the workbench (parts palette, board, buttons) so a phone can use the whole screen for wiring
+  function setFull(on) {
+    LL.full = !!on; if (LL.bench) LL.bench.classList.toggle('full', LL.full);
+    document.documentElement.classList.toggle('benchfull', LL.full);
+    if (LL.fullBtn) { LL.fullBtn.textContent = LL.full ? '✕ ' + t('full_exit') : '⛶ ' + t('full'); LL.fullBtn.setAttribute('aria-pressed', LL.full ? 'true' : 'false'); }
+    if (LL.fullCheckSlot) {
+      LL.fullCheckSlot.innerHTML = '';
+      if (LL.full) LL.fullCheckSlot.appendChild(h('button', { class: 'primary', 'data-full-check': '1', text: '✔ ' + t('check'), onclick: function () { setFull(false); check(); } }));
+    }
+    applyZoom();
   }
   function applyZoom() { if (LL && LL.svg) LL.svg.style.width = Math.round((App.save.zoom || 1) * 100) + '%'; }
 
@@ -612,6 +657,7 @@
 
   function drawBrief() {
     var m = curMission(), box = LL.briefBox; box.innerHTML = ''; LL.lessonBox.innerHTML = '';
+    if (LL.goalLine) LL.goalLine.textContent = m && m.brief ? String(m.brief[App.lang] || '').replace(/<[^>]+>/g, '') : '';
     var narrow = !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
     var helpBtn = h('button', { class: 'ghost', 'aria-label': t('help'), text: narrow ? '❓' : '❓ ' + t('help'), onclick: function () { App.help.open('logic'); } });
     if (!m) { box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('sandbox') }), helpBtn), h('p', { text: t('sandbox_note') })));
@@ -701,6 +747,7 @@
     LL.svg.setAttribute('tabindex', '0'); LL.svg.setAttribute('role', 'application');
     LL.svg.setAttribute('aria-label', App.lang === 'en' ? 'Circuit board. Keyboard: [ and ] select a part, arrows move it, Enter flips a switch, W starts a wire, Delete removes, question mark for help.' : 'تختهٔ مدار. کیبورد: [ و ] انتخاب قطعه، فلش‌ها جابه‌جایی، Enter زدن کلید، W شروع سیم، Delete حذف، علامت سؤال برای راهنما.');
     LL.svg.addEventListener('keydown', onBoardKey);
+    pinchSetup(LL.svg);
     LL.svg.addEventListener('pointerdown', onDown); LL.svg.addEventListener('pointermove', onMove);
     LL.svg.addEventListener('pointerup', onUp);
     LL.svg.addEventListener('pointercancel', function () { LL.pan = null; LL.wiring = null; LL.drag = null; LL.armed = null; drawSvg(); });
@@ -710,9 +757,13 @@
     var left = h('div', { class: 'panel' }, h('h3', { text: t('mission') }), LL.listBox);
     var center = h('div', null,
       LL.briefBox, LL.tutBox,
+      LL.bench = h('div', { class: 'bench' },
+      LL.goalLine = h('div', { class: 'benchgoal' }),
       h('div', { class: 'row', style: 'margin-bottom:6px' }, h('h4', { text: t('palette') }), LL.palBox),
       h('div', { class: 'cvwrap' }, LL.svg),
-      h('div', { class: 'row zoombar' }, h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }), h('span', { class: 'dim', style: 'font-size:.75rem', text: t('zoom_hint') })),
+      h('div', { class: 'row zoombar' }, h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }),
+        LL.fullBtn = h('button', { class: 'ghost fullbtn', 'data-full': '1', 'aria-pressed': 'false', text: '⛶ ' + t('full'), onclick: function () { setFull(!LL.full); } }),
+        h('span', { class: 'dim', style: 'font-size:.75rem', text: t('zoom_hint') })),
       h('div', { class: 'row', style: 'margin-top:8px' },
         LL.undoBtn = h('button', { class: 'ghost', 'data-undo': '1', title: 'Ctrl+Z', text: '↶ ' + t('undo'), onclick: undo }),
         LL.redoBtn = h('button', { class: 'ghost', 'data-redo': '1', title: 'Ctrl+Y', text: '↷ ' + t('redo'), onclick: redo }),
@@ -723,7 +774,8 @@
         h('button', { onclick: deleteSel, text: '🗑 ' + t('del') }),
         h('button', { onclick: pulse, text: '⏱ ' + t('pulse') }),
         h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? Missions.boardFor(curMission()) : Logic.create(); LL.sel = null; structural(); drawLive(); } }),
-        h('span', { class: 'dim grow', style: 'font-size:.8rem', text: t('hint_wire') })),
+        LL.fullCheckSlot = h('span', { class: 'benchcheck' }), // the Check button only exists in full screen, so nothing else on the page has two
+        h('span', { class: 'dim grow', style: 'font-size:.8rem', text: t('hint_wire') }))),
       h('div', { class: 'dim', 'data-hint-kb': '1', style: 'font-size:.76rem;margin-top:4px', text: t('hint_kb') }),
       shareBox(),
       LL.lessonBox);
@@ -853,5 +905,6 @@
     if (e.key === 'Delete' || e.key === 'Backspace') { deleteSel(); e.preventDefault(); }
   });
 
-  App.logicLab = { mount: mount, unmount: function () { if (LL && LL.circuit) save(); LL = null; } };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && LL && LL.full) setFull(false); });
+  App.logicLab = { mount: mount, unmount: function () { if (LL && LL.circuit) save(); document.documentElement.classList.remove('benchfull'); LL = null; } };
 })();

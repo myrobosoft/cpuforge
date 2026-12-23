@@ -2,6 +2,18 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.70.0 — Pinch to zoom and a full-screen workbench / زوم با دو انگشت و میز کار تمام‌صفحه
+
+- **EN:** two touch features for wiring circuits on a phone.
+  - **Pinch to zoom** on the logic board: put two fingers on it and spread or pinch; the point between your fingers stays where it is, and the zoom is remembered. A wiring or drag gesture that your first finger had started is cancelled when the second finger lands, so a pinch never moves a part or draws a wire by accident. Zoom range is now 1x to 3x (the 🔍 buttons use the same range).
+  - **⛶ Full screen** (button next to the zoom buttons): the parts, the board and the buttons fill the whole screen, with the mission goal on top and a **Check** button that leaves full screen and shows the result. **Exit** (or Esc) goes back. Tip: turn the phone sideways for a bigger board.
+  - Test: `tests/ui/benchfull.js` (pinch out and in, zoom remembered, panning after zoom, full screen covers the screen, goal / Check / palette / Undo are there, adding a part works, Esc / button / Check leave it).
+  - Not tested: real fingers on a real phone. The test sends two-finger touch events to a phone-sized browser.
+- **FA:** دو قابلیت لمسی برای سیم‌کشی مدار روی گوشی.
+  - **زوم با دو انگشت** روی بوم منطق: دو انگشت را روی بوم بگذار و باز یا بسته کن؛ نقطهٔ میان انگشت‌ها سر جایش می‌ماند و زوم یادآوری می‌شود. اگر انگشت اول کشیدن قطعه یا سیم را شروع کرده بود، با نشستن انگشت دوم آن لغو می‌شود، پس زوم هیچ‌وقت اتفاقی قطعه‌ای را جابه‌جا یا سیمی نمی‌کشد. بازهٔ زوم حالا ۱ تا ۳ برابر است.
+  - **⛶ تمام‌صفحه** (کنار دکمه‌های زوم): قطعات، بوم و دکمه‌ها کل صفحه را می‌گیرند؛ هدف مأموریت بالای صفحه است و دکمهٔ **بررسی** از تمام‌صفحه بیرون می‌آید و نتیجه را نشان می‌دهد. **خروج** (یا Esc) برمی‌گرداند. نکته: گوشی را افقی بگیر تا بوم بزرگ‌تر شود.
+  - تست: `tests/ui/benchfull.js`. تست‌نشده: انگشت واقعی روی گوشی واقعی؛ تست فقط رویداد لمس دو‌انگشتی را به مرورگری با اندازهٔ گوشی می‌فرستد.
+
 ## v2.69.1 — The whole logic board fits on a phone / کل بوم منطق روی گوشی جا می‌شود
 
 - **EN:** on phones the logic board used to start zoomed in 1.5x, so the output lamp (and wires going to it) sat off the right edge of the screen. It now starts with the whole board in view. Zoom in with 🔍+ when you want bigger parts; that choice is remembered, and while zoomed you can still drag empty space to pan. Parts are smaller at the default zoom: that is the price of seeing the whole circuit at once on a narrow screen.

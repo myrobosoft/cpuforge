@@ -132,6 +132,7 @@
     tu4: { en: 'Click switch A so it shows A = 1. The lamp should turn off (NOT flips it).', fa: 'روی کلید A بزن تا A = 1 شود. لامپ باید خاموش شود (NOT آن را برعکس می‌کند).' },
     tu5: { en: 'Press ✔ Check (right panel) to finish the tutorial.', fa: 'دکمهٔ ✔ بررسی (پنل کنار) را بزن تا آموزش تمام شود.' },
     tu_done: { en: 'Well done! You built a circuit. Next: mission L1.', fa: 'آفرین! اولین مدارت را ساختی. بعدی: مأموریت L1.' },
+    full: { en: 'Full screen', fa: 'تمام‌صفحه' }, full_exit: { en: 'Exit', fa: 'خروج' },
     zoom_hint: { en: 'Drag empty space to move the board', fa: 'برای جابه‌جایی بوم، فضای خالی را بکش' },
     hint_kb: { en: 'Keyboard: Tab to the board, then [ ] select · arrows move · Enter flips a switch · W wires · E picks a wire · Delete removes · drag a box or Shift+click to select several, Ctrl+C / Ctrl+V copies them · ? reads help aloud.', fa: 'کیبورد: با Tab به تخته برو؛ [ ] انتخاب · فلش‌ها جابه‌جایی · Enter زدن کلید · W سیم‌کشی · E انتخاب سیم · Delete حذف · ? خواندن راهنما. برای انتخاب چند قطعه یک کادر بکش یا Shift+کلیک بزن؛ Ctrl+C و Ctrl+V کپی می‌کند.' },
     selmode: { en: 'Select', fa: 'انتخاب' },
