@@ -8,7 +8,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     await p.goto('file://' + ROOT + '/dist/index.html' + url); await p.waitForTimeout(350);
     const r = await p.evaluate(() => [App.lang, document.documentElement.lang, document.documentElement.dir, document.querySelector('[data-lang]').textContent.trim()]);
     must(r[0] === expectLang && r[1] === expectLang && r[2] === expectDir, label + ': ' + JSON.stringify(r));
-    must(r[3] === (expectLang === 'en' ? 'فا' : 'EN'), label + ': the toggle offers the other language');
+    must(String(r[3]).trim().endsWith(expectLang === 'en' ? 'فا' : 'EN'), label + ': the toggle offers the other language');
     await ctx.close();
   };
   await probe('', 'no parameter', 'en', 'ltr');

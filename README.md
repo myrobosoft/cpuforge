@@ -330,6 +330,20 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.70.1 — Phone layout fixes from a first-time-player review / اصلاح چینش گوشی پس از بررسی تازه‌کار
+- **EN:** found by walking every lab on a 390 px phone as a new player.
+  - The "Already know this stuff?" line on the first screen was squeezed into a one-word-per-line column next to its button; it now wraps above it.
+  - Mission names in the strip are no longer cut after about 11 characters ("T0 · Tutorial: your firs…"); the strip scrolls sideways anyway.
+  - The four header buttons are at least 44 px (they were 38 x 40), and the language button shows a 🌐 so it reads as a language switch.
+  - Test: `tests/ui/phonelayout.js` (English and Persian).
+  - Known and not changed: on a phone the board of the logic lab starts about two thirds of the way down the page, below the mission text; the robot lab opens with a long paragraph and Assembly as the language.
+- **FA:** نتیجهٔ گشتن در همهٔ آزمایشگاه‌ها روی گوشی ۳۹۰ پیکسلی به‌عنوان بازیکن تازه.
+  - جملهٔ «از قبل بلدی؟» در صفحهٔ اول کنار دکمه‌اش به ستونی یک‌کلمه‌ای فشرده شده بود؛ حالا بالای دکمه می‌شکند.
+  - اسم مأموریت‌ها در نوار دیگر بعد از حدود ۱۱ حرف بریده نمی‌شود (نوار خودش افقی اسکرول می‌شود).
+  - چهار دکمهٔ هدر دست‌کم ۴۴ پیکسل شدند (۳۸×۴۰ بودند) و دکمهٔ زبان 🌐 دارد.
+  - تست: `tests/ui/phonelayout.js` (انگلیسی و فارسی).
+  - شناخته‌شده و تغییرنکرده: روی گوشی بوم آزمایشگاه منطق از حدود دوسوم پایین صفحه، زیر متن مأموریت، شروع می‌شود؛ آزمایشگاه ربات با یک پاراگراف بلند و زبان اسمبلی باز می‌شود.
+
 ### v2.70.0 — Pinch to zoom and a full-screen workbench / زوم با دو انگشت و میز کار تمام‌صفحه
 - **EN:** two touch features for wiring circuits on a phone.
   - **Pinch to zoom** on the logic board: put two fingers on it and spread or pinch; the point between your fingers stays where it is, and the zoom is remembered. A wiring or drag gesture that your first finger had started is cancelled when the second finger lands, so a pinch never moves a part or draws a wire by accident. Zoom range is now 1x to 3x (the 🔍 buttons use the same range).

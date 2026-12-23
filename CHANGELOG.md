@@ -2,6 +2,21 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.70.1 — Phone layout fixes from a first-time-player review / اصلاح چینش گوشی پس از بررسی تازه‌کار
+
+- **EN:** found by walking every lab on a 390 px phone as a new player.
+  - The "Already know this stuff?" line on the first screen was squeezed into a one-word-per-line column next to its button; it now wraps above it.
+  - Mission names in the strip are no longer cut after about 11 characters ("T0 · Tutorial: your firs…"); the strip scrolls sideways anyway.
+  - The four header buttons are at least 44 px (they were 38 x 40), and the language button shows a 🌐 so it reads as a language switch.
+  - Test: `tests/ui/phonelayout.js` (English and Persian).
+  - Known and not changed: on a phone the board of the logic lab starts about two thirds of the way down the page, below the mission text; the robot lab opens with a long paragraph and Assembly as the language.
+- **FA:** نتیجهٔ گشتن در همهٔ آزمایشگاه‌ها روی گوشی ۳۹۰ پیکسلی به‌عنوان بازیکن تازه.
+  - جملهٔ «از قبل بلدی؟» در صفحهٔ اول کنار دکمه‌اش به ستونی یک‌کلمه‌ای فشرده شده بود؛ حالا بالای دکمه می‌شکند.
+  - اسم مأموریت‌ها در نوار دیگر بعد از حدود ۱۱ حرف بریده نمی‌شود (نوار خودش افقی اسکرول می‌شود).
+  - چهار دکمهٔ هدر دست‌کم ۴۴ پیکسل شدند (۳۸×۴۰ بودند) و دکمهٔ زبان 🌐 دارد.
+  - تست: `tests/ui/phonelayout.js` (انگلیسی و فارسی).
+  - شناخته‌شده و تغییرنکرده: روی گوشی بوم آزمایشگاه منطق از حدود دوسوم پایین صفحه، زیر متن مأموریت، شروع می‌شود؛ آزمایشگاه ربات با یک پاراگراف بلند و زبان اسمبلی باز می‌شود.
+
 ## v2.70.0 — Pinch to zoom and a full-screen workbench / زوم با دو انگشت و میز کار تمام‌صفحه
 
 - **EN:** two touch features for wiring circuits on a phone.

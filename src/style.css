@@ -196,7 +196,7 @@ body { -webkit-text-size-adjust: 100%; overscroll-behavior-x: none; }
   .mlist { flex-direction: row; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; scrollbar-width: thin; }
   .mlist h4 { display: none; }
   .mitem { flex: none; white-space: nowrap; padding: 6px 10px; }
-  .mitem span:first-child { max-width: 11em; overflow: hidden; text-overflow: ellipsis; }
+  .mitem span:first-child { max-width: 22em; overflow: hidden; text-overflow: ellipsis; } /* the strip scrolls sideways, so names need not be cut short */
   .lab > .panel:first-child > h3, .pgrid > .panel:first-child > h3 { display: none; }
   .lab > .panel:first-child, .pgrid > .panel:first-child { padding: 6px; }
   .pal { flex-wrap: wrap; }
@@ -523,3 +523,6 @@ html.benchfull, html.benchfull body { overflow: hidden; }
 .bench.full .fullbtn { margin-inline-start: auto; }
 /* the page-enter animation keeps a transform, which would make "fixed" relative to the lab instead of the screen */
 html.benchfull main > *, html.benchfull .lab > * { animation: none !important; transform: none !important; }
+
+/* touch targets: the header buttons are at least 44 px, the size fingers need */
+header.top .top-tools button, header.top .top-tools summary { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }

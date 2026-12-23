@@ -274,8 +274,8 @@
     el.appendChild(h('div', { class: 'panel continue' }, h('h2', { text: t('title') + ' — ' + t('tagline') }), h('p', { style: 'margin:0 0 10px', text: t('rm_intro') }),
       h('div', { class: 'row wrap' }, h('button', { class: 'primary big', 'data-continue': nx.tab + ':' + (nx.id || ''), text: '▶ ' + t(nx.first ? 'rm_start' : 'rm_continue') + ' — ' + nx.title, onclick: function () { goNext(nx); } }),
         nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
-    if (nx.first && !App.save.unlockAll) el.appendChild(h('div', { class: 'row wrap dim', 'data-knowit': '1', style: 'margin:-4px 0 12px;gap:10px;align-items:center' },
-      h('span', { class: 'grow', style: 'font-size:.88rem', text: t('know_it') }),
+    if (nx.first && !App.save.unlockAll) el.appendChild(h('div', { class: 'row wrap dim', 'data-knowit': '1', style: 'margin:8px 0 12px;gap:10px;align-items:center' },
+      h('span', { style: 'font-size:.88rem;flex:1 1 16em;min-width:0', text: t('know_it') }), // basis, so on a phone it wraps above the button instead of being squeezed to one word per line
       h('button', { class: 'ghost', 'data-knowit-btn': '1', text: '⏩ ' + t('know_it_btn'), onclick: function () { App.save.unlockAll = true; App.persist(); render(); App.toast(t('know_it_done')); } })));
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
@@ -383,7 +383,7 @@
       h('div', { class: 'top-tools' },
         h('button', { class: 'primary', 'data-help': '1', title: t('help'), 'aria-label': t('help'), onclick: function () { App.help.open(); } }, h('span', { text: '❓' }), h('span', { class: 'lbl', text: ' ' + t('help') })),
         h('button', { class: 'mute', 'data-mute': App.muted() ? '1' : '0', title: t('mute'), 'aria-label': t('mute'), 'aria-pressed': App.muted() ? 'true' : 'false', text: App.muted() ? '🔇' : '🔊', onclick: function (e) { App.save.mute = !App.muted(); App.persist(); e.target.textContent = App.muted() ? '🔇' : '🔊'; e.target.setAttribute('data-mute', App.muted() ? '1' : '0'); e.target.setAttribute('aria-pressed', App.muted() ? 'true' : 'false'); App.sfx('ok'); } }),
-        h('button', { class: 'langbtn', 'data-lang': '1', title: t('lang_btn'), text: App.lang === 'fa' ? 'EN' : 'فا', onclick: function () { App.lang = App.lang === 'fa' ? 'en' : 'fa'; App.save.lang = App.lang; App.persist(); render(); } }),
+        h('button', { class: 'langbtn', 'data-lang': '1', title: t('lang_btn'), text: '🌐 ' + (App.lang === 'fa' ? 'EN' : 'فا'), onclick: function () { App.lang = App.lang === 'fa' ? 'en' : 'fa'; App.save.lang = App.lang; App.persist(); render(); } }),
         h('details', { class: 'cfg', 'data-cfg': '1' },
           h('summary', { title: t('settings'), 'aria-label': t('settings'), text: '⚙' }),
           h('div', { class: 'cfg-pop' },
