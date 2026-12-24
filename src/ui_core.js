@@ -133,6 +133,8 @@
     tu5: { en: 'Press ✔ Check (right panel) to finish the tutorial.', fa: 'دکمهٔ ✔ بررسی (پنل کنار) را بزن تا آموزش تمام شود.' },
     tu_done: { en: 'Well done! You built a circuit. Next: mission L1.', fa: 'آفرین! اولین مدارت را ساختی. بعدی: مأموریت L1.' },
     full: { en: 'Full screen', fa: 'تمام‌صفحه' }, full_exit: { en: 'Exit', fa: 'خروج' },
+    vals: { en: 'Values', fa: 'مقدار' }, vals_hint: { en: 'Show the 0/1 on every wire and gate output', fa: 'نمایش ۰/۱ روی هر سیم و خروجی گیت' },
+    rotate_hint: { en: 'Tip: turn your phone sideways for a wider board', fa: 'پیشنهاد: گوشی را افقی کن تا بوم پهن‌تر شود' },
     zoom_hint: { en: 'Drag empty space to move the board', fa: 'برای جابه‌جایی بوم، فضای خالی را بکش' },
     hint_kb: { en: 'Keyboard: Tab to the board, then [ ] select · arrows move · Enter flips a switch · W wires · E picks a wire · Delete removes · drag a box or Shift+click to select several, Ctrl+C / Ctrl+V copies them · ? reads help aloud.', fa: 'کیبورد: با Tab به تخته برو؛ [ ] انتخاب · فلش‌ها جابه‌جایی · Enter زدن کلید · W سیم‌کشی · E انتخاب سیم · Delete حذف · ? خواندن راهنما. برای انتخاب چند قطعه یک کادر بکش یا Shift+کلیک بزن؛ Ctrl+C و Ctrl+V کپی می‌کند.' },
     selmode: { en: 'Select', fa: 'انتخاب' },
@@ -268,7 +270,7 @@
 
   // ------------------------------------------------------------- storage
   var KEY = 'cpuforge.v1', mem = null;
-  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
+  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, vals: true, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
   App.save = blank();
   // A hand-edited or half-written save must never brick the game: every key keeps the TYPE of its default
   // (plain object stays a plain object, string a string, ...). Anything else falls back to the default.

@@ -2,6 +2,21 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.73.0 — Values on the wires, and a full screen that fits sideways / مقدار روی سیم‌ها و تمام‌صفحهٔ سازگار با حالت افقی
+
+- **EN:** two changes to the logic board, both for following a circuit on a phone.
+  - **0/1 values on the wires.** Every wire now shows a small badge with the 0 or 1 it carries (green when it is 1), so you can trace a signal from a switch through the gates by eye. A gate output that nothing is wired to yet shows its value next to the dot. The **0/1 Values** button next to the zoom buttons turns it off; the choice is saved. Badges keep a readable size at any zoom and never block a tap.
+  - **Full screen fits the screen.** Until you zoom by hand, the parts you have placed are fitted into the board box (width and height). With the phone sideways the parts palette moves into a column on the left, the goal shrinks to one line and the buttons become one scrolling row, so the board gets about 250 px of height instead of 160. Rotating while in full screen refits it. On a phone held upright, full screen shows a one-time tip to turn it sideways, and the page asks the browser to lock landscape while in full screen (this works in some browsers and installed apps; if it is refused nothing breaks).
+  - The rest of the app stays upright: lists and text read better that way. Only the wiring board gains from landscape.
+  - Tests: `tests/ui/wirevals.js` (badge count and values on a sample circuit, they follow a switch tap, off/on and saved, readable size, taps go through, full screen in portrait and at 844x390 keeps every part in view and gives the board at least 200 px).
+  - Not checked: a real phone, and whether the landscape lock is honoured inside the Android app (the tip works without it).
+- **FA:** دو تغییر در بوم منطق برای دنبال‌کردن مدار روی گوشی.
+  - **مقدار ۰/۱ روی سیم‌ها.** هر سیم حالا یک نشان کوچک با عدد ۰ یا ۱ همان لحظه دارد (سبز وقتی ۱ است)، پس می‌توانی سیگنال را از کلید تا گیت‌ها با چشم دنبال کنی. خروجی گیتی که هنوز سیمی به آن وصل نشده، مقدارش را کنار نقطه نشان می‌دهد. دکمهٔ **۰/۱ مقدار** کنار دکمه‌های زوم آن را خاموش می‌کند و انتخابت ذخیره می‌شود. نشان‌ها در هر زوم خوانا می‌مانند و جلوی لمس را نمی‌گیرند.
+  - **تمام‌صفحه به اندازهٔ صفحه.** تا وقتی خودت زوم نکرده‌ای، قطعات گذاشته‌شده در کادر بوم (عرض و ارتفاع) جا می‌شوند. با گوشی افقی، قطعات به ستونی در چپ می‌روند، هدف یک خط می‌شود و دکمه‌ها یک ردیف اسکرولی، پس ارتفاع بوم حدود ۲۵۰ به‌جای ۱۶۰ پیکسل است. چرخاندن گوشی در تمام‌صفحه دوباره جاسازی می‌کند. وقتی گوشی عمودی است، تمام‌صفحه یک‌بار پیشنهاد می‌کند گوشی را افقی کنی و از مرورگر می‌خواهد حالت افقی را قفل کند (در بعضی مرورگرها و برنامه‌های نصب‌شده کار می‌کند؛ اگر رد شد چیزی خراب نمی‌شود).
+  - بقیهٔ برنامه عمودی می‌ماند: فهرست‌ها و متن‌ها عمودی بهتر خوانده می‌شوند. فقط بوم سیم‌کشی از حالت افقی سود می‌برد.
+  - تست: `tests/ui/wirevals.js` (تعداد و مقدار نشان‌ها روی مدار نمونه، دنبال‌کردن لمس کلید، خاموش/روشن و ذخیره، اندازهٔ خوانا، عبور لمس، و تمام‌صفحه در حالت عمودی و ۸۴۴×۳۹۰ که همهٔ قطعات را در دید نگه می‌دارد و حداقل ۲۰۰ پیکسل ارتفاع به بوم می‌دهد).
+  - بررسی نشده: گوشی واقعی، و اینکه قفل حالت افقی داخل برنامهٔ اندروید پذیرفته شود (پیشنهاد بدون آن هم کار می‌کند).
+
 ## v2.72.1 — The Android app now has a real version / برنامهٔ اندروید حالا نسخهٔ واقعی دارد
 
 - **EN:** fixed why an installed Android app never updated.

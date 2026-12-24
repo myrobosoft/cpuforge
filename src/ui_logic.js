@@ -147,12 +147,21 @@
       return sim.pin(sim.index[n.id], k);
     }
     var byId = {}; c.nodes.forEach(function (n) { byId[n.id] = n; });
+    // value badges: the 0/1 carried by each wire, drawn at a size that stays readable at any zoom
+    var showVals = !!App.save.vals && !!sim, fs = 12, badges = [];
+    if (showVals) { var bw = LL.svg.getBoundingClientRect().width; fs = Math.max(11, Math.min(24, Math.round(11 / ((bw > 0 ? bw : VW * 0.5) / VW)))); }
+    function badge(x, y, v) {
+      var bwid = Math.round(fs * 1.5), bh = Math.round(fs * 1.3);
+      badges.push('<g class="vbadge' + (v ? ' on' : '') + '" pointer-events="none"><rect x="' + Math.round(x - bwid / 2) + '" y="' + Math.round(y - bh / 2) + '" width="' + bwid + '" height="' + bh + '" rx="' + Math.round(bh / 3) + '"/>' +
+        '<text x="' + Math.round(x) + '" y="' + Math.round(y + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '">' + (v ? 1 : 0) + '</text></g>');
+    }
     c.wires.forEach(function (w) {
       var a = byId[w.from], b = byId[w.to]; if (!a || !b) return;
       var p1 = outPort(a, w.fp), p2 = inPort(b, w.pin), dx = Math.max(40, Math.abs(p2.x - p1.x) / 2);
       var d = 'M' + p1.x + ' ' + p1.y + ' C' + (p1.x + dx) + ' ' + p1.y + ' ' + (p2.x - dx) + ' ' + p2.y + ' ' + p2.x + ' ' + p2.y;
       var cls = 'wire' + (val(a.id, w.fp) ? ' on' : '') + (LL.sel && LL.sel.kind === 'wire' && LL.sel.id === w.id ? ' sel' : '');
       out.push('<path class="' + cls + '" d="' + d + '"/><path class="wirehit" data-wire="' + w.id + '" d="' + d + '"/>');
+      if (showVals) badge((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, val(a.id, w.fp)); // a symmetric curve passes through the midpoint of its ends
     });
     c.nodes.forEach(function (n) {
       var d = dims(n), on = n.type === 'BLK' ? 0 : val(n.id), sel = (LL.sel && LL.sel.kind === 'node' && LL.sel.id === n.id) || !!(LL.multi && LL.multi[n.id]);
@@ -202,6 +211,7 @@
         var isArmed = LL.armed && LL.armed.from === n.id && (LL.armed.fp || 0) === ko;
         out.push('<circle class="port' + (ov ? ' on' : '') + (isArmed ? ' armed' : '') + '" cx="' + q.x + '" cy="' + q.y + '" r="' + (isArmed ? 8 : 5) + '" pointer-events="none"/>' +
           '<circle data-out="' + n.id + '" data-fp="' + ko + '" cx="' + q.x + '" cy="' + q.y + '" r="15" fill="transparent"/>');
+        if (showVals && n.type !== 'IN' && n.type !== 'OUT' && !c.wires.some(function (w2) { return w2.from === n.id && (w2.fp || 0) === ko; })) badge(q.x + fs, q.y, ov); // an output nothing is wired to yet
       }
     });
     if (LL.wiring) {
@@ -212,7 +222,7 @@
       }
     }
     if (LL.marq) { var mq = LL.marq; out.push('<rect class="marq" x="' + Math.min(mq.x0, mq.x1) + '" y="' + Math.min(mq.y0, mq.y1) + '" width="' + Math.abs(mq.x1 - mq.x0) + '" height="' + Math.abs(mq.y1 - mq.y0) + '" pointer-events="none"/>'); }
-    LL.svg.innerHTML = out.join('');
+    LL.svg.innerHTML = out.concat(badges).join('');
   }
 
   function drawStats() {
@@ -385,9 +395,33 @@
       LL.fullCheckSlot.innerHTML = '';
       if (LL.full) LL.fullCheckSlot.appendChild(h('button', { class: 'primary', 'data-full-check': '1', text: '✔ ' + t('check'), onclick: function () { setFull(false); check(); } }));
     }
+    if (LL.full) {
+      if (!LL.onResize) LL.onResize = function () { if (LL && LL.full) applyZoom(); };
+      window.addEventListener('resize', LL.onResize);
+      if (isPhone() && window.innerHeight > window.innerWidth && !LL.rotHint) { LL.rotHint = true; App.toast(t('rotate_hint')); }
+      try { var so = window.screen && window.screen.orientation; if (so && so.lock) { var pr = so.lock('landscape'); if (pr && pr.catch) pr.catch(function () { /* not allowed here: the tip above still applies */ }); } } catch (e) { /* no orientation lock */ }
+    } else {
+      if (LL.onResize) window.removeEventListener('resize', LL.onResize);
+      try { var so2 = window.screen && window.screen.orientation; if (so2 && so2.unlock) so2.unlock(); } catch (e) { /* ignore */ }
+    }
     applyZoom();
   }
-  function applyZoom() { if (LL && LL.svg) LL.svg.style.width = Math.round((App.save.zoom || 1) * 100) + '%'; }
+  function applyZoom() {
+    if (!LL || !LL.svg) return;
+    var z = App.save.zoom || 1, w = LL.svg.parentNode;
+    if (LL.full && w && w.clientWidth > 0 && w.clientHeight > 0) {
+      // full screen: until the player zooms by hand, fit the parts that are on the board into the box (width and height);
+      // after that, zoom 1 = the whole board fits and the player's zoom is applied on top
+      var px;
+      if (App.save.zoomSet) px = Math.min(w.clientWidth, w.clientHeight * VW / VH) * z;
+      else {
+        var right = 300, bottom = 200; LL.circuit.nodes.forEach(function (n) { var d = dims(n); right = Math.max(right, n.x + d.w + 30); bottom = Math.max(bottom, n.y + d.h + 40); });
+        px = VW * Math.min(w.clientWidth / right, w.clientHeight / bottom);
+      }
+      LL.svg.style.width = Math.round(px) + 'px';
+    } else LL.svg.style.width = Math.round(z * 100) + '%';
+    if (App.save.vals && LL.circuit) drawSvg(); // value badges keep a readable size at every zoom
+  }
 
   function edgeScroll(e) { // phones: keep dragging near the edge of a zoomed board to scroll it
     var w = LL.svg && LL.svg.parentNode; if (!w || w.scrollWidth <= w.clientWidth + 2) return;
@@ -769,12 +803,14 @@
       LL.briefBox, LL.tutBox,
       LL.bench = h('div', { class: 'bench' },
       LL.goalLine = h('div', { class: 'benchgoal' }),
-      h('div', { class: 'row', style: 'margin-bottom:6px' }, h('h4', { text: t('palette') }), LL.palBox),
+      h('div', { class: 'row benchpal', style: 'margin-bottom:6px' }, h('h4', { text: t('palette') }), LL.palBox),
       h('div', { class: 'cvwrap' }, LL.svg),
       h('div', { class: 'row zoombar' }, h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }),
+        LL.valsBtn = h('button', { class: 'ghost', 'data-vals': '1', 'aria-pressed': App.save.vals ? 'true' : 'false', title: t('vals_hint'), text: '0/1 ' + t('vals'), onclick: function () {
+          App.save.vals = !App.save.vals; App.persist(); LL.valsBtn.setAttribute('aria-pressed', App.save.vals ? 'true' : 'false'); drawSvg(); } }),
         LL.fullBtn = h('button', { class: 'ghost fullbtn', 'data-full': '1', 'aria-pressed': 'false', text: '⛶ ' + t('full'), onclick: function () { setFull(!LL.full); } }),
         h('span', { class: 'dim', style: 'font-size:.75rem', text: t('zoom_hint') })),
-      h('div', { class: 'row', style: 'margin-top:8px' },
+      h('div', { class: 'row benchact', style: 'margin-top:8px' },
         LL.undoBtn = h('button', { class: 'ghost', 'data-undo': '1', title: 'Ctrl+Z', text: '↶ ' + t('undo'), onclick: undo }),
         LL.redoBtn = h('button', { class: 'ghost', 'data-redo': '1', title: 'Ctrl+Y', text: '↷ ' + t('redo'), onclick: redo }),
         LL.selBtn = h('button', { class: 'ghost selmode', 'data-selmode': '1', 'aria-pressed': LL.selMode ? 'true' : 'false', title: t('selmode_hint'), text: '☑ ' + t('selmode'), onclick: function () {

@@ -529,3 +529,22 @@ header.top .top-tools button, header.top .top-tools summary { min-width: 44px; m
 
 /* the lesson lamp is a labelled pill ("Y = 1"), not the 22 px dot the CPU lab uses */
 .led.pill { width: auto; height: auto; line-height: 1.3; }
+
+/* wire/output values (the 0/1 badges drawn on the board) */
+.vbadge rect { fill: #0b1118; stroke: #4a5a70; stroke-width: 1; opacity: .92; } .vbadge text { fill: #9fb0c3; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.vbadge.on rect { stroke: var(--wire1); } .vbadge.on text { fill: var(--wire1); }
+.bench.full .cvwrap svg.cv { display: block; margin: 0 auto; }
+
+/* full screen with the phone sideways: the parts go in a column on the left so the board gets the height */
+@media (orientation: landscape) and (max-height: 540px) {
+  .bench.full { display: grid; grid-template-columns: minmax(96px, 120px) 1fr; grid-template-rows: auto 1fr auto auto; column-gap: 8px; row-gap: 4px; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .bench.full > .benchgoal { grid-column: 1 / -1; -webkit-line-clamp: 1; font-size: .72rem; }
+  .bench.full > .benchpal { grid-column: 1; grid-row: 2 / 5; margin: 0 !important; flex-direction: column; align-items: stretch; flex-wrap: nowrap; overflow-y: auto; min-height: 0; }
+  .bench.full > .benchpal h4 { display: none; }
+  .bench.full > .benchpal .pal { display: flex; flex-wrap: wrap; gap: 4px; }
+  .bench.full > .cvwrap { grid-column: 2; grid-row: 2; min-height: 0; }
+  .bench.full > .zoombar { grid-column: 2; grid-row: 3; flex-wrap: nowrap; overflow-x: auto; }
+  .bench.full > .benchact { grid-column: 2; grid-row: 4; flex-wrap: nowrap; overflow-x: auto; margin: 0 !important; }
+  .bench.full > .benchact .dim, .bench.full > .zoombar .dim { display: none; }
+  .bench.full button { white-space: nowrap; flex: 0 0 auto; }
+}
