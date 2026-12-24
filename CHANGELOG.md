@@ -2,6 +2,19 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.72.0 — A larger logic board on phones / بوم منطق بزرگ‌تر روی گوشی
+
+- **EN:** on a phone, a new mission board now puts the lamps closer to the switches (x 560 instead of 800) and starts zoomed in as far as the width allows (1.4x for all 35 logic missions), so gates and pins are about 40% larger and the whole circuit is still in view. Pinch and the 🔍 buttons still work, and once you zoom by hand your choice is kept.
+  - Unchanged: desktop and tablet layouts; circuits you already saved; shared circuit codes (they load on the wide board, then the zoom adjusts). If you press Clear on a phone you get the narrow board again.
+  - Checked on all 35 logic missions at 360 px: every switch and lamp is inside the visible box at first. Not checked on a real phone.
+  - Tests: `tests/boardnarrow.test.js` (the narrow board moves only the lamps; the checker does not care) and updated `mobile_touch` / `benchfull` UI tests (they now check that every part is in view instead of "no sideways scroll").
+  - Known: the board is still 520 units tall, so on a phone there is empty space under a small circuit; Full screen (⛶) uses it.
+- **FA:** روی گوشی، بوم مأموریت تازه حالا لامپ‌ها را نزدیک‌تر به کلیدها می‌چیند (x ۵۶۰ به‌جای ۸۰۰) و با بیشترین زومی که عرض اجازه می‌دهد شروع می‌شود (۱٫۴ برابر برای هر ۳۵ مأموریت منطق)، پس گیت‌ها و پایه‌ها حدود ۴۰٪ بزرگ‌ترند و کل مدار هنوز در دید است. پینچ و دکمه‌های 🔍 کار می‌کنند و بعد از زوم دستی انتخابت یادآوری می‌شود.
+  - بدون تغییر: چینش دسکتاپ و تبلت، مدارهای ذخیره‌شدهٔ قبلی، و کدهای مدار اشتراکی (روی بوم پهن باز می‌شوند و بعد زوم تنظیم می‌شود). اگر روی گوشی «پاک‌کردن» بزنی دوباره بوم باریک می‌گیری.
+  - روی هر ۳۵ مأموریت منطق در ۳۶۰ پیکسل سنجیده شد: همهٔ کلیدها و لامپ‌ها در ابتدا داخل کادر دیدند. روی گوشی واقعی سنجیده نشده.
+  - تست‌ها: `tests/boardnarrow.test.js` و به‌روزرسانی تست‌های `mobile_touch` و `benchfull`.
+  - شناخته‌شده: ارتفاع بوم هنوز ۵۲۰ واحد است، پس زیر مدار کوچک فضای خالی می‌ماند؛ تمام‌صفحه (⛶) از آن استفاده می‌کند.
+
 ## v2.71.0 — Sumo in the robot lab / سومو در آزمایشگاه ربات
 
 - **EN:** a new optional robot mission, **R13 Sumo: push it out**.

@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.72.0 — A larger logic board on phones / بوم منطق بزرگ‌تر روی گوشی
+- **EN:** on a phone, a new mission board now puts the lamps closer to the switches (x 560 instead of 800) and starts zoomed in as far as the width allows (1.4x for all 35 logic missions), so gates and pins are about 40% larger and the whole circuit is still in view. Pinch and the 🔍 buttons still work, and once you zoom by hand your choice is kept.
+  - Unchanged: desktop and tablet layouts; circuits you already saved; shared circuit codes (they load on the wide board, then the zoom adjusts). If you press Clear on a phone you get the narrow board again.
+  - Checked on all 35 logic missions at 360 px: every switch and lamp is inside the visible box at first. Not checked on a real phone.
+  - Tests: `tests/boardnarrow.test.js` (the narrow board moves only the lamps; the checker does not care) and updated `mobile_touch` / `benchfull` UI tests (they now check that every part is in view instead of "no sideways scroll").
+  - Known: the board is still 520 units tall, so on a phone there is empty space under a small circuit; Full screen (⛶) uses it.
+- **FA:** روی گوشی، بوم مأموریت تازه حالا لامپ‌ها را نزدیک‌تر به کلیدها می‌چیند (x ۵۶۰ به‌جای ۸۰۰) و با بیشترین زومی که عرض اجازه می‌دهد شروع می‌شود (۱٫۴ برابر برای هر ۳۵ مأموریت منطق)، پس گیت‌ها و پایه‌ها حدود ۴۰٪ بزرگ‌ترند و کل مدار هنوز در دید است. پینچ و دکمه‌های 🔍 کار می‌کنند و بعد از زوم دستی انتخابت یادآوری می‌شود.
+  - بدون تغییر: چینش دسکتاپ و تبلت، مدارهای ذخیره‌شدهٔ قبلی، و کدهای مدار اشتراکی (روی بوم پهن باز می‌شوند و بعد زوم تنظیم می‌شود). اگر روی گوشی «پاک‌کردن» بزنی دوباره بوم باریک می‌گیری.
+  - روی هر ۳۵ مأموریت منطق در ۳۶۰ پیکسل سنجیده شد: همهٔ کلیدها و لامپ‌ها در ابتدا داخل کادر دیدند. روی گوشی واقعی سنجیده نشده.
+  - تست‌ها: `tests/boardnarrow.test.js` و به‌روزرسانی تست‌های `mobile_touch` و `benchfull`.
+  - شناخته‌شده: ارتفاع بوم هنوز ۵۲۰ واحد است، پس زیر مدار کوچک فضای خالی می‌ماند؛ تمام‌صفحه (⛶) از آن استفاده می‌کند.
+
 ### v2.71.0 — Sumo in the robot lab / سومو در آزمایشگاه ربات
 - **EN:** a new optional robot mission, **R13 Sumo: push it out**.
   - The ring has a black edge band that the line sensors see. A block stands somewhere inside; the front distance sensor finds it, and you push it over the edge. The run ends the moment the block's centre is on the band. Driving out of the ring yourself ends the run too (status "fell").

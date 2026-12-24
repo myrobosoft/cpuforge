@@ -123,8 +123,18 @@
   function loadCircuit() {
     var key = LL.mid || 'sandbox', saved = App.save.circuits[key], c = null;
     if (saved && saved.nodes && saved.wires) { c = Logic.clone(saved); }
-    if (!c) c = LL.mid ? Missions.boardFor(curMission()) : Logic.create();
-    LL.circuit = c; LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; LL.addCount = 0; histReset();
+    if (!c) c = LL.mid ? freshBoard() : Logic.create();
+    LL.circuit = c; LL.sim = null; LL.result = null; LL.sel = null; LL.multi = {}; LL.addCount = 0; histReset(); fitZoom();
+  }
+  function isPhone() { return !!(window.matchMedia && window.matchMedia('(max-width: 760px)').matches); }
+  // a new mission board: on a phone the lamps are placed closer to the switches (saved circuits and shared codes keep their own positions)
+  function freshBoard() { return Missions.boardFor(curMission(), { narrow: isPhone() }); }
+  // phones: until the player zooms by hand, show the circuit as large as the width allows (a board whose lamps are close needs less width)
+  function fitZoom() {
+    if (!isPhone() || App.save.zoomSet || !LL || !LL.circuit) return;
+    var right = 0; LL.circuit.nodes.forEach(function (n) { right = Math.max(right, n.x + dims(n).w); });
+    App.save.zoom = right ? Math.max(1, Math.min(2.2, Math.round(VW / (right + 30) * 10) / 10)) : 1;
+    applyZoom();
   }
 
   // ---------------------------------------------------------------- drawing
@@ -633,7 +643,7 @@
           var board = LL.mid ? Missions.boardFor(curMission()) : null;
           var d = CircuitCode.decode(codeFrom(ta.value), LL.mid || '', board);
           if (!d.ok) { say('cc_err_' + d.error, true); return; }
-          LL.circuit = d.circuit; LL.sel = null; structural(); drawLive(); say('cc_loaded'); App.sfx && App.sfx('ok');
+          LL.circuit = d.circuit; LL.sel = null; fitZoom(); structural(); drawLive(); say('cc_loaded'); App.sfx && App.sfx('ok');
         } })),
       ta, msg);
   }
@@ -773,7 +783,7 @@
         } }),
         h('button', { onclick: deleteSel, text: '🗑 ' + t('del') }),
         h('button', { onclick: pulse, text: '⏱ ' + t('pulse') }),
-        h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? Missions.boardFor(curMission()) : Logic.create(); LL.sel = null; structural(); drawLive(); } }),
+        h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? freshBoard() : Logic.create(); LL.sel = null; structural(); drawLive(); fitZoom(); } }),
         LL.fullCheckSlot = h('span', { class: 'benchcheck' }), // the Check button only exists in full screen, so nothing else on the page has two
         h('span', { class: 'dim grow', style: 'font-size:.8rem', text: t('hint_wire') }))),
       h('div', { class: 'dim', 'data-hint-kb': '1', style: 'font-size:.76rem;margin-top:4px', text: t('hint_kb') }),

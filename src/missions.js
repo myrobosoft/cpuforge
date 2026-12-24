@@ -430,8 +430,9 @@
   ];
 
   // Pre-wired board with locked, named inputs / outputs (and a clock).
-  function boardFor(mission) {
-    var c = Logic.create(), y = 0;
+  // opts.narrow (phones): the lamps sit closer to the switches (x 560 instead of 800), so the board can be shown larger on a narrow screen
+  function boardFor(mission, opts) {
+    var c = Logic.create(), y = 0, ox = opts && opts.narrow ? 560 : 800;
     var ins = mission.inputs.length + (mission.clock ? 1 : 0);
     var n = Math.max(ins, mission.outputs.length), step = Math.max(38, Math.min(70, Math.floor(440 / Math.max(1, n)))), y0 = 40;
     mission.inputs.forEach(function (name, k) {
@@ -439,7 +440,7 @@
     });
     if (mission.clock) Logic.addNode(c, 'CLK', 40, y0 + mission.inputs.length * step, { name: 'CLK', locked: true });
     mission.outputs.forEach(function (name, k) {
-      Logic.addNode(c, 'OUT', 800, y0 + k * step, { name: name, locked: true });
+      Logic.addNode(c, 'OUT', ox, y0 + k * step, { name: name, locked: true });
     });
     return c;
   }

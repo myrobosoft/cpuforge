@@ -12,7 +12,8 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i + 1 })) });
   const zoom = () => p.evaluate(() => App.save.zoom || 1);
   const wrapBox = async () => { await p.locator('svg.cv').scrollIntoViewIfNeeded(); return p.locator('.cvwrap').boundingBox(); };
-  must(await zoom() === 1, 'a phone starts at zoom 1');
+  must(await zoom() >= 1, 'a phone starts at fit zoom: ' + await zoom());
+  must(await p.evaluate(() => { const w = document.querySelector('.cvwrap').getBoundingClientRect(); return [...document.querySelectorAll('svg.cv [data-node]')].every(n => { const r = n.getBoundingClientRect(); return r.left >= w.left - 1 && r.right <= w.right + 1; }); }), 'a fresh board is fully in view');
   // pinch out on an empty part of the board
   let bx = await wrapBox(), cx = bx.x + bx.width / 2, cy = bx.y + bx.height * 0.7;
   await touch('touchStart', [{ x: cx - 20, y: cy }, { x: cx + 20, y: cy }]);
