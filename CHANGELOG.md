@@ -2,6 +2,23 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.71.0 — Sumo in the robot lab / سومو در آزمایشگاه ربات
+
+- **EN:** a new optional robot mission, **R13 Sumo: push it out**.
+  - The ring has a black edge band that the line sensors see. A block stands somewhere inside; the front distance sensor finds it, and you push it over the edge. The run ends the moment the block's centre is on the band. Driving out of the ring yourself ends the run too (status "fell").
+  - The block moves with the robot (no spin, no friction) and touching it is not a crash. If the robot only turns into it, it is nudged away.
+  - The hidden test starts the block on the other side, so a fixed turn passes the visible test and fails the hidden one. The reference program (Arduino C and MicroPython, both chips) backs off from the edge, pushes when the front sensor sees something, and spins left otherwise.
+  - Why the block only has to reach the band: the line sensors sit 50 mm ahead of the robot's centre, the block's centre is 107 mm ahead of it when pushed, so a block that had to leave the ring completely would be out of reach before the sensors saw the edge.
+  - Also fixed: the lesson lamp ("Y = 1") no longer has the 22 px dot drawn over its label; the robot page intro mentions the distance sensor.
+  - Tests: 5 new tests in `tests/robotdist.test.js` (references on both chips and languages, edge and block sensing, pushing, fall-out / fixed-turn / endless spin, snapshot and restore) and a sumo section in `tests/ui/robotdist.js`.
+- **FA:** یک مأموریت اختیاری تازهٔ ربات: **R13 سومو: بلوک را بیرون بران**.
+  - رینگ یک نوار سیاه لبه دارد که حسگرهای خط می‌بینند. یک بلوک جایی داخل رینگ است؛ حسگر فاصلهٔ جلو پیدایش می‌کند و تو از لبه ردش می‌کنی. اجرا همان لحظه که مرکز بلوک روی نوار برسد تمام می‌شود. اگر خودت از رینگ بیرون بروی هم اجرا تمام می‌شود (وضعیت «افتاد»).
+  - بلوک همراه ربات حرکت می‌کند (بدون چرخش و اصطکاک) و برخورد با آن تصادف نیست. اگر ربات فقط به سمتش بچرخد، بلوک کمی دور می‌شود.
+  - در تست پنهان بلوک از طرف دیگر شروع می‌شود، پس چرخش ثابت تست دیده‌شده را رد می‌شود و پنهان را می‌بازد. برنامهٔ مرجع (C آردوینو و MicroPython، هر دو تراشه) از لبه عقب می‌رود، وقتی حسگر جلو چیزی ببیند هل می‌دهد و در غیر این صورت به چپ می‌چرخد.
+  - چرا بلوک فقط باید به نوار برسد: حسگرهای خط ۵۰ میلی‌متر جلوتر از مرکز ربات‌اند و مرکز بلوک هنگام هل‌دادن ۱۰۷ میلی‌متر جلوتر است؛ اگر بلوک باید کامل از رینگ بیرون می‌رفت، پیش از دیدن لبه توسط حسگرها از دسترس خارج می‌شد.
+  - همچنین: لامپ درس («Y = 1») دیگر نقطهٔ ۲۲ پیکسلی روی برچسبش ندارد؛ مقدمهٔ صفحهٔ ربات حسگر فاصله را ذکر می‌کند.
+  - تست‌ها: ۵ تست تازه در `tests/robotdist.test.js` و بخش سومو در `tests/ui/robotdist.js`.
+
 ## v2.70.1 — Phone layout fixes from a first-time-player review / اصلاح چینش گوشی پس از بررسی تازه‌کار
 
 - **EN:** found by walking every lab on a 390 px phone as a new player.

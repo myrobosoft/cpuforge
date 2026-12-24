@@ -40,7 +40,7 @@
     return out;
   }
   function build(id, variant) {
-    var paths, start, end, endTh = 0, i, pts, extra = [], rects = null, noLine = false, zone = 0, noEndBar = false, noFlip = false;
+    var paths, start, end, endTh = 0, i, pts, extra = [], rects = null, ring = null, noLine = false, zone = 0, noEndBar = false, noFlip = false;
     if (id === 'R1') { paths = [[[0, 0], [600, 0], [900, 150], [1500, 150]]]; start = { x: 0, y: 0, th: 0 }; end = [1500, 150]; }
     else if (id === 'R2') { paths = [[[0, 0], [400, 0], [400, 300], [800, 300], [800, 0], [1200, 0]]]; start = { x: 0, y: 0, th: 0 }; end = [1200, 0]; }
     else if (id === 'R3') { pts = []; for (i = 0; i <= 1500; i += 25) pts.push([i, Math.round(70 * Math.sin(i / 140) * 10) / 10]); paths = [pts]; start = { x: 0, y: 0, th: Math.atan(0.5) }; end = pts[pts.length - 1]; endTh = Math.atan2(pts[pts.length - 1][1] - pts[pts.length - 2][1], 25); }
@@ -67,9 +67,13 @@
       if (variant === 'mirror') fr = fr.map(function (f) { return [f[0], -f[3], f[2], -f[1]]; });
       paths = []; start = { x: 0, y: 0, th: 0 }; end = [1750, 0]; extra = [barAt(1750, 0, 0)]; noEndBar = true; noFlip = true; noLine = true; rects = mazeRects(fr);
     }
+    else if (id === 'R13') {   // sumo: push the block out of the ring (black edge band), never leave the ring yourself. The hidden test has the block on the other side.
+      var bp = variant === 'mirror' ? [-60, -230] : [0, 230]; paths = []; start = { x: -200, y: 0, th: 0 }; end = [0, 0]; noEndBar = true; noFlip = true; noLine = true;
+      rects = [{ x0: bp[0] - 45, y0: bp[1] - 45, x1: bp[0] + 45, y1: bp[1] + 45, push: true }]; ring = { r: 380, w: 35 };
+    }
     else { paths = [[[0, 0], [200, 0]], [[280, 0], [500, 0], [500, 250], [900, 250], [900, 100], [1300, 100], [1300, -200], [1700, -200]]]; start = { x: 0, y: 0, th: 0 }; end = [1700, -200]; endTh = 0; }
     var tr = { id: id, paths: paths, start: start, end: end, bars: noEndBar ? extra : extra.concat([barAt(end[0], end[1], endTh)]) };
-    if (rects) tr.rects = rects; if (noLine) tr.noLine = true; if (zone) tr.zone = zone;
+    if (rects) tr.rects = rects; if (ring) tr.ring = ring; if (noLine) tr.noLine = true; if (zone) tr.zone = zone;
     if (id === 'R6' || id === 'R7' || id === 'R7b' || id === 'R9') tr.pwm = true; if (id === 'R6') tr.vmax = 0.56; if (id === 'R7') tr.wmax = 0.006; if (id === 'R7b') tr.wmax = 0.004;
     // R9: a speed limit between the first and the second bar (from the moment the sensors reach one until they reach the other: 50 mm ahead of the robot, half a bar = 25 mm)
     if (id === 'R9') tr.vzones = [{ x0: extra[0].cx - 70, x1: extra[1].cx - 80, vmax: 0.45 }];
@@ -85,7 +89,7 @@
   }
   function distLine(tr, px, py) { var best = 1e9; for (var i = 0; i < tr.paths.length; i++) { var p = tr.paths[i]; for (var j = 0; j + 1 < p.length; j++) { var d = distSeg(px, py, p[j], p[j + 1]); if (d < best) best = d; } } return best; }
   function inBar(b, px, py) { var c = Math.cos(b.th), s = Math.sin(b.th), dx = px - b.cx, dy = py - b.cy, u = dx * c + dy * s, v = -dx * s + dy * c; return Math.abs(u) <= b.len / 2 && Math.abs(v) <= b.wid / 2; }
-  function onLine(tr, px, py) { if (distLine(tr, px, py) <= LINE_HALF) return 1; for (var i = 0; i < tr.bars.length; i++) if (inBar(tr.bars[i], px, py)) return 1; return 0; }
+  function onLine(tr, px, py) { if (tr.ring) { var rd = Math.sqrt(px * px + py * py); if (rd <= tr.ring.r && rd >= tr.ring.r - tr.ring.w) return 1; } if (distLine(tr, px, py) <= LINE_HALF) return 1; for (var i = 0; i < tr.bars.length; i++) if (inBar(tr.bars[i], px, py)) return 1; return 0; }
 
   // ---- simulation ----
   function Sim(kind, asm, track, limit) {
@@ -132,9 +136,26 @@
     if (!tr.rects) return false;
     for (j = 0; j < BODY.length; j++) {
       px = this.x + BODY[j][0] * c - BODY[j][1] * sn; py = this.y + BODY[j][0] * sn + BODY[j][1] * c;
-      for (i = 0; i < tr.rects.length; i++) { r = tr.rects[i]; if (!r.gone && px >= r.x0 && px <= r.x1 && py >= r.y0 && py <= r.y1) return true; }
+      for (i = 0; i < tr.rects.length; i++) { r = tr.rects[i]; if (!r.gone && !r.push && px >= r.x0 && px <= r.x1 && py >= r.y0 && py <= r.y1) return true; }
     }
     return false;
+  };
+  // v2.71 sumo: a block the robot can push. It moves with the robot (no spinning, no friction): the robot's own move of this tick, or a small nudge away from the robot when it only turns into the block.
+  Sim.prototype.bodyIn = function (r) {
+    var c = Math.cos(this.th), sn = Math.sin(this.th), j, px, py;
+    for (j = 0; j < BODY.length; j++) { px = this.x + BODY[j][0] * c - BODY[j][1] * sn; py = this.y + BODY[j][0] * sn + BODY[j][1] * c; if (px >= r.x0 && px <= r.x1 && py >= r.y0 && py <= r.y1) return true; }
+    return false;
+  };
+  Sim.prototype.pushBlocks = function (dx, dy) {
+    var tr = this.track, i, r, k, mx, my, l;
+    for (i = 0; i < tr.rects.length; i++) {
+      r = tr.rects[i]; if (!r.push) continue;
+      for (k = 0; k < 3 && this.bodyIn(r); k++) {
+        mx = dx; my = dy;
+        if (Math.abs(dx) + Math.abs(dy) < 0.02) { mx = (r.x0 + r.x1) / 2 - this.x; my = (r.y0 + r.y1) / 2 - this.y; l = Math.sqrt(mx * mx + my * my) || 1; mx = 2 * mx / l; my = 2 * my / l; }
+        r.x0 += mx; r.x1 += mx; r.y0 += my; r.y1 += my;
+      }
+    }
   };
   // PWM: the motor bits are averaged over the cycles of each 10 ms tick, so a program that toggles a
   // motor bit quickly (software PWM) runs that wheel at the fraction of time it was on.
@@ -159,7 +180,13 @@
     // obstacles that go away once the robot has waited near them (R11)
     var still0 = d[0] === 0 && d[1] === 0 && d[2] === 0 && d[3] === 0; this.stillT = still0 ? this.stillT + 1 : 0;
     if (this.track.rects) { var ri, rr0; for (ri = 0; ri < this.track.rects.length; ri++) { rr0 = this.track.rects[ri]; if (rr0.rm && !rr0.gone && this.stillT >= rr0.rm.after && Math.hypot(this.x - (rr0.x0 + rr0.x1) / 2, this.y - (rr0.y0 + rr0.y1) / 2) < rr0.rm.near) rr0.gone = true; }
+      this.pushBlocks(v * Math.cos(this.th), v * Math.sin(this.th));
       if (this.crashed()) { this.status = 'crash'; this.msg = 'hit an obstacle'; return this.status; } }
+    if (this.track.ring) {
+      var q, bc;
+      for (q = 0; q < this.track.rects.length; q++) if (this.track.rects[q].push) { bc = Math.hypot((this.track.rects[q].x0 + this.track.rects[q].x1) / 2, (this.track.rects[q].y0 + this.track.rects[q].y1) / 2); if (bc >= this.track.ring.r - this.track.ring.w + 10) { this.status = 'finish'; this.msg = 'the block is over the edge'; return this.status; } }
+      if (Math.hypot(this.x, this.y) > this.track.ring.r) { this.status = 'fell'; this.msg = 'drove out of the ring'; return this.status; }
+    }
     var dEnd = Math.hypot(this.x - this.track.end[0], this.y - this.track.end[1]);
     if (dEnd < (this.track.zone || ZONE) && idle) { if (++this.still >= 20) { this.status = 'finish'; return this.status; } } else this.still = 0;
     if (this.track.noLine) { if (this.ticks >= this.limit) { this.status = 'timeout'; this.msg = this.cmd === 0 ? 'stopped before the finish' : 'too slow / never finished'; } return this.status; }
@@ -169,8 +196,8 @@
     return this.status;
   };
   Sim.prototype.barNear = function () { return false; };
-  Sim.prototype.snapshot = function () { return { m: this.m.snapshot(), x: this.x, y: this.y, th: this.th, cmd: this.cmd, pd: this.pduty.slice(), md: this.maxDev, acc: this.acc.slice(), lc: this.lastCyc, duty: this.duty.slice(), ticks: this.ticks, status: this.status, msg: this.msg, still: this.still, tl: this.trail.length, sens: this.sens, dsel: this.dsel, stT: this.stillT, hl: this.hist.length, gone: this.track.rects ? this.track.rects.map(function (r) { return r.gone ? 1 : 0; }) : null }; };
-  Sim.prototype.restore = function (s) { this.m.restore(s.m); this.x = s.x; this.y = s.y; this.th = s.th; this.cmd = s.cmd; this.pduty = s.pd ? s.pd.slice() : [1, 1, 1, 1]; this.maxDev = s.md; this.acc = s.acc.slice(); this.lastCyc = s.lc; this.duty = s.duty.slice(); this.ticks = s.ticks; this.status = s.status; this.msg = s.msg; this.still = s.still; this.trail.length = s.tl; this.sens = s.sens; this.dsel = s.dsel || 0; this.stillT = s.stT || 0; this.hist.length = Math.min(this.hist.length, s.hl || 0); if (s.gone && this.track.rects) { var gi; for (gi = 0; gi < s.gone.length; gi++) this.track.rects[gi].gone = !!s.gone[gi]; } };
+  Sim.prototype.snapshot = function () { return { m: this.m.snapshot(), x: this.x, y: this.y, th: this.th, cmd: this.cmd, pd: this.pduty.slice(), md: this.maxDev, acc: this.acc.slice(), lc: this.lastCyc, duty: this.duty.slice(), ticks: this.ticks, status: this.status, msg: this.msg, still: this.still, tl: this.trail.length, sens: this.sens, dsel: this.dsel, stT: this.stillT, hl: this.hist.length, gone: this.track.rects ? this.track.rects.map(function (r) { return r.gone ? 1 : 0; }) : null, rc: this.track.rects ? this.track.rects.map(function (r) { return [r.x0, r.y0, r.x1, r.y1]; }) : null }; };
+  Sim.prototype.restore = function (s) { this.m.restore(s.m); this.x = s.x; this.y = s.y; this.th = s.th; this.cmd = s.cmd; this.pduty = s.pd ? s.pd.slice() : [1, 1, 1, 1]; this.maxDev = s.md; this.acc = s.acc.slice(); this.lastCyc = s.lc; this.duty = s.duty.slice(); this.ticks = s.ticks; this.status = s.status; this.msg = s.msg; this.still = s.still; this.trail.length = s.tl; this.sens = s.sens; this.dsel = s.dsel || 0; this.stillT = s.stT || 0; this.hist.length = Math.min(this.hist.length, s.hl || 0); if (s.gone && this.track.rects) { var gi; for (gi = 0; gi < s.gone.length; gi++) { this.track.rects[gi].gone = !!s.gone[gi]; if (s.rc) { this.track.rects[gi].x0 = s.rc[gi][0]; this.track.rects[gi].y0 = s.rc[gi][1]; this.track.rects[gi].x1 = s.rc[gi][2]; this.track.rects[gi].y1 = s.rc[gi][3]; } } } };
   function compile(kind, src) { return kind === 'avr' ? AVR.assemble(src) : ARM.assemble(src); }
   // v2.54: the robot can also be programmed in the C or Python subsets (sensors = PINB / read(), motors = PORTB / write(m)).
   // toAsm turns such a program into assembly for the chip; errors come back as {line, en, fa}, never thrown.
@@ -199,7 +226,7 @@
     arm: { R6: '  mov r5, #0\n  mov r4, #0          @ last non-zero reading\nloop:\n  swi 2               @ r0 = sensors\n  cmp r0, #7\n  beq stop            @ finish bar\n  cmp r0, #0\n  bne seen\n  mov r1, #3          @ line lost: straight (dashed gap)...\n  cmp r4, #1\n  moveq r1, #6        @ ...unless last seen on the left: pivot left\n  cmp r4, #3\n  moveq r1, #6\n  cmp r4, #4\n  moveq r1, #9        @ ...or on the right: pivot right\n  cmp r4, #6\n  moveq r1, #9\n  b go\nseen:\n  mov r4, r0          @ remember\n  mov r1, #3\n  cmp r0, #1\n  moveq r1, #2        @ line on the left: only the right motor\n  cmp r0, #3\n  moveq r1, #2\n  cmp r0, #4\n  moveq r1, #1        @ line on the right: only the left motor\n  cmp r0, #6\n  moveq r1, #1\ngo:\n  add r5, r5, #1\n  tst r5, #1          @ PWM gate: motors on every other pass (duty 50%)\n  moveq r1, #0\n  mov r0, r1\n  swi 1               @ motors\n  b loop\nstop:\n  mov r0, #0\n  swi 1\n  swi 0\n', R7: '  mov r4, #0          @ s = filtered error (signed)\n  mov r5, #0          @ PWM counter 0..7\n  mov r6, #8          @ left duty\n  mov r7, #8          @ right duty\nloop:\n  swi 2               @ r0 = sensors (bit0 left, bit1 centre, bit2 right)\n  cmp r0, #7\n  beq stop\n  cmp r5, #0\n  bne pwm             @ the controller runs once per PWM period\n  mov r1, #0          @ e = right - left\n  tst r0, #4\n  addne r1, r1, #1\n  tst r0, #1\n  subne r1, r1, #1\n  cmp r0, #0\n  beq keep            @ line lost: keep the old filter value\n  sub r4, r4, r4, asr #2   @ s = s - s/4 + 8e\n  add r4, r4, r1, lsl #3\nkeep:\n  mov r2, r4, asr #2  @ t = s / 4\n  mov r6, #8\n  mov r7, #8\n  cmp r2, #0\n  bge right\n  rsb r2, r2, #0      @ line on the left: slow the left wheel\n  cmp r2, #4\n  movgt r2, #4\n  sub r6, r6, r2\n  b pwm\nright:\n  cmp r2, #4\n  movgt r2, #4\n  sub r7, r7, r2\npwm:\n  mov r0, #0\n  cmp r5, r6\n  orrlt r0, r0, #1\n  cmp r5, r7\n  orrlt r0, r0, #2\n  swi 1               @ motors\n  add r5, r5, #1\n  and r5, r5, #7\n  b loop\nstop:\n  mov r0, #0\n  swi 1\n  swi 0\n' }
   };
   // R7b, R8 and R9 have no hand-written assembly reference: their reference is the C example, compiled for the chip (it sets the par)
-  var HL_REF_TASKS = { R7b: 1, R8: 1, R9: 1, R10: 1, R11: 1, R12: 1 };
+  var HL_REF_TASKS = { R7b: 1, R8: 1, R9: 1, R10: 1, R11: 1, R12: 1, R13: 1 };
   function refSrc(kind, id) { if (REF_PWM[kind][id]) return REF_PWM[kind][id]; if (HL_REF_TASKS[id] && HL) { var r = toAsm(kind, 'c', HL.c[id] || HL.ca[id]); if (r.ok) return r.asm; } return REF[kind]; }
 
   var TASKS = [
@@ -219,7 +246,8 @@
     { id: 'R9', optional: true, after: 'R7', title: L2('The school zone', 'ناحیهٔ مدرسه'), pwm: true, brief: L2('Bar 1 starts a school zone with a speed limit of 0.45 mm per tick, bar 2 ends it, bar 3 is the finish. The limit applies from the moment the sensors reach bar 1 until they reach bar 2; outside the zone there is none. Too fast inside and you are disqualified; slow everywhere and you are too late for the time star. Count the bars and change the wheel duty (software PWM) as you cross them. Written for C and Python, assembly works too. Stars: finish without speeding, hidden mirrored track, and be within 1.3x the reference time.', 'نوار ۱ ناحیهٔ مدرسه را با محدودیت سرعت ۰٫۴۵ میلی‌متر در هر گام شروع می‌کند، نوار ۲ آن را تمام می‌کند و نوار ۳ پایان است. محدودیت از لحظه‌ای که سنسورها به نوار ۱ می‌رسند تا لحظه‌ای که به نوار ۲ می‌رسند برقرار است؛ بیرون از ناحیه محدودیتی نیست. داخل ناحیه تندتر بروی رد می‌شوی؛ همه‌جا آهسته بروی برای ستارهٔ زمان دیر است. نوارها را بشمار و هنگام عبور از آن‌ها دیوتی چرخ‌ها را (PWM نرم‌افزاری) عوض کن. برای C و پایتون نوشته شده، با اسمبلی هم می‌شود. ستاره‌ها: تمام‌کردن بدون تخطی از سرعت، مسیر قرینهٔ پنهان، و حداکثر ۱٫۳ برابر زمان مرجع.') },
     { id: 'R10', optional: true, after: 'R4', dist: true, hidden: L2('Hidden: the wall is 200 mm farther', 'پنهان: دیوار ۲۰۰ میلی‌متر دورتر است'), title: L2('Stop before the wall', 'ایست پیش از دیوار'), brief: L2('A wall stands across the end of the line. The distance sensor tells you how far the nearest thing ahead is, in centimetres (0..31, 31 = nothing in range): analogRead(DISTANCE_FRONT) in Arduino C, ADC(Pin(DISTANCE_FRONT)).read() in MicroPython; with registers write 64 to the output port, then read the input port and shift it right by 3. Follow the line and stop with the sensor reading between 5 and 11 cm, without touching the wall. The hidden test puts the wall 200 mm farther, so counting steps will not work. Stars: finish, hidden test, and be within 1.3x the reference time.', 'دیواری انتهای خط را می‌بندد. حسگر فاصله می‌گوید نزدیک‌ترین چیز جلو چند سانتی‌متر دورتر است (۰ تا ۳۱، عدد ۳۱ یعنی چیزی در برد نیست): در C آردوینو analogRead(DISTANCE_FRONT)، در MicroPython ADC(Pin(DISTANCE_FRONT)).read()؛ با ثبات‌ها عدد ۶۴ را در پورت خروجی بنویس، بعد پورت ورودی را بخوان و ۳ بیت به راست ببر. خط را دنبال کن و وقتی حسگر بین ۵ تا ۱۱ سانتی‌متر را نشان می‌دهد بایست، بدون برخورد به دیوار. آزمون پنهان دیوار را ۲۰۰ میلی‌متر دورتر می‌گذارد، پس شمردن گام‌ها جواب نمی‌دهد. ستاره‌ها: رسیدن، آزمون پنهان، و زمان حداکثر ۱٫۳ برابر مرجع.') },
     { id: 'R11', optional: true, after: 'R10', dist: true, hidden: L2('Hidden: the box is 200 mm farther', 'پنهان: جعبه ۲۰۰ میلی‌متر دورتر است'), title: L2('The box on the line', 'جعبه روی خط'), brief: L2('A box sits on the line. Do not touch it: stop in front of it and wait. After you have stood still for 1.5 s someone takes the box away; then carry on to the finish bar. A program that never stops hits the box; one that stops for good never finishes. This is a small state machine: "waiting" and "driving", with the distance sensor as the switch between them. Stars: finish, hidden test (the box is 200 mm farther), and be within 1.3x the reference time.', 'جعبه‌ای روی خط است. به آن نزن: جلوی آن بایست و صبر کن. وقتی ۱٫۵ ثانیه ساکن ماندی کسی جعبه را برمی‌دارد؛ بعد به نوار پایان برو. برنامه‌ای که هرگز نایستد به جعبه می‌خورد و برنامه‌ای که برای همیشه بایستد هرگز نمی‌رسد. این یک ماشین حالت کوچک است: «منتظر» و «در حال رفتن» و حسگر فاصله کلید میان آن‌هاست. ستاره‌ها: رسیدن، آزمون پنهان (جعبه ۲۰۰ میلی‌متر دورتر) و زمان حداکثر ۱٫۳ برابر مرجع.') },
-    { id: 'R12', optional: true, after: 'R11', dist: true, hidden: L2('Hidden: the mirrored maze', 'پنهان: پیچ‌وخم قرینه'), title: L2('The maze', 'پیچ‌وخم'), brief: L2('A maze with no line to follow. Three distance sensors look front, left and right (DISTANCE_FRONT, DISTANCE_LEFT, DISTANCE_RIGHT). Find the way out with the left-hand rule: keep a wall on your left, turn left when it opens, turn right when the front is blocked. The exit is marked by a black bar across the corridor: stop on it. Touching a wall ends the run. Stars: finish, hidden test (the mirrored maze), and be within 1.3x the reference time.', 'پیچ‌وخمی بدون خط. سه حسگر فاصله جلو و چپ و راست را می‌بینند (DISTANCE_FRONT و DISTANCE_LEFT و DISTANCE_RIGHT). راه خروج را با قاعدهٔ دست چپ پیدا کن: دیوار را سمت چپ نگه دار، وقتی باز شد به چپ بپیچ و وقتی جلو بسته شد به راست. خروجی با یک نوار سیاه عرض راهرو علامت خورده است: رویش بایست. برخورد به دیوار اجرا را تمام می‌کند. ستاره‌ها: رسیدن، آزمون پنهان (پیچ‌وخم قرینه) و زمان حداکثر ۱٫۳ برابر مرجع.') }
+    { id: 'R12', optional: true, after: 'R11', dist: true, hidden: L2('Hidden: the mirrored maze', 'پنهان: پیچ‌وخم قرینه'), title: L2('The maze', 'پیچ‌وخم'), brief: L2('A maze with no line to follow. Three distance sensors look front, left and right (DISTANCE_FRONT, DISTANCE_LEFT, DISTANCE_RIGHT). Find the way out with the left-hand rule: keep a wall on your left, turn left when it opens, turn right when the front is blocked. The exit is marked by a black bar across the corridor: stop on it. Touching a wall ends the run. Stars: finish, hidden test (the mirrored maze), and be within 1.3x the reference time.', 'پیچ‌وخمی بدون خط. سه حسگر فاصله جلو و چپ و راست را می‌بینند (DISTANCE_FRONT و DISTANCE_LEFT و DISTANCE_RIGHT). راه خروج را با قاعدهٔ دست چپ پیدا کن: دیوار را سمت چپ نگه دار، وقتی باز شد به چپ بپیچ و وقتی جلو بسته شد به راست. خروجی با یک نوار سیاه عرض راهرو علامت خورده است: رویش بایست. برخورد به دیوار اجرا را تمام می‌کند. ستاره‌ها: رسیدن، آزمون پنهان (پیچ‌وخم قرینه) و زمان حداکثر ۱٫۳ برابر مرجع.') },
+    { id: 'R13', optional: true, after: 'R12', dist: true, hidden: L2('Hidden: the block starts on the other side', 'پنهان: بلوک آن طرف شروع می‌شود'), title: L2('Sumo: push it out', 'سومو: بلوک را بیرون بران'), brief: L2('A sumo ring: its edge is a black band that the line sensors can see. A block stands somewhere inside, and you do not know where. Find it with the front distance sensor (spin until it reads less than 31 cm), then push it over the black edge (its centre on the band is enough). Never drive over the edge yourself: if you see black, back off and turn. The run ends the moment the block is over. Stars: block over the edge, hidden test (the block starts on the other side, so a fixed turn will fail), and be within 1.3x the reference time.', 'یک رینگ سومو: لبه‌اش یک نوار سیاه است که حسگرهای خط می‌بینند. یک بلوک جایی داخل رینگ ایستاده و نمی‌دانی کجاست. با حسگر فاصلهٔ جلو پیدایش کن (بچرخ تا کمتر از ۳۱ سانتی‌متر بخواند) و از لبهٔ سیاه ردش کن (مرکزش روی نوار باشد کافی است). خودت هیچ‌وقت از لبه رد نشو: اگر سیاه دیدی عقب برو و بپیچ. اجرا همان لحظه که بلوک از لبه رد شود تمام می‌شود. ستاره‌ها: بلوک از لبه رد شود، تست پنهان (بلوک آن طرف شروع می‌شود، پس چرخش ثابت جواب نمی‌دهد) و در ۱٫۳ برابر زمان مرجع.') },
   ];
   TASKS.forEach(function (t) { t.limitBase = 5000; });
 

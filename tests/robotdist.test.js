@@ -97,6 +97,49 @@ test('robotdist: the history (for the strip chart) has one entry per step: senso
 });
 
 test('robotdist: the new tracks are optional side tracks with a hidden-test name, and the brief names the sensor', () => {
-  for (const id of ['R10', 'R11', 'R12']) { const t = T(id); assert.ok(t.optional && t.dist && t.after, id); assert.ok(t.hidden.en && t.hidden.fa && t.brief.en.length > 100 && t.brief.fa.length > 100); }
+  for (const id of ['R10', 'R11', 'R12', 'R13']) { const t = T(id); assert.ok(t.optional && t.dist && t.after, id); assert.ok(t.hidden.en && t.hidden.fa && t.brief.en.length > 100 && t.brief.fa.length > 100); }
   assert.ok(/DISTANCE_FRONT/.test(T('R10').brief.en) && /DISTANCE_LEFT/.test(T('R12').brief.en));
+});
+
+// ---- v2.71 sumo (R13) ----
+test('robotdist: R13 the sumo reference earns three stars on both chips and in both languages; the hidden block is on the other side', () => {
+  for (const [kind, lang] of [['avr', 'c'], ['avr', 'py'], ['arm', 'c'], ['arm', 'py']]) {
+    const j = R.judge(kind, T('R13'), R.apiExample(lang, 'R13'), lang); assert.strictEqual(stars(j), '***', kind + lang + JSON.stringify(j.tests));
+  }
+  const a = R.build('R13'), b = R.build('R13', 'mirror');
+  assert.ok(a.rects[0].y0 > 0 && b.rects[0].y1 < 0, 'the block starts left of the robot, then right of it');
+  assert.ok(a.ring && a.rects[0].push && a.noLine);
+});
+
+test('robotdist: R13 the ring edge is black to the line sensors (and nowhere else), the block shows up on the distance sensor', () => {
+  const tr = R.build('R13'), c = (x, y) => { const s = sim('avr', 'c', 'void main() { while (1) { } }', 'R13'); s.x = x; s.y = y; s.th = 0; s.readSens(); return s.sens & 7; };
+  assert.strictEqual(c(0, 0), 0, 'inside: white');
+  const s = sim('avr', 'c', 'void main() { while (1) { } }', 'R13'); s.x = 320; s.y = 0; s.th = 0; s.readSens(); assert.ok((s.sens & 7) > 0, 'the sensors, 50 mm ahead of the centre, reach the band at 345 mm');
+  assert.strictEqual(c(280, 0), 0, 'before the band: white (the sensors are at 330)');
+  const f = sim('avr', 'c', 'void main() { while (1) { } }', 'R13'); f.th = Math.atan2(230, 200); assert.ok(f.distCm(0) < 31, 'facing the block: seen');
+  f.th = Math.PI; assert.strictEqual(f.distCm(0), 31, 'facing away: nothing');
+});
+
+test('robotdist: R13 the block is pushed with the robot, and it is not a crash; a robot that only turns into it nudges it away', () => {
+  const s = sim('avr', 'c', 'void loop() { digitalWrite(MOTOR_LEFT, 1); digitalWrite(MOTOR_RIGHT, 1); }', 'R13', null, 3000);
+  s.th = Math.atan2(230, 200); const b = s.track.rects[0], c0 = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  run(s, 350); const c1 = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
+  assert.notStrictEqual(s.status, 'crash'); assert.ok(Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > 20, 'the block moved: ' + c0 + ' -> ' + c1);
+  assert.ok(Math.abs(b.x1 - b.x0 - 90) < 1e-6 && Math.abs(b.y1 - b.y0 - 90) < 1e-6, 'it keeps its size');
+});
+
+test('robotdist: R13 driving straight on falls out of the ring; a fixed turn passes the visible test and fails the hidden one; spinning forever times out', () => {
+  const fall = run(sim('avr', 'c', 'void loop() { digitalWrite(MOTOR_LEFT, 1); digitalWrite(MOTOR_RIGHT, 1); }', 'R13', null, 3000), 3000);
+  assert.strictEqual(fall.status, 'fell'); assert.ok(/ring/.test(fall.msg));
+  const spin = run(sim('avr', 'c', 'void loop() { digitalWrite(MOTOR_RIGHT, 1); digitalWrite(MOTOR_LEFT_BACK, 1); }', 'R13', null, 1500), 1500);
+  assert.strictEqual(spin.status, 'timeout');
+  // turn left a fixed time, then drive: right for the block at the top, wrong for the one at the bottom
+  const fixed = 'void main() { pinMode(MOTOR_LEFT, OUTPUT); pinMode(MOTOR_RIGHT, OUTPUT); digitalWrite(MOTOR_RIGHT, 1); digitalWrite(MOTOR_LEFT_BACK, 1); delay(255); delay(175); digitalWrite(MOTOR_LEFT_BACK, 0); digitalWrite(MOTOR_LEFT, 1); while (1) { if (digitalRead(SENSOR_CENTER)) { digitalWrite(MOTOR_LEFT, 0); digitalWrite(MOTOR_RIGHT, 0); } } }';
+  for (const kind of ['avr', 'arm']) { const j = R.judge(kind, T('R13'), fixed, 'c'); assert.strictEqual(j.tests[0].status, 'finish', kind + ' ' + JSON.stringify(j.tests)); assert.notStrictEqual(j.tests[1].status, 'finish', kind + ' the hidden block is elsewhere'); }
+});
+
+test('robotdist: R13 snapshot and restore bring the block back', () => {
+  const s = sim('avr', 'c', HL.ca.R13, 'R13', null, 3000); run(s, 250); const b = s.track.rects[0]; const snap = s.snapshot(), at = [b.x0, b.y0, b.x1, b.y1];
+  run(s, 100); assert.notDeepStrictEqual([b.x0, b.y0, b.x1, b.y1], at, 'the block moved after the snapshot');
+  s.restore(snap); assert.deepStrictEqual([b.x0, b.y0, b.x1, b.y1], at);
 });

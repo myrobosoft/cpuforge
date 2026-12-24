@@ -398,6 +398,36 @@
   ], C_STEER, ['}']));
 
 
+  // R13: sumo. Back off when a line sensor sees the black edge, push when the front sensor sees the block, otherwise spin left to look for it
+  CA.R13 = J([
+    'void setup() {',
+    '  pinMode(MOTOR_LEFT, OUTPUT);',
+    '  pinMode(MOTOR_RIGHT, OUTPUT);',
+    '}',
+    '',
+    'void drive(uint8_t lf, uint8_t rf, uint8_t lb, uint8_t rb) {',
+    '  digitalWrite(MOTOR_LEFT, lf);',
+    '  digitalWrite(MOTOR_RIGHT, rf);',
+    '  digitalWrite(MOTOR_LEFT_BACK, lb);',
+    '  digitalWrite(MOTOR_RIGHT_BACK, rb);',
+    '}',
+    '',
+    'void loop() {',
+    '  uint8_t edge = digitalRead(SENSOR_LEFT) | digitalRead(SENSOR_CENTER) | digitalRead(SENSOR_RIGHT);',
+    '  if (edge) {                                   // the black edge of the ring: back off and turn away',
+    '    drive(0, 0, 1, 1);',
+    '    delay(250);',
+    '    drive(0, 1, 1, 0);',
+    '    delay(250);',
+    '    return;',
+    '  }',
+    '  if (analogRead(DISTANCE_FRONT) < 31) {        // the block is ahead: push',
+    '    drive(1, 1, 0, 0);',
+    '  } else {                                      // nothing ahead: spin left on the spot and look',
+    '    drive(0, 1, 1, 0);',
+    '  }',
+    '}'
+  ]);
   // R12: the maze. Keep the left wall at 8 cm (steer by the PWM unit), pivot right when the front is blocked, stop on the black exit bar
   CA.R12 = J([
     'void setup() {',
@@ -565,6 +595,37 @@
     '    else:'
   ], P_STEER.map(function (x) { return '    ' + x; })));
 
+
+  PM.R13 = J([
+    'from machine import Pin, ADC',
+    'from time import sleep_ms',
+    '',
+    's_left = Pin(SENSOR_LEFT, Pin.IN)',
+    's_centre = Pin(SENSOR_CENTER, Pin.IN)',
+    's_right = Pin(SENSOR_RIGHT, Pin.IN)',
+    'front = ADC(Pin(DISTANCE_FRONT))',
+    'm_left = Pin(MOTOR_LEFT, Pin.OUT)',
+    'm_right = Pin(MOTOR_RIGHT, Pin.OUT)',
+    'b_left = Pin(MOTOR_LEFT_BACK, Pin.OUT)',
+    'b_right = Pin(MOTOR_RIGHT_BACK, Pin.OUT)',
+    '',
+    'def drive(lf, rf, lb, rb):',
+    '    m_left.value(lf)',
+    '    m_right.value(rf)',
+    '    b_left.value(lb)',
+    '    b_right.value(rb)',
+    '',
+    'while True:',
+    '    if s_left.value() or s_centre.value() or s_right.value():   # the black edge: back off and turn away',
+    '        drive(0, 0, 1, 1)',
+    '        sleep_ms(250)',
+    '        drive(0, 1, 1, 0)',
+    '        sleep_ms(250)',
+    '    elif front.read() < 31:         # the block is ahead: push',
+    '        drive(1, 1, 0, 0)',
+    '    else:                           # nothing ahead: spin left and look',
+    '        drive(0, 1, 1, 0)'
+  ]);
 
   PM.R12 = J([
     'from machine import Pin, PWM, ADC',

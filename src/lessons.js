@@ -27,7 +27,7 @@
         row.appendChild(h('button', { class: 'tog' + (vals[i] ? ' on' : ''), text: n + ' = ' + vals[i], onclick: function () { vals[i] ^= 1; draw(); } }));
       });
       row.appendChild(h('span', { text: '→' }));
-      m.outputs.forEach(function (n, i) { row.appendChild(h('span', { class: 'led' + (out[i] ? ' on' : ''), text: n + ' = ' + out[i] })); });
+      m.outputs.forEach(function (n, i) { row.appendChild(h('span', { class: 'led pill' + (out[i] ? ' on' : ''), text: n + ' = ' + out[i] })); });
       box.appendChild(row);
       if (m.inputs.length > 4) { box.appendChild(h('p', { class: 'dim', text: L('Too many inputs for a full truth table — flip the switches and watch the outputs.', 'ورودی‌ها برای جدول کامل زیاد است؛ کلیدها را بزن و خروجی را ببین.') })); return; }
       var tb = h('table', { class: 'tt', style: 'direction:ltr' }), hd = h('tr');

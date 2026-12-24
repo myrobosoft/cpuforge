@@ -4,8 +4,8 @@
   var App = window.App, h = App.h, t = App.t, R = window.Robot;
   App.addStr({
     tab_robot: { en: 'Robot', fa: 'ربات' },
-    rb_intro: { en: 'A robotics-contest classic: a line-following robot. Your AVR or ARM program reads 3 line sensors and drives 2 motors, with nothing else. The microcontroller runs at a scaled-down 100 kHz (1000 cycles = one 10 ms physics tick), so slow code makes a slow robot. Reach the black finish bar and stop.',
-      fa: 'یک کلاسیک مسابقات رباتیک: ربات خط‌دنبال‌کن. برنامهٔ AVR یا ARM تو ۳ سنسور خط را می‌خواند و ۲ موتور را می‌راند، همین. میکروکنترلر با کلاک کوچک‌شدهٔ ۱۰۰ کیلوهرتز کار می‌کند (۱۰۰۰ چرخه = یک گام فیزیک ۱۰ میلی‌ثانیه‌ای) پس کد کند یعنی ربات کند. به نوار سیاه پایان برس و بایست.' },
+    rb_intro: { en: 'A robotics-contest classic: a line-following robot. Your AVR or ARM program reads 3 line sensors and drives 2 motors, with nothing else. The microcontroller runs at a scaled-down 100 kHz (1000 cycles = one 10 ms physics tick), so slow code makes a slow robot. Reach the black finish bar and stop. Later tracks add a distance sensor (walls, a box, a maze, a sumo ring).',
+      fa: 'یک کلاسیک مسابقات رباتیک: ربات خط‌دنبال‌کن. برنامهٔ AVR یا ARM تو ۳ سنسور خط را می‌خواند و ۲ موتور را می‌راند، همین. میکروکنترلر با کلاک کوچک‌شدهٔ ۱۰۰ کیلوهرتز کار می‌کند (۱۰۰۰ چرخه = یک گام فیزیک ۱۰ میلی‌ثانیه‌ای) پس کد کند یعنی ربات کند. به نوار سیاه پایان برس و بایست. مسیرهای بعدی حسگر فاصله اضافه می‌کنند (دیوار، جعبه، ماز و رینگ سومو).' },
     rb_task: { en: 'Track', fa: 'مسیر' }, rb_arch: { en: 'Chip', fa: 'تراشه' },
     rb_lang: { en: 'Language', fa: 'زبان' }, rb_l_asm: { en: 'Assembly', fa: 'اسمبلی' }, rb_l_py: { en: 'MicroPython', fa: 'MicroPython' }, rb_l_c: { en: 'C (Arduino)', fa: 'C (آردوینو)' }, rb_ex2: { en: 'Register-style example', fa: 'نمونه با ثبات‌ها' }, rb_speed: { en: 'Speed', fa: 'سرعت' }, rb_chart: { en: 'Signals over time (last 4 s): line sensors, wheel speeds, front distance', fa: 'سیگنال‌ها در زمان (۴ ثانیهٔ اخیر): سنسورهای خط، سرعت چرخ‌ها، فاصلهٔ جلو' }, rb_dist: { en: 'distance front / left / right (cm)', fa: 'فاصله جلو / چپ / راست (سانتی‌متر)' },
     rb_comp: { en: '⚙ Compile & reset', fa: '⚙ کامپایل و ریست' }, rb_ex: { en: 'Example program', fa: 'برنامهٔ نمونه' }, rb_ex_pwm: { en: 'The PWM tracks need your own timing loop: there is no ready example here.', fa: 'مسیرهای PWM حلقهٔ زمان‌بندی خودت را می‌خواهند؛ نمونهٔ آماده ندارند.' },
@@ -17,7 +17,7 @@
     rb_io: { en: 'Sensors: bit0 left · bit1 centre · bit2 right (1 = black).  Motors: bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev.  Distance (obstacle tracks): write 64 + n to the output port (n: 0 front, 1 left, 2 right), then read input bits 3..7 = centimetres, 31 = nothing in range.  AVR: `in r16, PINB` / `out PORTB, r17`.  ARM: `swi 2` (→ r0) / `swi 1` (r0).  Finish: all 3 sensors black → stop (AVR `sleep`, ARM `swi 0`).',
       fa: 'سنسورها: بیت۰ چپ · بیت۱ وسط · بیت۲ راست (۱ = سیاه).  موتورها: بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب.  فاصله (مسیرهای مانع‌دار): عدد ۶۴ + n را به پورت خروجی بنویس (n: ۰ جلو، ۱ چپ، ۲ راست)، بعد بیت‌های ۳ تا ۷ ورودی را بخوان = سانتی‌متر، ۳۱ = چیزی در برد نیست.  AVR: ‏`in r16, PINB` / ‏`out PORTB, r17`.  ARM: ‏`swi 2` (به r0) / ‏`swi 1` (از r0).  پایان: هر ۳ سنسور سیاه ← توقف (AVR: ‏`sleep`، ARM: ‏`swi 0`).' },
     rb_stat: { en: 'time', fa: 'زمان' }, rb_sens: { en: 'sensors', fa: 'سنسورها' }, rb_mot: { en: 'motors', fa: 'موتورها' }, rb_cyc: { en: 'cycles', fa: 'چرخه' },
-    rb_finish: { en: 'Finished! Stopped on the bar.', fa: 'تمام شد! روی نوار ایستاد.' }, rb_lost: { en: 'Failed', fa: 'شکست' },
+    rb_finish: { en: 'Finished! Stopped on the bar.', fa: 'تمام شد! روی نوار ایستاد.' }, rb_finish_sumo: { en: 'Done! The block is over the edge.', fa: 'تمام شد! بلوک از لبه رد شد.' }, rb_lost: { en: 'Failed', fa: 'شکست' },
     rb_stars: { en: 'Stars: finish · also finish the hidden mirrored track · fast (≤ 1.3× reference time)', fa: 'ستاره‌ها: به پایان رسیدن · رسیدن در مسیر قرینهٔ پنهان · سریع (حداکثر ۱٫۳ برابر زمان مرجع)' },
     rb_par: { en: 'reference', fa: 'مرجع' },
     rb_learn: { en: 'Ideas to notice', fa: 'نکته‌هایی برای دقت' },
@@ -46,7 +46,7 @@
     S.sim = new R.Sim(a.arch, asm, R.build(a.task), 6000); S.bytes = a.arch === 'avr' ? asm.size * 2 : asm.size;
   }
   function tick(n) { var s = S.sim; if (!s) return; for (var i = 0; i < n && s.status === 'run'; i++) { if (s.ticks % 5 === 0 && (!S.snaps.length || S.snaps[S.snaps.length - 1].ticks !== s.ticks)) { S.snaps.push(s.snapshot()); if (S.snaps.length > 600) S.snaps.shift(); } s.tick(); } }
-  function bounds(tr) { var xs = [tr.start.x, tr.end[0]], ys = [tr.start.y, tr.end[1]]; tr.paths.forEach(function (p) { p.forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); }); (tr.rects || []).forEach(function (r) { xs.push(r.x0, r.x1); ys.push(r.y0, r.y1); }); var x0 = Math.min.apply(0, xs) - 120, x1 = Math.max.apply(0, xs) + 120, y0 = Math.min.apply(0, ys) - 120, y1 = Math.max.apply(0, ys) + 120; return { x0: x0, x1: x1, y0: y0, y1: y1 }; }
+  function bounds(tr) { var xs = [tr.start.x, tr.end[0]], ys = [tr.start.y, tr.end[1]]; tr.paths.forEach(function (p) { p.forEach(function (q) { xs.push(q[0]); ys.push(q[1]); }); }); (tr.rects || []).forEach(function (r) { xs.push(r.x0, r.x1); ys.push(r.y0, r.y1); }); if (tr.ring) { xs.push(-tr.ring.r, tr.ring.r); ys.push(-tr.ring.r, tr.ring.r); } var x0 = Math.min.apply(0, xs) - 120, x1 = Math.max.apply(0, xs) + 120, y0 = Math.min.apply(0, ys) - 120, y1 = Math.max.apply(0, ys) + 120; return { x0: x0, x1: x1, y0: y0, y1: y1 }; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function draw() {
     var cv = S.cv, c = cv.getContext('2d'), tr = S.sim ? S.sim.track : R.build(sv().task), b = bounds(tr), sc = Math.min(cv.width / (b.x1 - b.x0), cv.height / (b.y1 - b.y0)), s = S.sim, gx, gy;
@@ -56,10 +56,11 @@
     for (gx = Math.ceil(b.x0 / 100) * 100; gx < b.x1; gx += 100) { c.moveTo(X(gx), 0); c.lineTo(X(gx), cv.height); }
     for (gy = Math.ceil(b.y0 / 100) * 100; gy < b.y1; gy += 100) { c.moveTo(0, Y(gy)); c.lineTo(cv.width, Y(gy)); }
     c.stroke();
+    if (tr.ring) { c.strokeStyle = '#111827'; c.lineWidth = tr.ring.w * sc; c.beginPath(); c.arc(X(0), Y(0), (tr.ring.r - tr.ring.w / 2) * sc, 0, Math.PI * 2); c.stroke(); }   // the sumo ring: a black edge band
     c.strokeStyle = '#111827'; c.lineWidth = 22 * sc; c.lineCap = 'butt'; c.lineJoin = 'round';
     tr.paths.forEach(function (p) { c.beginPath(); p.forEach(function (q, i) { if (i) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); }); c.stroke(); });
     tr.bars.forEach(function (bar) { c.save(); c.translate(X(bar.cx), Y(bar.cy)); c.rotate(-bar.th); c.fillStyle = '#111827'; c.fillRect(-bar.len / 2 * sc, -bar.wid / 2 * sc, bar.len * sc, bar.wid * sc); c.restore(); });
-    if (tr.rects) tr.rects.forEach(function (r) { c.fillStyle = r.gone ? 'rgba(148,163,184,.22)' : (r.rm ? '#f59e0b' : '#475569'); c.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); if (r.gone) { c.strokeStyle = '#94a3b8'; c.setLineDash([4, 4]); c.strokeRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); c.setLineDash([]); } });
+    if (tr.rects) tr.rects.forEach(function (r) { c.fillStyle = r.gone ? 'rgba(148,163,184,.22)' : (r.push ? '#2563eb' : r.rm ? '#f59e0b' : '#475569'); c.fillRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); if (r.gone) { c.strokeStyle = '#94a3b8'; c.setLineDash([4, 4]); c.strokeRect(X(r.x0), Y(r.y1), (r.x1 - r.x0) * sc, (r.y1 - r.y0) * sc); c.setLineDash([]); } });
     if (tr.start) { c.fillStyle = '#16a34a'; c.font = 'bold ' + Math.max(10, Math.round(11 * Math.min(1.6, sc * 2.2))) + 'px sans-serif'; c.textBaseline = 'bottom'; c.fillText('START', X(tr.start.x) - 18 * sc, Y(tr.start.y) - 48 * sc - 4); }
     if (!s) return;
     if (s.trail.length > 1) { c.strokeStyle = 'rgba(37,99,235,.7)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); s.trail.forEach(function (q, i) { if (i) c.lineTo(X(q[0]), Y(q[1])); else c.moveTo(X(q[0]), Y(q[1])); }); c.stroke(); }
@@ -109,7 +110,7 @@
     if (s) {
       box.appendChild(h('div', { class: 'dim', 'data-rb-ticks': s.ticks, 'data-rb-status': s.status, style: 'unicode-bidi:plaintext;text-align:start', text: t('rb_stat') + ' ' + (s.ticks / 100).toFixed(2) + ' s · ' + t('rb_sens') + ' ' + bits(s.sens, 3) + ' · ' + t('rb_mot') + ' ' + bits(s.cmd, 4) + ' · ' + t('rb_cyc') + ' ' + s.m.cycles + (s.track.pwm ? ' · ' + t('rb_duty') + ' ' + Math.round((s.duty[0] - s.duty[2]) * 100) + '% / ' + Math.round((s.duty[1] - s.duty[3]) * 100) + '%' : '') }));
       if (s.track.rects) box.appendChild(h('div', { class: 'dim', 'data-rb-dist': s.distCm(0) + '/' + s.distCm(1) + '/' + s.distCm(2), style: 'direction:ltr;text-align:start', text: t('rb_dist') + ': ' + s.distCm(0) + ' / ' + s.distCm(1) + ' / ' + s.distCm(2) }));
-      if (s.status === 'finish') box.appendChild(h('div', { class: 'msg ok', text: '🏁 ' + t('rb_finish') }));
+      if (s.status === 'finish') box.appendChild(h('div', { class: 'msg ok', text: '🏁 ' + t(s.track.ring ? 'rb_finish_sumo' : 'rb_finish') }));
       else if (s.status !== 'run') box.appendChild(h('div', { class: 'msg bad', 'data-rb-fail': '1', text: t('rb_lost') + ': ' + s.msg }));
     }
     return box;

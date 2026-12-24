@@ -30,6 +30,13 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const amber = () => p.evaluate(() => { const cv = document.querySelector('[data-rb-canvas]'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0xf5 && d[i + 1] === 0x9e && d[i + 2] === 0x0b) n++; return n; });
   await p.selectOption('[data-rb-lang]', 'c'); await p.click('[data-rb-ex]'); await p.click('[data-rb-step]');
   must(await amber() > 50, 'the box on the line is painted amber');
+  // R13: the sumo ring (black band) and the blue block are painted, and the example earns 3 stars
+  await p.selectOption('[data-rb-task]', 'R13'); await p.waitForSelector('[data-rb-lang]'); await p.selectOption('[data-rb-lang]', 'c'); await p.click('[data-rb-ex]');
+  const px = (r, g, bl) => p.evaluate(([r, g, bl]) => { const cv = document.querySelector('[data-rb-canvas]'), d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === r && d[i + 1] === g && d[i + 2] === bl) n++; return n; }, [r, g, bl]);
+  must(await px(0x11, 0x18, 0x27) > 3000, 'the black ring band is painted: ' + await px(0x11, 0x18, 0x27));
+  must(await px(0x25, 0x63, 0xeb) > 300, 'the block is painted blue: ' + await px(0x25, 0x63, 0xeb));
+  await p.click('[data-rb-judge]'); await p.waitForSelector('[data-rb-stars]', { timeout: 60000 });
+  must(await p.locator('[data-rb-stars]').getAttribute('data-rb-stars') === '111', 'the sumo reference earns 3 stars: ' + await p.locator('[data-rb-stars]').getAttribute('data-rb-stars'));
   // phone width: the chart and the canvas fit
   const m = await (await b.newContext({ ...devices['Pixel 7'], locale: 'en' })).newPage(); m.on('pageerror', e => errs.push(String(e)));
   await m.goto('file://' + ROOT + '/dist/index.html?lang=en&tab=robot'); await m.waitForSelector('[data-rb-chart]');

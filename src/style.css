@@ -526,3 +526,6 @@ html.benchfull main > *, html.benchfull .lab > * { animation: none !important; t
 
 /* touch targets: the header buttons are at least 44 px, the size fingers need */
 header.top .top-tools button, header.top .top-tools summary { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* the lesson lamp is a labelled pill ("Y = 1"), not the 22 px dot the CPU lab uses */
+.led.pill { width: auto; height: auto; line-height: 1.3; }

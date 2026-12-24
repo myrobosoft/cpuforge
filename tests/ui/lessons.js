@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
   await must(await p.locator('.lesson[open]').count() === 1, 'L1 open by default');
   await p.locator('.lesson .tog').first().click(); await p.locator('.lesson .tog').nth(1).click();
   await must(await p.locator('.lesson .led.on').count() === 1, 'AND explorer gives 1 for 11');
+  await must(await p.evaluate(() => { const e = document.querySelector('.lesson .led'); return e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().width > 40; }), 'the lesson lamp is a pill that holds its label (no text spilling out of a 22 px dot)');
   await p.locator('.lesson .qopt').nth(1).click(); await must(await p.locator('.qopt.bad').count() === 1, 'wrong answer marked');
   await p.locator('.lesson .qopt').nth(0).click(); await must(await p.locator('.qfb.good').count() === 1, 'right answer');
   await p.screenshot({ path: os.tmpdir() + '/les_L1.png' });
