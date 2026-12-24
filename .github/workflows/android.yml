@@ -35,6 +35,11 @@ jobs:
               shutil.copy("../assets/icon-192.png", os.path.join(sys.argv[2], f))
           PY
           done
+      - name: Give the APK its real version (Android needs a growing versionCode to see an update)
+        working-directory: android-wrapper/android
+        run: |
+          node ../../tools/android-version.js app/build.gradle
+          grep -nE "versionCode|versionName" app/build.gradle
       - name: Build debug APK
         working-directory: android-wrapper/android
         # Maven Central sometimes answers 429 (too many requests) to shared CI runners; that is not our code, so try again
