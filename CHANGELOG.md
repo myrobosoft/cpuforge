@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.77.0 — Real gate symbols / نماد درست گیت‌ها
+
+- **EN:** gates are no longer identical boxes with a name. NOT, AND, OR, NAND, NOR, XOR and XNOR are drawn with their standard (ANSI) symbols, with the inversion bubble, on the board, on the palette buttons and printed on the breadboard chips. The name stays under each symbol. 1 and 0 are a supply and a ground sign, the clock shows a square wave. Pins did not move, so saved circuits are unchanged. Test: `tests/ui/symbols.js`.
+- **FA:** گیت‌ها دیگر مستطیل‌های هم‌شکل با اسم نیستند. NOT، AND، OR، NAND، NOR، XOR و XNOR با نماد استاندارد (ANSI) و دایرهٔ وارونگی کشیده می‌شوند: روی بوم، روی دکمه‌های قطعات و روی تراشه‌های بردبورد. اسم زیر هر نماد می‌ماند. ۱ و ۰ نماد تغذیه و زمین دارند و ساعت موج مربعی. جای پایه‌ها عوض نشده و مدارهای ذخیره‌شده تغییری نمی‌کنند. تست: `tests/ui/symbols.js`.
+
 ## v2.76.0 — Light theme and breadboard view / تم روشن و نمای بردبورد
 
 - **EN:** two new looks. Both are off until you turn them on, and both are saved.

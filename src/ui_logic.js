@@ -173,12 +173,38 @@
         bd.ins.forEach(function (pn, k) { g += txt('pinname', 10, d.h * (k + 1) / (bd.ins.length + 1) + 4, App.esc(pn.name)); });
         bd.outs.forEach(function (pn, k) { g += txt('pinname', d.w - 10, d.h * (k + 1) / (bd.outs.length + 1) + 4, App.esc(pn.name), 'end'); });
       }
+    } else if (isGate(n.type)) {
+      g += '<g class="chipsym" pointer-events="none" transform="translate(' + (d.w * 0.19) + ' ' + (d.h * 0.14) + ') scale(0.62)">' + gateSymbol(n.type, d.w, d.h) + '</g>' + txt('nodelabel chipname', cx, d.h - 7, n.type);
     } else if (n.type === 'CLK') g += txt('nodelabel', cx, cy, '⏱ ' + App.esc(n.name || 'CLK'));
     else {
       g += txt('nodelabel', cx, cy, n.type === 'HIGH' ? '+1' : n.type === 'LOW' ? 'GND' : n.type);
       if (n.type === 'DFF') g += txt('pinname', 9, d.h / 3 + 4, 'D') + txt('pinname', 9, 2 * d.h / 3 + 4, '&gt;') + txt('pinname', d.w - 14, cy + 4, 'Q');
     }
     return g;
+  }
+
+  // ---------------------------------------------------------------- standard (ANSI) gate symbols, drawn inside the part's box; pins stay where they were
+  function gateSymbol(type, w, hh) {
+    var inv = type === 'NOT' || type === 'NAND' || type === 'NOR' || type === 'XNOR', orish = /OR$/.test(type), xor = type === 'XOR' || type === 'XNOR';
+    var x0 = Math.round(w * 0.17), e = Math.round(w * 0.83) - (inv ? 9 : 0), top = 3, bot = hh - 3, mid = hh / 2, L = e - x0, lead = '', body;
+    var pins = type === 'NOT' ? [mid] : [hh / 3, 2 * hh / 3];
+    pins.forEach(function (y) { lead += 'M0 ' + y + 'H' + (orish ? x0 + 5 : x0); });
+    lead += 'M' + (inv ? e + 9 : e) + ' ' + mid + 'H' + w;
+    if (type === 'NOT') body = 'M' + x0 + ' ' + top + 'L' + e + ' ' + mid + 'L' + x0 + ' ' + bot + 'Z';
+    else if (orish) {
+      var b = x0 + (xor ? 5 : 0), q = b + (e - b) * 0.55;
+      body = 'M' + b + ' ' + top + 'Q' + q + ' ' + top + ' ' + e + ' ' + mid + 'Q' + q + ' ' + bot + ' ' + b + ' ' + bot + 'Q' + (b + 11) + ' ' + mid + ' ' + b + ' ' + top + 'Z';
+    } else { var rx = L * 0.55; body = 'M' + x0 + ' ' + top + 'H' + (e - rx) + 'A' + rx + ' ' + (mid - top) + ' 0 0 1 ' + (e - rx) + ' ' + bot + 'H' + x0 + 'Z'; }
+    return '<path class="lead" d="' + lead + '"/><path class="nodebody gate" data-gate="' + type + '" d="' + body + '"/>' +
+      (xor ? '<path class="lead" d="M' + x0 + ' ' + top + 'Q' + (x0 + 11) + ' ' + mid + ' ' + x0 + ' ' + bot + '"/>' : '') +
+      (inv ? '<circle class="nodebody gate bubble" cx="' + (e + 4.5) + '" cy="' + mid + '" r="4.5"/>' : '');
+  }
+  function isGate(type) { return /^(NOT|AND|OR|NAND|NOR|XOR|XNOR)$/.test(type); }
+  function symNode(n, d) {
+    var cx = d.w / 2, cy = d.h / 2, hit = '<rect x="0" y="0" width="' + d.w + '" height="' + d.h + '" fill="transparent"/>';
+    if (isGate(n.type)) return hit + gateSymbol(n.type, d.w, d.h) + '<text class="pinname gname" text-anchor="middle" x="' + cx + '" y="' + (d.h + 10) + '">' + n.type + '</text>';
+    if (n.type === 'HIGH') return hit + '<path class="lead" d="M' + d.w + ' ' + cy + 'H' + cx + 'V6M' + (cx - 11) + ' 6H' + (cx + 11) + '"/><text class="pinname" x="4" y="' + (d.h - 2) + '">1</text>';
+    return hit + '<path class="lead" d="M' + d.w + ' ' + cy + 'H' + (cx - 4) + 'V18M' + (cx - 14) + ' 18H' + (cx + 6) + 'M' + (cx - 10) + ' 22.5H' + (cx + 2) + 'M' + (cx - 6) + ' 27H' + (cx - 2) + '"/><text class="pinname" x="4" y="10">0</text>';
   }
 
   function drawSvg() {
@@ -220,14 +246,14 @@
           break;
         case 'CLK':
           g += '<rect class="' + (on ? 'swon' : 'swoff') + '" stroke-width="2" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="6"/>' +
-            '<text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">⏱ ' + App.esc(n.name || 'CLK') + '</text>';
+            '<path class="lead" d="M8 25h6v-9h8v9h8v-9h8v9h6"/><text class="pinname" text-anchor="middle" x="' + (d.w / 2) + '" y="10">' + App.esc(n.name || 'CLK') + '</text>';
           break;
         case 'OUT':
           g += '<circle class="' + (on ? 'lampon' : 'lampoff') + '" stroke-width="2" cx="' + (d.w / 2) + '" cy="' + (d.h / 2) + '" r="15"/>' +
             '<text class="pinname" x="' + (d.w / 2) + '" y="' + (d.h + 10) + '" text-anchor="middle">' + App.esc(n.name || 'LED') + '</text>';
           break;
         case 'HIGH': case 'LOW':
-          g += '<rect class="nodebody" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="6"/><text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + (n.type === 'HIGH' ? '1' : '0') + '</text>';
+          g += symNode(n, d);
           break;
         case 'BLK':
           var bd = Logic.getLib()[n.blk];
@@ -238,9 +264,10 @@
           }
           break;
         default:
-          g += '<rect class="nodebody" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="8"/><text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + n.type + '</text>';
+          if (isGate(n.type)) { g += symNode(n, d); break; }
+          g += '<rect class="nodebody" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="4"/><text class="nodelabel" x="' + (d.w / 2) + '" y="12">' + n.type + '</text>';
           if (n.type === 'DFF') {
-            g += '<text class="pinname" x="9" y="' + (d.h / 3 + 4) + '">D</text><text class="pinname" x="9" y="' + (2 * d.h / 3 + 4) + '">&gt;</text><text class="pinname" x="' + (d.w - 14) + '" y="' + (d.h / 2 + 4) + '">Q</text>';
+            g += '<path class="lead" d="M0 ' + (2 * d.h / 3 - 6) + 'L10 ' + (2 * d.h / 3) + 'L0 ' + (2 * d.h / 3 + 6) + '"/><text class="pinname" x="9" y="' + (d.h / 3 + 4) + '">D</text><text class="pinname" x="' + (d.w - 14) + '" y="' + (d.h / 2 + 4) + '">Q</text>';
           }
       }
       g += '</g>';
@@ -792,7 +819,11 @@
   function drawPalette() {
     var m = curMission(), box = LL.palBox; box.innerHTML = '';
     var gates = m ? m.allowed : Object.keys(Logic.GATES);
-    gates.forEach(function (g) { box.appendChild(h('button', { text: g, onclick: function () { addPart(g); } })); });
+    gates.forEach(function (g) {
+      var btn = h('button', { onclick: function () { addPart(g); } });
+      if (isGate(g)) btn.innerHTML = '<svg class="palsym" viewBox="0 0 70 50" width="28" height="20" aria-hidden="true">' + gateSymbol(g, 70, 50) + '</svg>';
+      btn.appendChild(document.createTextNode(g)); box.appendChild(btn);
+    });
     drawBlocksPalette(box);
     if (m && m.era === 'B') [['HIGH', 'p_high'], ['LOW', 'p_low']].forEach(function (x) { box.appendChild(h('button', { class: 'ghost', text: '+ ' + t(x[1]), onclick: function () { addPart(x[0]); } })); });
     if (!m) {

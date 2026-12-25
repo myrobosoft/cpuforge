@@ -564,6 +564,11 @@ header.top .top-tools button, header.top .top-tools summary { min-width: 44px; m
 .mbody, .hbody { min-width: 0; overflow-wrap: anywhere; }
 .mbody table.isa td, .mbody table.isa th { white-space: normal; overflow-wrap: anywhere; }
 
+/* gate symbols */
+.nodebody.gate { stroke: #9fb3cc; stroke-width: 2; stroke-linejoin: round; } .node.sel .nodebody.gate { stroke: var(--warn); stroke-width: 3; }
+.lead { fill: none; stroke: #9fb3cc; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.node .pinname.gname { font-size: 10px; }
+.palsym { vertical-align: middle; margin-inline-end: 4px; pointer-events: none; }
 /* @no-light */
 /* breadboard view: a physical board, the same in both themes */
 svg.cv.bread { background: #e9e3d3; }
@@ -585,3 +590,5 @@ html:not(.cb) svg.cv.bread .wire.j3 { stroke: #a8611c; } html:not(.cb) svg.cv.br
 html:not(.cb) svg.cv.bread .wire.on { stroke-width: 5.5; opacity: 1; filter: drop-shadow(0 0 4px #ffb000) brightness(1.35); }
 html:not(.cb) svg.cv.bread .wire.sel { stroke: #d98a00; stroke-dasharray: 9 5; }
 html[data-theme="light"] .led.on { color: #fff; }
+svg.cv.bread .chipsym .nodebody.gate { fill: #3a4150; stroke: #f4f6f8; stroke-width: 2.6; } svg.cv.bread .chipsym .lead { stroke: #f4f6f8; stroke-width: 2.6; }
+svg.cv.bread .node .nodelabel.chipname { font-size: 9.5px; }
