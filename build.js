@@ -28,6 +28,7 @@ const html = `<!doctype html>
 <meta name="author" content="${String(INFO.author).replace(/"/g, '&quot;')}">
 <style>
 ${src('style.css')}
+${require('./tools/light-theme.js').build(src('style.css'))}
 </style>
 </head>
 <body>

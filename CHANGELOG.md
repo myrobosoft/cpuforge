@@ -2,6 +2,17 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.76.0 — Light theme and breadboard view / تم روشن و نمای بردبورد
+
+- **EN:** two new looks. Both are off until you turn them on, and both are saved.
+  - **Light theme** (cream): ⚙ in the header → "Light theme". The default stays dark. Game screens (robot track, waveforms) stay dark in both.
+  - **Breadboard view** (logic lab): the 🔌 button under the board draws the same circuit as real parts: toggle switches, chips, LEDs and coloured jumper wires that glow when they carry 1. Places and pins do not move, so wiring works the same. With colour-blind mode on, wires keep the colour-blind styles.
+  - It is a flat drawing, not 3D. Tests: `tests/ui/themebread.js`, `tests/lighttheme.test.js`. Not checked on a real phone.
+- **FA:** دو ظاهر تازه. هر دو تا روشنشان نکنی خاموش‌اند و انتخابت ذخیره می‌شود.
+  - **تم روشن** (کرمی): ⚙ در سربرگ ← «تم روشن». پیش‌فرض همان تیره است. صفحه‌های بازی (پیست ربات، شکل‌موج‌ها) در هر دو تیره می‌مانند.
+  - **نمای بردبورد** (آزمایشگاه منطق): دکمهٔ 🔌 زیر بوم همان مدار را به شکل قطعهٔ واقعی می‌کشد: کلید، تراشه، LED و سیم‌های رنگی که وقتی ۱ دارند می‌درخشند. جای قطعه‌ها و پایه‌ها عوض نمی‌شود و سیم‌کشی مثل قبل است. در حالت کوررنگی، سیم‌ها همان سبک کوررنگی را نگه می‌دارند.
+  - طرح دوبعدی است، نه سه‌بعدی. تست: `tests/ui/themebread.js` و `tests/lighttheme.test.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.75.0 — Solutions in the other labs; help text wraps everywhere / حل مرحله در بقیهٔ آزمایشگاه‌ها و شکستن خط در راهنما
 
 - **EN:** the same three points, checked across the other labs on a phone-sized screen.

@@ -330,6 +330,16 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.76.0 — Light theme and breadboard view / تم روشن و نمای بردبورد
+- **EN:** two new looks. Both are off until you turn them on, and both are saved.
+  - **Light theme** (cream): ⚙ in the header → "Light theme". The default stays dark. Game screens (robot track, waveforms) stay dark in both.
+  - **Breadboard view** (logic lab): the 🔌 button under the board draws the same circuit as real parts: toggle switches, chips, LEDs and coloured jumper wires that glow when they carry 1. Places and pins do not move, so wiring works the same. With colour-blind mode on, wires keep the colour-blind styles.
+  - It is a flat drawing, not 3D. Tests: `tests/ui/themebread.js`, `tests/lighttheme.test.js`. Not checked on a real phone.
+- **FA:** دو ظاهر تازه. هر دو تا روشنشان نکنی خاموش‌اند و انتخابت ذخیره می‌شود.
+  - **تم روشن** (کرمی): ⚙ در سربرگ ← «تم روشن». پیش‌فرض همان تیره است. صفحه‌های بازی (پیست ربات، شکل‌موج‌ها) در هر دو تیره می‌مانند.
+  - **نمای بردبورد** (آزمایشگاه منطق): دکمهٔ 🔌 زیر بوم همان مدار را به شکل قطعهٔ واقعی می‌کشد: کلید، تراشه، LED و سیم‌های رنگی که وقتی ۱ دارند می‌درخشند. جای قطعه‌ها و پایه‌ها عوض نمی‌شود و سیم‌کشی مثل قبل است. در حالت کوررنگی، سیم‌ها همان سبک کوررنگی را نگه می‌دارند.
+  - طرح دوبعدی است، نه سه‌بعدی. تست: `tests/ui/themebread.js` و `tests/lighttheme.test.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.75.0 — Solutions in the other labs; help text wraps everywhere / حل مرحله در بقیهٔ آزمایشگاه‌ها و شکستن خط در راهنما
 - **EN:** the same three points, checked across the other labs on a phone-sized screen.
   - **Help wraps.** Code samples and references in the ❓ help window (assembly, AVR, ARM, C, Python, VM8, Mini) were one long line that scrolled sideways on a phone. They now wrap, and the wide VM8 instruction table wraps too. All 15 topics were measured in both languages.

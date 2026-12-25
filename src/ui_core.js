@@ -133,6 +133,8 @@
     tu5: { en: 'Press ✔ Check (right panel) to finish the tutorial.', fa: 'دکمهٔ ✔ بررسی (پنل کنار) را بزن تا آموزش تمام شود.' },
     tu_done: { en: 'Well done! You built a circuit. Next: mission L1.', fa: 'آفرین! اولین مدارت را ساختی. بعدی: مأموریت L1.' },
     full: { en: 'Full screen', fa: 'تمام‌صفحه' }, full_exit: { en: 'Exit', fa: 'خروج' },
+    bread: { en: 'Breadboard', fa: 'بردبورد' }, bread_hint: { en: 'Draw the circuit as real parts on a breadboard', fa: 'مدار را به شکل قطعه‌های واقعی روی بردبورد نشان بده' },
+    light_theme: { en: 'Light theme', fa: 'تم روشن' },
     sol_show: { en: '🧩 Show a solution', fa: '🧩 نمایش حل مرحله' },
     sol_confirm: { en: 'Replace your code with a working solution? You learn more by trying first, but it is your call.', fa: 'کد تو با یک حل درست جایگزین شود؟ اگر اول خودت تلاش کنی بیشتر یاد می‌گیری، ولی انتخاب با توست.' },
     vals: { en: 'Values', fa: 'مقدار' }, vals_hint: { en: 'Show the 0/1 on every wire and gate output', fa: 'نمایش ۰/۱ روی هر سیم و خروجی گیت' },
@@ -272,7 +274,7 @@
 
   // ------------------------------------------------------------- storage
   var KEY = 'cpuforge.v1', mem = null;
-  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, vals: true, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
+  function blank() { return { chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, vals: true, bread: false, light: false, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
   App.save = blank();
   // A hand-edited or half-written save must never brick the game: every key keeps the TYPE of its default
   // (plain object stays a plain object, string a string, ...). Anything else falls back to the default.

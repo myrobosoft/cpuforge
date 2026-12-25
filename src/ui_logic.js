@@ -138,6 +138,49 @@
   }
 
   // ---------------------------------------------------------------- drawing
+  // ---------------------------------------------------------------- breadboard view (same places and pins, drawn as real parts)
+  function breadBg() {
+    var p = '<g pointer-events="none"><defs><pattern id="bbholes" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="8" y="8" width="4.5" height="4.5" rx="1" fill="#8f897a"/></pattern></defs>' +
+      '<rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="url(#bbholes)"/>';
+    [[6, '#d24545'], [VH - 6, '#3a66c4']].forEach(function (r) { p += '<rect x="10" y="' + (r[0] - 1.5) + '" width="' + (VW - 20) + '" height="3" fill="' + r[1] + '" opacity=".75"/>'; });
+    return p + '</g>';
+  }
+  function legs(d, ins, outs) {
+    var s = '', k;
+    for (k = 0; k < ins; k++) s += '<rect class="leg" x="-8" y="' + (d.h * (k + 1) / (ins + 1) - 3) + '" width="10" height="6" rx="1"/>';
+    for (k = 0; k < outs; k++) s += '<rect class="leg" x="' + (d.w - 2) + '" y="' + (d.h * (k + 1) / (outs + 1) - 3) + '" width="10" height="6" rx="1"/>';
+    return s;
+  }
+  function breadNode(n, d, on) {
+    var cx = d.w / 2, cy = d.h / 2, g = legs(d, Logic.pinsOf(n), Logic.outsOf(n)), bd;
+    function txt(cls, x, y, s, anchor) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + s + '</text>'; }
+    if (n.type === 'IN') { // a toggle switch: lever up = 1
+      var up = !!n.value;
+      return g + '<rect class="swplate ' + (up ? 'swon' : 'swoff') + '" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="6"/>' +
+        '<rect class="swslot" x="3" y="6" width="12" height="' + (d.h - 12) + '" rx="6"/><circle class="lever' + (up ? ' up' : '') + '" cx="9" cy="' + (up ? 12 : d.h - 12) + '" r="7"/>' +
+        txt('nodelabel sw', (d.w + 15) / 2, cy, App.esc(n.name || 'IN') + '=' + (up ? 1 : 0));
+    }
+    if (n.type === 'OUT') { // an LED
+      return g + '<circle class="dome ' + (on ? 'on lampon' : 'off lampoff') + '" cx="' + cx + '" cy="' + cy + '" r="17"/><ellipse class="shine" cx="' + (cx - 6) + '" cy="' + (cy - 7) + '" rx="5" ry="3"/>' +
+        txt('pinname under', cx, d.h + 10, App.esc(n.name || 'LED'), 'middle');
+    }
+    bd = n.type === 'BLK' ? Logic.getLib()[n.blk] : null;
+    g += '<rect class="chip nodebody' + (n.type === 'BLK' ? ' blk' : '') + '" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="4"/>' +
+      '<path class="notch" d="M' + (cx - 7) + ' 0 a7 6 0 0 0 14 0 z"/>';
+    if (n.type === 'BLK') {
+      g += txt('nodelabel', cx, bd ? 16 : cy, App.esc(bd ? bd.name : '?'));
+      if (bd) {
+        bd.ins.forEach(function (pn, k) { g += txt('pinname', 10, d.h * (k + 1) / (bd.ins.length + 1) + 4, App.esc(pn.name)); });
+        bd.outs.forEach(function (pn, k) { g += txt('pinname', d.w - 10, d.h * (k + 1) / (bd.outs.length + 1) + 4, App.esc(pn.name), 'end'); });
+      }
+    } else if (n.type === 'CLK') g += txt('nodelabel', cx, cy, '⏱ ' + App.esc(n.name || 'CLK'));
+    else {
+      g += txt('nodelabel', cx, cy, n.type === 'HIGH' ? '+1' : n.type === 'LOW' ? 'GND' : n.type);
+      if (n.type === 'DFF') g += txt('pinname', 9, d.h / 3 + 4, 'D') + txt('pinname', 9, 2 * d.h / 3 + 4, '&gt;') + txt('pinname', d.w - 14, cy + 4, 'Q');
+    }
+    return g;
+  }
+
   function drawSvg() {
     var c = LL.circuit, sim = ensureSim(), out = [], i;
     function val(id, k) { return sim ? sim.valueOf(id, k) : 0; }
@@ -155,18 +198,22 @@
       badges.push('<g class="vbadge' + (v ? ' on' : '') + '" pointer-events="none"><rect x="' + Math.round(x - bwid / 2) + '" y="' + Math.round(y - bh / 2) + '" width="' + bwid + '" height="' + bh + '" rx="' + Math.round(bh / 3) + '"/>' +
         '<text x="' + Math.round(x) + '" y="' + Math.round(y + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '">' + (v ? 1 : 0) + '</text></g>');
     }
-    c.wires.forEach(function (w) {
+    var bread = !!App.save.bread;
+    LL.svg.classList.toggle('bread', bread);
+    if (bread) out.push(breadBg());
+    c.wires.forEach(function (w, wi) {
       var a = byId[w.from], b = byId[w.to]; if (!a || !b) return;
       var p1 = outPort(a, w.fp), p2 = inPort(b, w.pin), dx = Math.max(40, Math.abs(p2.x - p1.x) / 2);
       var d = 'M' + p1.x + ' ' + p1.y + ' C' + (p1.x + dx) + ' ' + p1.y + ' ' + (p2.x - dx) + ' ' + p2.y + ' ' + p2.x + ' ' + p2.y;
-      var cls = 'wire' + (val(a.id, w.fp) ? ' on' : '') + (LL.sel && LL.sel.kind === 'wire' && LL.sel.id === w.id ? ' sel' : '');
+      var cls = 'wire' + (bread ? ' j' + (wi % 5) : '') + (val(a.id, w.fp) ? ' on' : '') + (LL.sel && LL.sel.kind === 'wire' && LL.sel.id === w.id ? ' sel' : '');
       out.push('<path class="' + cls + '" d="' + d + '"/><path class="wirehit" data-wire="' + w.id + '" d="' + d + '"/>');
       if (showVals) badge((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, val(a.id, w.fp)); // a symmetric curve passes through the midpoint of its ends
     });
     c.nodes.forEach(function (n) {
       var d = dims(n), on = n.type === 'BLK' ? 0 : val(n.id), sel = (LL.sel && LL.sel.kind === 'node' && LL.sel.id === n.id) || !!(LL.multi && LL.multi[n.id]);
       var g = '<g class="node' + (sel ? ' sel' : '') + '" data-node="' + n.id + '" transform="translate(' + n.x + ' ' + n.y + ')">';
-      switch (n.type) {
+      if (bread) g += breadNode(n, d, on);
+      else switch (n.type) {
         case 'IN':
           g += '<rect class="' + (n.value ? 'swon' : 'swoff') + '" stroke-width="2" x="0" y="0" width="' + d.w + '" height="' + d.h + '" rx="18"/>' +
             '<text class="nodelabel" x="' + (d.w / 2) + '" y="' + (d.h / 2) + '">' + App.esc(n.name || 'IN') + ' = ' + (n.value ? 1 : 0) + '</text>';
@@ -821,6 +868,8 @@
           if (isPhone() && LL.result && LL.resBox.scrollIntoView) LL.resBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // the table is further down
         } }),
         h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }),
+        LL.breadBtn = h('button', { class: 'ghost', 'data-bread': '1', 'aria-pressed': App.save.bread ? 'true' : 'false', title: t('bread_hint'), text: '🔌 ' + t('bread'), onclick: function () {
+          App.save.bread = !App.save.bread; App.persist(); LL.breadBtn.setAttribute('aria-pressed', App.save.bread ? 'true' : 'false'); drawSvg(); } }),
         LL.valsBtn = h('button', { class: 'ghost', 'data-vals': '1', 'aria-pressed': App.save.vals ? 'true' : 'false', title: t('vals_hint'), text: '0/1 ' + t('vals'), onclick: function () {
           App.save.vals = !App.save.vals; App.persist(); LL.valsBtn.setAttribute('aria-pressed', App.save.vals ? 'true' : 'false'); drawSvg(); } }),
         LL.fullBtn = h('button', { class: 'ghost fullbtn', 'data-full': '1', 'aria-pressed': 'false', text: '⛶ ' + t('full'), onclick: function () { setFull(!LL.full); } }),

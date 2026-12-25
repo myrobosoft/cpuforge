@@ -358,6 +358,8 @@
     if (App.logicLab) App.logicLab.unmount();
     if (App.cpuLab) App.cpuLab.unmount();
     document.documentElement.classList.toggle('cb', !!App.save.cb);
+    document.documentElement.setAttribute('data-theme', App.save.light ? 'light' : 'dark');
+    var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', App.save.light ? '#f7f1e6' : '#0d1117');
     document.documentElement.lang = App.lang;
     document.documentElement.dir = App.lang === 'fa' ? 'rtl' : 'ltr';
     document.title = t('title') + ' — ' + t('tagline');
@@ -390,6 +392,7 @@
             h('label', null, h('input', { type: 'checkbox', checked: App.save.unlockAll, onchange: function (e) { App.save.unlockAll = e.target.checked; App.persist(); render(); } }), t('unlock_all')),
             h('label', { title: t('cb_hint') }, h('input', { type: 'checkbox', 'data-cb': '1', checked: !!App.save.cb, onchange: function (e) { App.save.cb = e.target.checked; App.persist(); render(); } }), t('cb')),
             h('label', { title: t('calm_hint') }, h('input', { type: 'checkbox', 'data-calm': '1', checked: !!App.save.calm, onchange: function (e) { App.save.calm = e.target.checked; App.persist(); render(); } }), t('calm')),
+            h('label', null, h('input', { type: 'checkbox', 'data-light': '1', checked: !!App.save.light, onchange: function (e) { App.save.light = e.target.checked; App.persist(); render(); var d2 = document.querySelector('[data-cfg]'); if (d2) d2.open = true; } }), t('light_theme')),
             h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
             aboutBlock(),

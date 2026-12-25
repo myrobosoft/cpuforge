@@ -19,7 +19,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
     // settings menu: closed, then holds unlock / colour-blind / calm / export / import / reset
     must(await p.locator('.cfg-pop button').first().isHidden(), mode + ' settings closed by default');
     await p.click('details.cfg > summary');
-    must(await p.locator('.cfg-pop button').count() === 4 && await p.locator('.cfg-pop input[type=checkbox]').count() === 3, mode + ' menu content');
+    must(await p.locator('.cfg-pop button').count() === 4 && await p.locator('.cfg-pop input[type=checkbox]').count() === 4, mode + ' menu content');
     const pop = await p.evaluate(() => { const b = document.querySelector('.cfg-pop').getBoundingClientRect(); return { l: b.left, r: b.right, vw: innerWidth }; });
     must(pop.l >= -1 && pop.r <= pop.vw + 1, mode + ' menu fully on screen ' + JSON.stringify(pop));
     await p.click('.cfg-pop input[type=checkbox] >> nth=0'); await p.waitForTimeout(400);
