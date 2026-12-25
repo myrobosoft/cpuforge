@@ -153,8 +153,8 @@
     var selL = h('select', { 'data-pl-lang': '1', disabled: !!tk.stOnly, title: tk.stOnly ? t('pl_stonly') : '', onchange: function (e) { a.lang = e.target.value; App.persist(); App.setTab('plc'); } }, h('option', { value: 'ld', selected: plang() === 'ld', text: t('pl_ld') }), h('option', { value: 'st', selected: plang() === 'st', text: t('pl_st') }));
     var total = P.TASKS.reduce(function (s, x) { return s + (a.stars[x.id] || 0); }, 0);
     var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('pl_task') + ' ', selT), h('label', null, t('pl_lang') + ' ', selL), h('span', { class: 'dim', 'data-pl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + P.TASKS.length * 3 })),
-      h('p', { text: tk.brief[App.lang] }), S.ta, h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(plang() === 'st' ? 'pl_syntax_st' : 'pl_syntax') }),
-      h('div', { class: 'row wrap' }, bAsm, bJ), S.errBox, S.jbox);
+      h('p', { text: tk.brief[App.lang] }), S.ta,
+      h('div', { class: 'row wrap' }, bAsm, bJ, (plang() === 'st' ? tk.stRef : tk.ref) ? App.solButton('pl', function () { S.ta.value = plang() === 'st' ? tk.stRef : tk.ref; S.ta.dispatchEvent(new Event('input')); }) : null), S.errBox, h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(plang() === 'st' ? 'pl_syntax_st' : 'pl_syntax') }), S.jbox);
     var right = h('div', { class: 'panel plsim' }, h('div', { class: 'row wrap' }, bScan, S.btnBack, S.btnPlay), h('div', { class: 'row wrap' }, selR, bRep, bMan), S.plBox, S.ioBox, h('h4', { text: t('pl_ladder') }), S.ladBox);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('pl_learn') })); ['pl_l1', 'pl_l2', 'pl_l3', 'pl_l4', 'pl_l5', 'pl_l6', 'pl_l7'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });

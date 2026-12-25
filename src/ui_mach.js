@@ -206,7 +206,7 @@
     var left = h('div', { class: 'panel' },
       h('div', { class: 'row wrap' }, h('label', null, t('mc_task') + ' ', selT), h('label', null, t('mc_arch') + ' ', selA), selL, h('span', { class: 'dim', 'data-mc-total': done, style: 'direction:ltr', text: '★ ' + done + ' / ' + MC.TASKS.length * 3 })),
       h('p', { text: task().brief[App.lang] }), h('p', { class: 'dim', text: t('mc_data') }),
-      S.ta, h('div', { class: 'row wrap' }, bAsm, bStep, S.back, bRun, bJ, isHL() ? h('button', { 'data-mc-cex': '1', text: t(isPy() ? 'mc_pex' : 'mc_cex'), onclick: function () { var H = hl(); S.ta.value = (isPy() ? H.REF_PY : H.REF_C)[task().id] || H.SKELETON; a.src[srcKey()] = S.ta.value; App.persist(); } }) : null),
+      S.ta, h('div', { class: 'row wrap' }, bAsm, bStep, S.back, bRun, bJ, !isHL() && task().ref && task().ref[a.arch] ? App.solButton('mc', function () { S.ta.value = task().ref[a.arch]; S.ta.dispatchEvent(new Event('input')); }) : null, isHL() ? h('button', { 'data-mc-cex': '1', text: t(isPy() ? 'mc_pex' : 'mc_cex'), onclick: function () { var H = hl(); S.ta.value = (isPy() ? H.REF_PY : H.REF_C)[task().id] || H.SKELETON; a.src[srcKey()] = S.ta.value; App.persist(); } }) : null),
       h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t(isPy() ? 'mc_cheat_py' : isHL() ? 'mc_cheat_c' : a.arch === 'avr' ? 'mc_cheat_avr' : 'mc_cheat_arm') }),
       isHL() ? h('p', { class: 'dim', text: t(isPy() ? 'mc_pnote' : 'mc_cnote') }) : null, S.jbox);
     var right = h('div', { class: 'panel' }, S.state);

@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.75.0 — Solutions in the other labs; help text wraps everywhere / حل مرحله در بقیهٔ آزمایشگاه‌ها و شکستن خط در راهنما
+- **EN:** the same three points, checked across the other labs on a phone-sized screen.
+  - **Help wraps.** Code samples and references in the ❓ help window (assembly, AVR, ARM, C, Python, VM8, Mini) were one long line that scrolled sideways on a phone. They now wrap, and the wide VM8 instruction table wraps too. All 15 topics were measured in both languages.
+  - **Show a solution** (asks first) is now in the AVR/ARM lab (assembly), PLC (ladder and ST), the core cluster and the robot lab (assembly). C and Python already had examples; logic, CPU missions and the security lab already had their own. The contest and the daily problem have none on purpose. In these labs a loaded solution does earn stars (unlike the logic board, where it counts as one).
+  - **PLC:** Judge now sits right under the editor, above the syntax note.
+  - Tests: `tests/ui/solveother.js`. Not checked on a real phone.
+- **FA:** همان سه مورد در بقیهٔ آزمایشگاه‌ها روی صفحهٔ اندازهٔ گوشی بررسی شد.
+  - **متن راهنما می‌شکند.** نمونه‌کدها و مرجع‌ها در پنجرهٔ ❓ راهنما (اسمبلی، AVR، ARM، C، پایتون، VM8، Mini) روی گوشی یک خط دراز بودند که به پهلو اسکرول می‌شد. حالا می‌شکنند و جدول پهن دستورهای VM8 هم. هر ۱۵ موضوع در هر دو زبان اندازه‌گیری شد.
+  - **نمایش حل مرحله** (اول می‌پرسد) حالا در آزمایشگاه AVR/ARM (اسمبلی)، PLC (نردبان و ST)، خوشهٔ هسته‌ها و ربات (اسمبلی) هست. C و پایتون از قبل نمونه داشتند؛ منطق، مأموریت‌های CPU و آزمایشگاه امنیت هم راه خودشان را دارند. مسابقه و مسئلهٔ روزانه عمداً حل ندارند. در این آزمایشگاه‌ها حلِ بارگذاری‌شده ستاره می‌دهد (برخلاف بوم منطق که یک ستاره حساب می‌شود).
+  - **PLC:** دکمهٔ داوری حالا درست زیر ویرایشگر است، بالای توضیح نحو.
+  - تست: `tests/ui/solveother.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.74.0 — See the solution on the board; hints wrap; Check under the board / حل مرحله روی بوم، شکستن خط راهنما، دکمهٔ بررسی زیر بوم
 - **EN:** three fixes for the logic lab on phones.
   - **Hints wrap.** Opening a hint on a phone no longer stretches the page sideways; the text breaks into lines and the hint takes the full width of the card.

@@ -558,3 +558,8 @@ header.top .top-tools button, header.top .top-tools summary { min-width: 44px; m
 .boardcheck[hidden] { display: none; }
 @media (max-width: 760px) { .zoombar .boardcheck { flex: 1 1 100%; min-height: 44px; font-size: 1rem; } }
 @media (orientation: landscape) and (max-height: 540px) { .bench.full > .zoombar .boardcheck { flex: 0 0 auto; min-height: 36px; font-size: .9rem; } }
+
+/* code samples in help, hints and references wrap (they used to be one long sideways-scrolling line on phones) */
+.hcode { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mbody, .hbody { min-width: 0; overflow-wrap: anywhere; }
+.mbody table.isa td, .mbody table.isa th { white-space: normal; overflow-wrap: anywhere; }

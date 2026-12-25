@@ -133,6 +133,8 @@
     tu5: { en: 'Press ✔ Check (right panel) to finish the tutorial.', fa: 'دکمهٔ ✔ بررسی (پنل کنار) را بزن تا آموزش تمام شود.' },
     tu_done: { en: 'Well done! You built a circuit. Next: mission L1.', fa: 'آفرین! اولین مدارت را ساختی. بعدی: مأموریت L1.' },
     full: { en: 'Full screen', fa: 'تمام‌صفحه' }, full_exit: { en: 'Exit', fa: 'خروج' },
+    sol_show: { en: '🧩 Show a solution', fa: '🧩 نمایش حل مرحله' },
+    sol_confirm: { en: 'Replace your code with a working solution? You learn more by trying first, but it is your call.', fa: 'کد تو با یک حل درست جایگزین شود؟ اگر اول خودت تلاش کنی بیشتر یاد می‌گیری، ولی انتخاب با توست.' },
     vals: { en: 'Values', fa: 'مقدار' }, vals_hint: { en: 'Show the 0/1 on every wire and gate output', fa: 'نمایش ۰/۱ روی هر سیم و خروجی گیت' },
     rotate_hint: { en: 'Tip: turn your phone sideways for a wider board', fa: 'پیشنهاد: گوشی را افقی کن تا بوم پهن‌تر شود' },
     zoom_hint: { en: 'Drag empty space to move the board', fa: 'برای جابه‌جایی بوم، فضای خالی را بکش' },
@@ -362,6 +364,13 @@
     return el;
   };
   App.$ = function (s, r) { return (r || document).querySelector(s); };
+  // "show a solution": asks first, then lets the lab put a working one in its editor
+  App.solButton = function (lab, apply) {
+    return App.h('button', { class: 'ghost', 'data-sol': lab, text: App.t('sol_show'), onclick: function () {
+      if (!window.confirm(App.t('sol_confirm'))) return;
+      App.rlog({ k: 'hint', m: lab, l: 3 }); apply();
+    } });
+  };
   App.toast = function (text) {
     var box = document.getElementById('toasts');
     if (!box) { box = App.h('div', { id: 'toasts', class: 'toasts' }); document.body.appendChild(box); }

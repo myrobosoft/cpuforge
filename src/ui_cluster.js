@@ -142,7 +142,10 @@
     var top = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('cl_task') + ' ', selT), (S.totalEl = h('span', { class: 'dim', 'data-cl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + C.TASKS.length * 3 }))),
       h('p', { text: tk.brief[App.lang] }), h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('cl_syntax') }));
     main.appendChild(top);
-    var work = h('div', { class: 'panel' }, S.gridBox, h('div', { class: 'row wrap' }, bComp, bStep, S.btnBack, S.btnPlay, bJ, bOne), S.errBox, S.ioBox, S.jbox);
+    var bSol = tk.ref ? App.solButton('cl', function () {
+      if (S.single) { if (bOne) bOne.click(); }
+      S.tas.forEach(function (ta, i) { ta.value = tk.ref[i] || ''; ta.dispatchEvent(new Event('input')); }); compile(); refresh(); }) : null;
+    var work = h('div', { class: 'panel' }, S.gridBox, h('div', { class: 'row wrap' }, bComp, bStep, S.btnBack, S.btnPlay, bJ, bSol, bOne), S.errBox, S.ioBox, S.jbox);
     main.appendChild(work);
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('cl_learn') })); ['cl_l1', 'cl_l2', 'cl_l3', 'cl_l4'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     main.appendChild(learn); compile(); buildGrid(); refresh();
