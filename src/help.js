@@ -15,6 +15,10 @@
     h_hint1: { en: '💡 Give me a hint', fa: '💡 یک راهنمایی بده' },
     h_hint2_logic: { en: '🔧 Show the wiring recipe', fa: '🔧 نمایش دستور ساخت مدار' },
     h_hint2_cpu: { en: '🔧 Show a working solution', fa: '🔧 نمایش یک راه‌حل کامل' },
+    h_onboard: { en: 'Build the solution on the board', fa: 'حل مرحله را روی بوم بچین' },
+    h_confirm_replace: { en: 'Replace the circuit on the board with the solution? (Undo brings yours back.)', fa: 'مدار روی بوم با حل جایگزین شود؟ (با «واگرد» مدار خودت برمی‌گردد.)' },
+    h_onboard_done: { en: 'Solution placed. Flip the switches and follow the 0/1 values; press Check when ready.', fa: 'حل چیده شد. کلیدها را بزن و عددهای ۰/۱ را دنبال کن؛ بعد «بررسی» را بزن.' },
+    h_sol_star: { en: 'This board was built from the solution, so it counts as one star. Press Clear and build it yourself for the second.', fa: 'این مدار از روی حل چیده شده، پس یک ستاره حساب می‌شود. برای ستارهٔ دوم «پاک‌کردن» را بزن و خودت بساز.' },
     h_confirm_sol: { en: 'Peek at the full solution? You learn more by trying first, but it is always your call.', fa: 'راه‌حل کامل را ببینی؟ اگر اول خودت تلاش کنی بیشتر یاد می‌گیری، ولی انتخاب با خودت است.' },
     h_recipe: { en: 'Wiring recipe (each line is one gate or flip-flop)', fa: 'دستور ساخت (هر خط یک گیت یا فلیپ‌فلاپ)' },
     h_solution: { en: 'A working solution', fa: 'یک راه‌حل کامل' },
@@ -97,11 +101,12 @@
     opts = opts || {};
     var box = h('div', { class: 'hints' });
     function render() {
-      box.innerHTML = '';
+      box.innerHTML = ''; box.classList.toggle('open', st.level > 0);
       var hint = kind === 'logic' ? (LOGIC_H1[m.id] && LOGIC_H1[m.id][App.lang]) : (m.hint && m.hint[App.lang]);
       if (st.level >= 1 && hint) box.appendChild(h('div', { class: 'msg warn', text: '💡 ' + hint }));
       if (st.level >= 2) {
         if (kind === 'logic') {
+          if (opts.onBoard) box.appendChild(h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'primary', 'data-sol-board': '1', text: '🧩 ' + App.t('h_onboard'), onclick: opts.onBoard })));
           box.appendChild(h('h4', { text: L('Wiring recipe', 'دستور ساخت') }));
           box.appendChild(h('div', { class: 'dim', style: 'font-size:.8rem', text: App.t('h_recipe') }));
           box.appendChild(code(Sol.FORMULA[m.id] || ''));

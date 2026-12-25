@@ -391,10 +391,6 @@
     LL.full = !!on; if (LL.bench) LL.bench.classList.toggle('full', LL.full);
     document.documentElement.classList.toggle('benchfull', LL.full);
     if (LL.fullBtn) { LL.fullBtn.textContent = LL.full ? '✕ ' + t('full_exit') : '⛶ ' + t('full'); LL.fullBtn.setAttribute('aria-pressed', LL.full ? 'true' : 'false'); }
-    if (LL.fullCheckSlot) {
-      LL.fullCheckSlot.innerHTML = '';
-      if (LL.full) LL.fullCheckSlot.appendChild(h('button', { class: 'primary', 'data-full-check': '1', text: '✔ ' + t('check'), onclick: function () { setFull(false); check(); } }));
-    }
     if (LL.full) {
       if (!LL.onResize) LL.onResize = function () { if (LL && LL.full) applyZoom(); };
       window.addEventListener('resize', LL.onResize);
@@ -586,9 +582,10 @@
     var r = Missions.checkLogic(m, LL.circuit);
     LL.result = r;
     var n = (r.achievements.correct ? 1 : 0) + (r.achievements.lean ? 1 : 0);
+    if (LL.circuit.sol) n = Math.min(n, 1); // placed by the "build the solution" button
     var prev = App.save.logic[m.id] || { stars: 0, best: null };
     if (n >= prev.stars) {
-      App.save.logic[m.id] = { stars: Math.max(n, prev.stars), best: r.ok ? Math.min(prev.best || 1e9, r.transistors) : prev.best };
+      App.save.logic[m.id] = { stars: Math.max(n, prev.stars), best: r.ok && !LL.circuit.sol ? Math.min(prev.best || 1e9, r.transistors) : prev.best };
     }
     App.persist();
     showResult();
@@ -638,6 +635,7 @@
       if (tb.children.length > 1) box.appendChild(h('div', { style: 'overflow-x:auto;max-width:100%' }, tb));
     }
     if (r.ok) box.appendChild(h('div', { class: 'msg good', text: '✓ ' + t('solved') }));
+    if (r.ok && LL.circuit.sol) box.appendChild(h('div', { class: 'msg warn', 'data-sol-star': '1', text: App.t('h_sol_star') }));
     box.appendChild(h('div', null,
       h('span', { class: 'badge' + (r.achievements.correct ? ' on' : ''), text: (r.achievements.correct ? '★ ' : '☆ ') + t('ach_correct') }),
       h('span', { class: 'badge' + (r.achievements.lean ? ' on' : ''), text: (r.achievements.lean ? '★ ' : '☆ ') + t('ach_lean') + ' · ' + r.transistors + '/' + m.par })));
@@ -721,8 +719,19 @@
     var lessonBtn = lesson.tagName === 'DETAILS' ? h('button', { class: 'ghost', 'data-lesson-go': m.id, 'aria-label': t('les_go'), text: narrow ? '📘' : '📘 ' + t('les_go'), onclick: function () { lesson.open = true; lesson.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null;
     box.appendChild(h('div', { class: 'brief' }, h('div', { class: 'row' }, h('h3', { class: 'grow', text: m.id + ' · ' + m.title[App.lang] }), lessonBtn, helpBtn), briefP(m),
       h('div', { class: 'dim allowedrow', style: 'font-size:.82rem', text: t('allowed') + ': ' + m.allowed.join(' ') }),
-      App.help.hintsPanel('logic', m, LL.hintSt)));
+      App.help.hintsPanel('logic', m, LL.hintSt, RefLogic.has(m.id) ? { onBoard: loadSolution } : null)));
     if (m.id === 'B6') box.appendChild(App.aluPanel(function () { return LL.circuit; }));
+  }
+
+  function loadSolution() {
+    var m = curMission(); if (!m || !RefLogic.has(m.id)) return;
+    if (LL.circuit.wires.length && !window.confirm(App.t('h_confirm_replace'))) return;
+    var s = RefLogic.solve(m.id);
+    Object.keys(s.blocks).forEach(function (k) { App.save.blocks[k] = s.blocks[k]; }); Logic.setLib(App.save.blocks);
+    s.circuit.sol = true; LL.circuit = s.circuit; LL.sel = null; LL.multi = {}; LL.armed = null;
+    App.rlog({ k: 'hint', m: m.id, l: 3 });
+    structural(); drawPalette(); drawLive(); fitZoom(); App.toast(App.t('h_onboard_done'));
+    if (LL.svg.scrollIntoView) LL.svg.parentNode.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   // on a phone a long brief is cut to three lines with a "more" button, so the board is on the first screen
@@ -773,7 +782,7 @@
 
   function switchMission(id) {
     if (LL.circuit) save();
-    LL.mid = id; App.save.lastLogic = id; LL.hintSt = { level: 0 }; loadCircuit(); histBtns();
+    LL.mid = id; App.save.lastLogic = id; LL.hintSt = { level: 0 }; LL.checkBtn.hidden = !id; loadCircuit(); histBtns();
     drawMissionList(); drawBrief(); drawPalette(); drawLive(); showResult();
     if (id) { LL.resBox.innerHTML = ''; }
   }
@@ -805,7 +814,13 @@
       LL.goalLine = h('div', { class: 'benchgoal' }),
       h('div', { class: 'row benchpal', style: 'margin-bottom:6px' }, h('h4', { text: t('palette') }), LL.palBox),
       h('div', { class: 'cvwrap' }, LL.svg),
-      h('div', { class: 'row zoombar' }, h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }),
+      h('div', { class: 'row zoombar' },
+        LL.checkBtn = h('button', { class: 'primary boardcheck', 'data-board-check': '1', text: '✔ ' + t('check'), onclick: function () {
+          if (LL.full) setFull(false);
+          check();
+          if (isPhone() && LL.result && LL.resBox.scrollIntoView) LL.resBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // the table is further down
+        } }),
+        h('button', { class: 'ghost', text: '🔍−', onclick: function () { setZoom(-0.4); } }), h('button', { class: 'ghost', text: '🔍+', onclick: function () { setZoom(0.4); } }),
         LL.valsBtn = h('button', { class: 'ghost', 'data-vals': '1', 'aria-pressed': App.save.vals ? 'true' : 'false', title: t('vals_hint'), text: '0/1 ' + t('vals'), onclick: function () {
           App.save.vals = !App.save.vals; App.persist(); LL.valsBtn.setAttribute('aria-pressed', App.save.vals ? 'true' : 'false'); drawSvg(); } }),
         LL.fullBtn = h('button', { class: 'ghost fullbtn', 'data-full': '1', 'aria-pressed': 'false', text: '⛶ ' + t('full'), onclick: function () { setFull(!LL.full); } }),
@@ -820,13 +835,11 @@
         h('button', { onclick: deleteSel, text: '🗑 ' + t('del') }),
         h('button', { onclick: pulse, text: '⏱ ' + t('pulse') }),
         h('button', { class: 'ghost', text: t('clear'), onclick: function () { LL.circuit = LL.mid ? freshBoard() : Logic.create(); LL.sel = null; structural(); drawLive(); fitZoom(); } }),
-        LL.fullCheckSlot = h('span', { class: 'benchcheck' }), // the Check button only exists in full screen, so nothing else on the page has two
         h('span', { class: 'dim grow', style: 'font-size:.8rem', text: t('hint_wire') }))),
       h('div', { class: 'dim', 'data-hint-kb': '1', style: 'font-size:.76rem;margin-top:4px', text: t('hint_kb') }),
       shareBox(),
       LL.lessonBox);
-    var right = h('div', null, h('div', { class: 'panel', 'data-tour': 'stats' }, LL.statsBox,
-      h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'primary', text: '✔ ' + t('check'), onclick: check }))),
+    var right = h('div', null, h('div', { class: 'panel', 'data-tour': 'stats' }, LL.statsBox),
     h('div', { class: 'panel', style: 'margin-top:12px' }, LL.resBox));
     root.appendChild(h('div', { class: 'lab' }, left, center, right));
     // phones start with the whole board in view (an old 1.5x default pushed the output lamp off screen); zooming in is the player's choice
@@ -838,7 +851,7 @@
       if (d0.ok) { LL.circuit = d0.circuit; LL.sel = null; App.save.lastLogic = LL.mid; App.toast(t('cc_link_ok')); }
       else App.toast(t(d0.error === 'mission' ? 'cc_link_bad' : 'cc_err_' + d0.error));
     }
-    histBtns(); drawMissionList(); drawBrief(); drawPalette(); drawLive();
+    LL.checkBtn.hidden = !LL.mid; histBtns(); drawMissionList(); drawBrief(); drawPalette(); drawLive();
   }
 
   // ---------------------------------------------------------------- keyboard on the board

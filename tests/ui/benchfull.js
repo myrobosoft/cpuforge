@@ -36,7 +36,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const fb = await p.locator('.bench').boundingBox(), vp = p.viewportSize();
   must(Math.abs(fb.x) < 2 && Math.abs(fb.y) < 2 && fb.width >= vp.width - 2 && fb.height >= vp.height - 2, 'it covers the screen: ' + JSON.stringify(fb));
   must((await p.locator('.benchgoal').innerText()).length > 10, 'the goal is shown on top');
-  must(await p.locator('[data-full-check]').isVisible(), 'a Check button is there');
+  must(await p.locator('[data-board-check]').isVisible(), 'a Check button is there');
   must(await p.locator('.pal button').first().isVisible(), 'the parts palette is there');
   must(await p.locator('[data-undo]').isVisible(), 'Undo is there');
   const cv = await p.locator('.cvwrap').boundingBox(); must(cv.height > vp.height * 0.4, 'the board gets most of the screen: ' + cv.height + ' of ' + vp.height);
@@ -50,7 +50,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.locator('[data-full]').tap(); await p.waitForTimeout(150);
   must(await p.evaluate(() => !document.querySelector('.bench').classList.contains('full')), 'the same button leaves full screen');
   await p.locator('[data-full]').tap(); await p.waitForTimeout(150);
-  await p.locator('[data-full-check]').tap(); await p.waitForTimeout(300);
+  await p.locator('[data-board-check]').tap(); await p.waitForTimeout(300);
   must(await p.evaluate(() => !document.querySelector('.bench').classList.contains('full')), 'Check leaves full screen so the result is visible');
   must(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll');
   console.log(errs.length ? errs.join('\n') : 'benchfull ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);

@@ -514,7 +514,6 @@ button.selmode[aria-pressed="true"] { background: var(--accent, #4fc3f7); color:
 
 /* full-screen workbench: parts, board and buttons fill the screen (a phone has little room to wire in) */
 .benchgoal { display: none; }
-.benchcheck { display: contents; }
 html.benchfull, html.benchfull body { overflow: hidden; }
 .bench.full { position: fixed; inset: 0; z-index: 90; background: var(--bg, #0b1118); padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; overflow: auto; }
 .bench.full .benchgoal { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font-size: .8rem; line-height: 1.35; color: var(--dim, #9fb0c3); overflow: hidden; }
@@ -548,3 +547,14 @@ header.top .top-tools button, header.top .top-tools summary { min-width: 44px; m
   .bench.full > .benchact .dim, .bench.full > .zoombar .dim { display: none; }
   .bench.full button { white-space: nowrap; flex: 0 0 auto; }
 }
+
+/* an opened hint takes the full width of the brief and wraps (it used to stretch the whole page sideways on phones) */
+.hints { min-width: 0; max-width: 100%; }
+.hints .msg { overflow-wrap: anywhere; }
+.hints .hcode { white-space: pre-wrap; overflow-wrap: anywhere; }
+.brief .hints.open { flex: 1 1 100%; min-width: 0; }
+.brief .hints.open button { font-size: .85rem; padding: 6px 10px; }
+.brief .hints.open button::before { content: none; }
+.boardcheck[hidden] { display: none; }
+@media (max-width: 760px) { .zoombar .boardcheck { flex: 1 1 100%; min-height: 44px; font-size: 1rem; } }
+@media (orientation: landscape) and (max-height: 540px) { .bench.full > .zoombar .boardcheck { flex: 0 0 auto; min-height: 36px; font-size: .9rem; } }

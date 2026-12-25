@@ -330,6 +330,19 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.74.0 — See the solution on the board; hints wrap; Check under the board / حل مرحله روی بوم، شکستن خط راهنما، دکمهٔ بررسی زیر بوم
+- **EN:** three fixes for the logic lab on phones.
+  - **Hints wrap.** Opening a hint on a phone no longer stretches the page sideways; the text breaks into lines and the hint takes the full width of the card.
+  - **Build the solution on the board.** After the second hint step (which asks first) there is a **Build the solution on the board** button. It places a working circuit, with its blocks, that you can switch and trace with the 0/1 values. It asks before replacing your circuit and Undo brings yours back. A board built this way counts as **one star** and sets no record; press Clear and build it yourself for the second star. The blocks it needs appear under your blocks. The circuits are the same ones the tests check (`src/reflogic.js`).
+  - **Check is right under the board**, full width on phones (the one in the side panel is gone). After a check on a phone the page shows the result table.
+  - Tests: `tests/reflogic.test.js` (every logic mission has a solution, it passes, stays on the board) and `tests/ui/solveboard.js` (phone, Persian and English).
+  - Not checked on a real phone.
+- **FA:** سه اصلاح برای آزمایشگاه منطق روی گوشی.
+  - **متن راهنما خط‌به‌خط می‌شکند.** باز کردن راهنما دیگر صفحه را به پهلو نمی‌کشد و راهنما تمام عرض کارت را می‌گیرد.
+  - **حل مرحله روی بوم.** بعد از مرحلهٔ دوم راهنما (که اول می‌پرسد) دکمهٔ **حل مرحله را روی بوم بچین** هست. یک مدار درست، همراه بلوک‌هایش، چیده می‌شود تا کلیدها را بزنی و با عددهای ۰/۱ دنبالش کنی. قبل از جایگزین کردن مدار تو می‌پرسد و «واگرد» مدار خودت را برمی‌گرداند. مداری که این‌طور ساخته شود **یک ستاره** حساب می‌شود و رکورد ثبت نمی‌کند؛ برای ستارهٔ دوم «پاک‌کردن» را بزن و خودت بساز. بلوک‌های لازم زیر «بلوک‌های تو» می‌آیند. این مدارها همان‌هایی‌اند که تست‌ها بررسی می‌کنند.
+  - **دکمهٔ بررسی درست زیر بوم است** و روی گوشی تمام‌عرض (دکمهٔ کنار صفحه برداشته شد). بعد از بررسی روی گوشی، صفحه به جدول نتیجه می‌رود.
+  - تست: `tests/reflogic.test.js` و `tests/ui/solveboard.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.73.0 — Values on the wires, and a full screen that fits sideways / مقدار روی سیم‌ها و تمام‌صفحهٔ سازگار با حالت افقی
 - **EN:** two changes to the logic board, both for following a circuit on a phone.
   - **0/1 values on the wires.** Every wire now shows a small badge with the 0 or 1 it carries (green when it is 1), so you can trace a signal from a switch through the gates by eye. A gate output that nothing is wired to yet shows its value next to the dot. The **0/1 Values** button next to the zoom buttons turns it off; the choice is saved. Badges keep a readable size at any zoom and never block a tap.

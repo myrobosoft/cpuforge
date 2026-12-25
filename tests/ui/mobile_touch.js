@@ -15,7 +15,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   // a phone starts with the circuit as large as the width allows: every switch, lamp and part is inside the visible box at first
   const vis = await p.evaluate(() => { const w = document.querySelector('.cvwrap').getBoundingClientRect(); return [...document.querySelectorAll('svg.cv [data-node]')].map(n => { const r = n.getBoundingClientRect(); return r.left >= w.left - 1 && r.right <= w.right + 1; }); });
   if (!vis.length || !vis.every(Boolean)) errs.push('on a phone every part of a fresh board must be in view at first ' + JSON.stringify(vis));
-  await p.locator('.zoombar button').nth(1).tap(); await p.locator('.zoombar button').nth(1).tap();   // zoom in on purpose: panning must work then
+  await p.locator('.zoombar button:has-text("🔍+")').tap(); await p.locator('.zoombar button:has-text("🔍+")').tap();   // zoom in on purpose: panning must work then
   const w = await p.evaluate(() => { const c = document.querySelector('.cvwrap'); return [c.scrollWidth, c.clientWidth]; });
   if (!(w[0] > w[1])) errs.push('canvas not zoomed/scrollable ' + w);
   await p.locator('.pal button:text-is("AND")').tap();

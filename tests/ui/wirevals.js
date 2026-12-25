@@ -50,7 +50,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   f = await view(); must(f.all, 'full screen, sideways: every part is in view ' + JSON.stringify(f));
   must(f.bh >= 200, 'sideways the board box is at least 200px tall: ' + JSON.stringify(f));
   must(f.bw >= 600, 'and wide: ' + JSON.stringify(f));
-  must(await p.locator('[data-full-check]').isVisible() && await p.locator('.pal button').first().isVisible(), 'Check and the parts are still reachable sideways');
+  must(!await p.locator('[data-board-check]').isVisible() && await p.locator('.pal button').first().isVisible(), 'the parts are reachable sideways (the sandbox has nothing to check)');
   must(await p.evaluate(() => { const r = document.querySelector('.bench').getBoundingClientRect(); return r.height <= innerHeight + 1 && document.querySelector('.bench').scrollHeight <= innerHeight + 2; }), 'sideways, the workbench needs no vertical scrolling');
   await p.keyboard.press('Escape'); await p.waitForTimeout(150);
   console.log(errs.length ? errs.join('\n') : 'wirevals ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);

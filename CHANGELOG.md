@@ -2,6 +2,20 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.74.0 — See the solution on the board; hints wrap; Check under the board / حل مرحله روی بوم، شکستن خط راهنما، دکمهٔ بررسی زیر بوم
+
+- **EN:** three fixes for the logic lab on phones.
+  - **Hints wrap.** Opening a hint on a phone no longer stretches the page sideways; the text breaks into lines and the hint takes the full width of the card.
+  - **Build the solution on the board.** After the second hint step (which asks first) there is a **Build the solution on the board** button. It places a working circuit, with its blocks, that you can switch and trace with the 0/1 values. It asks before replacing your circuit and Undo brings yours back. A board built this way counts as **one star** and sets no record; press Clear and build it yourself for the second star. The blocks it needs appear under your blocks. The circuits are the same ones the tests check (`src/reflogic.js`).
+  - **Check is right under the board**, full width on phones (the one in the side panel is gone). After a check on a phone the page shows the result table.
+  - Tests: `tests/reflogic.test.js` (every logic mission has a solution, it passes, stays on the board) and `tests/ui/solveboard.js` (phone, Persian and English).
+  - Not checked on a real phone.
+- **FA:** سه اصلاح برای آزمایشگاه منطق روی گوشی.
+  - **متن راهنما خط‌به‌خط می‌شکند.** باز کردن راهنما دیگر صفحه را به پهلو نمی‌کشد و راهنما تمام عرض کارت را می‌گیرد.
+  - **حل مرحله روی بوم.** بعد از مرحلهٔ دوم راهنما (که اول می‌پرسد) دکمهٔ **حل مرحله را روی بوم بچین** هست. یک مدار درست، همراه بلوک‌هایش، چیده می‌شود تا کلیدها را بزنی و با عددهای ۰/۱ دنبالش کنی. قبل از جایگزین کردن مدار تو می‌پرسد و «واگرد» مدار خودت را برمی‌گرداند. مداری که این‌طور ساخته شود **یک ستاره** حساب می‌شود و رکورد ثبت نمی‌کند؛ برای ستارهٔ دوم «پاک‌کردن» را بزن و خودت بساز. بلوک‌های لازم زیر «بلوک‌های تو» می‌آیند. این مدارها همان‌هایی‌اند که تست‌ها بررسی می‌کنند.
+  - **دکمهٔ بررسی درست زیر بوم است** و روی گوشی تمام‌عرض (دکمهٔ کنار صفحه برداشته شد). بعد از بررسی روی گوشی، صفحه به جدول نتیجه می‌رود.
+  - تست: `tests/reflogic.test.js` و `tests/ui/solveboard.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.73.0 — Values on the wires, and a full screen that fits sideways / مقدار روی سیم‌ها و تمام‌صفحهٔ سازگار با حالت افقی
 
 - **EN:** two changes to the logic board, both for following a circuit on a phone.
