@@ -4,7 +4,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..');
 const { chromium, devices } = require('playwright');
 (async () => {
   const b = await chromium.launch();
-  const p = await (await b.newContext({ ...devices['Pixel 7'] })).newPage(), errs = [];
+  const p = await (await b.newContext({ ...devices['Pixel 7'], viewport: { width: 412, height: 1400 } })).newPage(), errs = []; // tall, so no dot hides under the bottom bar
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   const must = (c, m) => { if (!c) errs.push(m); };
   await p.goto('file://' + ROOT + '/dist/index.html');
@@ -29,10 +29,14 @@ const { chromium, devices } = require('playwright');
   const gate = await p.evaluate(() => document.querySelector('.chip').closest('[data-node]').getAttribute('data-node'));
   const sw = await p.evaluate(() => document.querySelector('.swplate').closest('[data-node]').getAttribute('data-node'));
   const led = await p.evaluate(() => document.querySelector('.dome').closest('[data-node]').getAttribute('data-node'));
-  const tap = async (sel) => { await p.locator(sel).tap(); await p.waitForTimeout(120); };
+  await p.waitForTimeout(600); // let the page settle before reading positions
+  const tap = async (sel) => {
+    const c = await p.evaluate((s) => { const e = document.querySelector(s); e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+    await p.touchscreen.tap(c.x, c.y); await p.waitForTimeout(150);
+  };
   await tap('[data-out="' + sw + '"]'); await tap('[data-in="' + gate + ':0"]');
   await tap('[data-out="' + gate + '"]'); await tap('[data-in="' + led + ':0"]');
-  must(await p.locator('svg.cv.bread .wire').count() >= 2, 'two jumper wires');
+  must(await p.locator('svg.cv.bread .wire').count() >= 2, 'two jumper wires, got ' + await p.locator('svg.cv .wire').count() + ' ports ' + JSON.stringify(ports));
   must(await p.locator('svg.cv.bread .dome.on').count() === 1, 'NOT of 0 lights the LED');
   await p.locator('[data-board-check]').tap(); await p.waitForTimeout(400);
   must(await p.evaluate(() => !!App.save.bread), 'view is saved');
