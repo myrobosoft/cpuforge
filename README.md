@@ -330,6 +330,22 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.78.0 — Hardware you can see / سخت‌افزارِ دیدنی
+- **EN:** five labs now show the machine, not only text. The game logic did not change.
+  - **PLC:** inputs are panel push buttons; outputs are a spinning motor, lamps in their own colour, an alarm beacon, a gate arm, a press, a valve.
+  - **AVR / ARM:** the chip on a little board, input switches and eight LEDs that show the last value written to the output port.
+  - **My Computer:** a motherboard that changes with the parts you pick (memory, display, speaker, power) with a pass/fail light.
+  - **My Console:** the screen sits in a handheld with a direction pad and a fire button.
+  - **Cluster:** a value waiting to be read shows on the edge between two cores; waiting cores are outlined.
+  - Tests: `tests/art.test.js`, `tests/ui/hardwareart.js`. Not checked on a real phone.
+- **FA:** پنج بخش حالا خود دستگاه را نشان می‌دهند، نه فقط متن. منطق بازی عوض نشده.
+  - **PLC:** ورودی‌ها دکمهٔ فشاری تابلو هستند؛ خروجی‌ها موتور چرخان، لامپ با رنگ خودش، چراغ آژیر، راه‌بند، پرس و شیر.
+  - **AVR / ARM:** تراشه روی یک برد کوچک، با کلیدهای ورودی و هشت LED که آخرین مقدار پورت خروجی را نشان می‌دهند.
+  - **کامپیوتر من:** مادربردی که با انتخاب قطعه‌ها (حافظه، نمایشگر، بلندگو، تغذیه) عوض می‌شود و چراغ قبول/رد دارد.
+  - **کنسول من:** صفحه داخل یک دستگاه بازی دستی با دکمه‌های جهت و آتش است.
+  - **خوشه:** مقداری که منتظر خوانده‌شدن است روی لبهٔ بین دو هسته دیده می‌شود و هستهٔ منتظر کادر رنگی دارد.
+  - تست: `tests/art.test.js` و `tests/ui/hardwareart.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.77.0 — Real gate symbols / نماد درست گیت‌ها
 - **EN:** gates are no longer identical boxes with a name. NOT, AND, OR, NAND, NOR, XOR and XNOR are drawn with their standard (ANSI) symbols, with the inversion bubble, on the board, on the palette buttons and printed on the breadboard chips. The name stays under each symbol. 1 and 0 are a supply and a ground sign, the clock shows a square wave. Pins did not move, so saved circuits are unchanged. Test: `tests/ui/symbols.js`.
 - **FA:** گیت‌ها دیگر مستطیل‌های هم‌شکل با اسم نیستند. NOT، AND، OR، NAND، NOR، XOR و XNOR با نماد استاندارد (ANSI) و دایرهٔ وارونگی کشیده می‌شوند: روی بوم، روی دکمه‌های قطعات و روی تراشه‌های بردبورد. اسم زیر هر نماد می‌ماند. ۱ و ۰ نماد تغذیه و زمین دارند و ساعت موج مربعی. جای پایه‌ها عوض نشده و مدارهای ذخیره‌شده تغییری نمی‌کنند. تست: `tests/ui/symbols.js`.

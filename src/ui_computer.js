@@ -73,6 +73,7 @@
   function recompute() {
     var s = scn(), a = sv(); S.r = Cm.evaluate(s, cfg(), sel(), interp());
     var n = S.r.stars.filter(Boolean).length; if (n > (a.stars[s.id] || 0)) { App.won(n, a.stars[s.id] || 0, true); a.stars[s.id] = n; App.persist(); }
+    var q = sel(); S.artBox.innerHTML = window.Art.board({ sel: q, ok: S.r.ok, names: { display: q.display === 'epaper' ? 'e-paper' : 'LED 16×16' } });
     S.cardBox.innerHTML = ''; S.cardBox.appendChild(card()); S.brk.innerHTML = ''; S.brk.appendChild(breakdown());
     var tot = Cm.SCENARIOS.reduce(function (q, x) { return q + (a.stars[x.id] || 0); }, 0); S.totalEl.setAttribute('data-cm-total', tot); S.totalEl.textContent = '★ ' + tot + ' / ' + Cm.SCENARIOS.length * 3;
   }
@@ -101,7 +102,8 @@
       var b = Cm.cheapest(scn(), cfg(), V.REF_INTERP, true); S.hintBox.innerHTML = '';
       if (!b) { S.hintBox.appendChild(h('div', { class: 'msg bad', text: t('cm_nohint') })); return; }
       var q = b.sel; S.hintBox.appendChild(h('div', { class: 'msg', 'data-cm-hinttext': '1', text: t('cm_hint_t') + ' ' + [partName('mem', q.mem), partName('display', q.display), partName('speaker', q.speaker), partName('psu', q.psu), q.clock + ' %', partName('soft', q.soft)].join(' · ') + ' — ' + t('cm_price') + ' ' + b.price.total })); } });
-    main.appendChild(h('div', { class: 'panel' }, h('h3', { text: t('cm_parts') }), pickers));
+    S.artBox = h('div', { class: 'artbox' });
+    main.appendChild(h('div', { class: 'panel' }, h('h3', { text: t('cm_parts') }), pickers, S.artBox));
     main.appendChild(h('div', { class: 'panel' }, h('h3', { text: t('cm_card') }), S.cardBox, S.brk, bHint, S.hintBox));
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('cm_learn') })); ['cm_l1', 'cm_l2', 'cm_l3', 'cm_l4'].forEach(function (q) { learn.appendChild(h('p', { text: t(q) })); }); main.appendChild(learn);
     recompute();

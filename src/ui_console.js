@@ -164,7 +164,9 @@
     var langSel = h('select', { 'data-cn-lang': '1', 'aria-label': t('mn_lang') }, h('option', { value: 'asm', text: t('mn_asm') }), h('option', { value: 'mini', text: t('mn_mini') })); langSel.value = cnLang();
     langSel.onchange = function () { stop(); a.lang = langSel.value; S.ita.value = cnLang() === 'mini' ? (a.interpMini != null ? a.interpMini : miniStub()) : a.interp; S.m = null; S.res = null; S.compiled = null; App.persist(); mountAgain(); };
     var left = h('div', { class: 'panel' }, h('h4', { text: t('cn_interp') + '  ★ ' + a.stars + ' / 3' }), h('div', { class: 'row wrap' }, h('label', { class: 'row' }, h('span', { class: 'dim', text: t('mn_lang') }), langSel)), S.ita, h('div', { class: 'row wrap' }, bJ, bRef), S.jbox);
-    var right = h('div', { class: 'panel' }, S.cv, h('div', { class: 'row wrap' }, S.btnRun, bStep, bSnd), pad, S.info, h('p', { class: 'dim', text: t('cn_snd_note') }), h('h4', { text: t('cn_game') }), h('div', { class: 'row wrap' }, sel, bLoad), S.gta);
+    pad.className = 'dpad';
+    var device = h('div', { class: 'handheld' }, h('div', { class: 'bezel' }, S.cv), h('div', { class: 'brand', text: 'VM8' }), pad);
+    var right = h('div', { class: 'panel' }, device, h('div', { class: 'row wrap' }, S.btnRun, bStep, bSnd), S.info, h('p', { class: 'dim', text: t('cn_snd_note') }), h('h4', { text: t('cn_game') }), h('div', { class: 'row wrap' }, sel, bLoad), S.gta);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     main.appendChild(gamePanel(a, sel));
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('cn_learn') })); ['cn_l1', 'cn_l2', 'cn_l3', 'cn_l4', 'cn_l5'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); }); main.appendChild(learn);

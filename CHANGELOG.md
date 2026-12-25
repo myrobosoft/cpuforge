@@ -2,6 +2,23 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.78.0 — Hardware you can see / سخت‌افزارِ دیدنی
+
+- **EN:** five labs now show the machine, not only text. The game logic did not change.
+  - **PLC:** inputs are panel push buttons; outputs are a spinning motor, lamps in their own colour, an alarm beacon, a gate arm, a press, a valve.
+  - **AVR / ARM:** the chip on a little board, input switches and eight LEDs that show the last value written to the output port.
+  - **My Computer:** a motherboard that changes with the parts you pick (memory, display, speaker, power) with a pass/fail light.
+  - **My Console:** the screen sits in a handheld with a direction pad and a fire button.
+  - **Cluster:** a value waiting to be read shows on the edge between two cores; waiting cores are outlined.
+  - Tests: `tests/art.test.js`, `tests/ui/hardwareart.js`. Not checked on a real phone.
+- **FA:** پنج بخش حالا خود دستگاه را نشان می‌دهند، نه فقط متن. منطق بازی عوض نشده.
+  - **PLC:** ورودی‌ها دکمهٔ فشاری تابلو هستند؛ خروجی‌ها موتور چرخان، لامپ با رنگ خودش، چراغ آژیر، راه‌بند، پرس و شیر.
+  - **AVR / ARM:** تراشه روی یک برد کوچک، با کلیدهای ورودی و هشت LED که آخرین مقدار پورت خروجی را نشان می‌دهند.
+  - **کامپیوتر من:** مادربردی که با انتخاب قطعه‌ها (حافظه، نمایشگر، بلندگو، تغذیه) عوض می‌شود و چراغ قبول/رد دارد.
+  - **کنسول من:** صفحه داخل یک دستگاه بازی دستی با دکمه‌های جهت و آتش است.
+  - **خوشه:** مقداری که منتظر خوانده‌شدن است روی لبهٔ بین دو هسته دیده می‌شود و هستهٔ منتظر کادر رنگی دارد.
+  - تست: `tests/art.test.js` و `tests/ui/hardwareart.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.77.0 — Real gate symbols / نماد درست گیت‌ها
 
 - **EN:** gates are no longer identical boxes with a name. NOT, AND, OR, NAND, NOR, XOR and XNOR are drawn with their standard (ANSI) symbols, with the inversion bubble, on the board, on the palette buttons and printed on the breadboard chips. The name stays under each symbol. 1 and 0 are a supply and a ground sign, the clock shows a square wave. Pins did not move, so saved circuits are unchanged. Test: `tests/ui/symbols.js`.

@@ -117,11 +117,20 @@
     d.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', 'data-mc-vars': '1', text: t('mc_cvars') + ': ' + vs.map(function (v) { return (v.fn ? v.fn + '.' : '') + v.name + ' → ' + v.where + (v.kind === 'array' ? '[' + v.size + ']' : ''); }).join(' · ') }));
     return d;
   }
+  // the chip on a little board: the value waiting on the input port (switches) and the last value written to the output port (LEDs)
+  function chipView() {
+    var m = S.m, a = sv(), avr = a.arch === 'avr', inp = m ? m.input : task().bench.input || [];
+    var box = h('div', { class: 'artbox' });
+    box.innerHTML = window.Art.chip({ arch: a.arch, inName: avr ? 'PINB' : 'IN', outName: avr ? 'PORTB' : 'OUT', inV: inp && inp.length ? inp[0] : (task().bench.input || []).slice(-1)[0],
+      outV: m && m.out.length ? m.out[m.out.length - 1].v : null, running: !!(m && m.instrs && !m.halted && !m.error) });
+    return box;
+  }
   function stateView() {
     var m = S.m, box = h('div');
     if (S.cres) box.appendChild(genView());
     if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-mc-err': '1', text: t(errKey()) + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
     if (m && m.error) box.appendChild(h('div', { class: 'msg bad', 'data-mc-crash': '1', text: m.error }));
+    box.appendChild(chipView());
     box.appendChild(h('h4', { text: t('mc_regs') })); box.appendChild(regsView());
     if (m) box.appendChild(h('div', { class: 'dim', 'data-mc-cycles': m.cycles, style: 'direction:ltr;text-align:left', text: t('mc_cyc') + ': ' + m.cycles + ' · ' + t('mc_ins') + ': ' + m.instrs + (m.halted ? ' · ' + t('mc_halt') : '') }));
     box.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('mc_in') + ': [' + (task().bench.input || []).join(', ') + ']   ' + t('mc_out') + ': [' + (m ? m.out.map(function (o) { return o.v; }).join(', ') : '') + ']', 'data-mc-out': m ? m.out.map(function (o) { return o.v; }).join(',') : '' }));

@@ -62,7 +62,8 @@
         h('b', { text: t('cl_core') + ' (' + c + ',' + r + ')' }), h('span', { class: 'dim', style: 'direction:ltr' }, (rl.isIn ? '⬅ ' + t('cl_in') + '  ' : '') + (rl.isOut ? t('cl_out') + ' ➡' : ''))),
       ta,
       h('div', { class: 'dim', style: 'direction:ltr;text-align:left', 'data-cl-reg': i, text: core ? 'X=' + core.x + '  Y=' + core.y + '  pc=' + core.pc + (core.prog[core.pc] ? ' (L' + core.prog[core.pc].line + ')' : '') : 'X=0  Y=0' }),
-      h('div', { class: 'dim', 'data-cl-state': i, text: tag + (offers ? '   ' + offers : '') }));
+      h('div', { class: 'dim', 'data-cl-state': i, text: tag + (offers ? '   ' + offers : '') }),
+      h('div', { class: 'clports' }));
     return box;
   }
   function ioView() {
@@ -98,7 +99,13 @@
       var core = S.m ? S.m.cores[i] : null, regs = S.cellEls[i].querySelector('[data-cl-reg]'), st = S.cellEls[i].querySelector('[data-cl-state]');
       regs.textContent = core ? 'X=' + core.x + '  Y=' + core.y + '  pc=' + core.pc + (core.prog[core.pc] ? ' (L' + core.prog[core.pc].line + ')' : '') : 'X=0  Y=0';
       st.textContent = (core ? t('cs_' + (core.state === 'idle' ? 'idle' : core.state)) : '') + (S.m ? Object.keys(S.m.offers[i]).map(function (d) { return '   →' + d + ' ' + S.m.offers[i][d]; }).join('') : '');
-      S.cellEls[i].className = 'clcell' + (core && core.state === 'run' ? ' hot' : '');
+      S.cellEls[i].className = 'clcell' + (core && core.state === 'run' ? ' hot' : core && (core.state === 'rwait' || core.state === 'wwait') ? ' wait' : '');
+      // a value on its way to a neighbour sits on that edge of the core
+      var ports = S.cellEls[i].querySelector('.clports'); ports.innerHTML = '';
+      if (S.m) Object.keys(S.m.offers[i]).forEach(function (d) {
+        var k = d.toUpperCase(), arrow = { N: '▲', S: '▼', E: '▶', W: '◀' }[k]; if (!arrow) return;
+        ports.appendChild(h('span', { class: 'clport ' + k, text: (k === 'W' ? arrow + ' ' : '') + S.m.offers[i][d] + (k === 'W' ? '' : ' ' + arrow) }));
+      });
     });
     S.ioBox.innerHTML = ''; S.ioBox.appendChild(ioView()); S.jbox.innerHTML = ''; S.jbox.appendChild(S.single ? oneView() : judgeView());
     var tt = C.TASKS.reduce(function (q, x) { return q + (sv().stars[x.id] || 0); }, 0); S.totalEl.setAttribute('data-cl-total', tt); S.totalEl.textContent = '★ ' + tt + ' / ' + C.TASKS.length * 3;

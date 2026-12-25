@@ -91,8 +91,10 @@
       box.appendChild(an); box.appendChild(h('div', { style: 'direction:ltr;height:10px;border:1px solid #7b8da6;border-radius:4px;overflow:hidden;max-width:220px' }, h('div', { style: 'height:100%;background:#1d6fa5;width:' + (m ? m.AQ[0] : 0) + '%' })));
     }
     box.appendChild(h('h4', { text: t('pl_outputs') }));
-    var outs = h('div', { class: 'plio' });
-    tk.io.out.forEach(function (lab, i) { outs.appendChild(h('span', { class: 'lamp' + (m && m.Q[i] ? ' on' : ''), 'data-pl-q': i + ':' + (m && m.Q[i] ? 1 : 0), text: lab })); });
+    var outs = h('div', { class: 'plio plout' });
+    tk.io.out.forEach(function (lab, i) {
+      var on = !!(m && m.Q[i]), el = h('span', { class: 'lamp' + (on ? ' on' : ''), 'data-pl-q': i + ':' + (on ? 1 : 0) });
+      el.innerHTML = window.Art.device(lab, on); el.appendChild(document.createTextNode(lab)); outs.appendChild(el); });
     box.appendChild(outs);
     box.appendChild(h('div', { class: 'dim', 'data-pl-scans': m ? m.scans : 0, style: 'direction:ltr;text-align:left', text: t('pl_state') + ': ' + (m ? m.scans : 0) + '  (' + ((m ? m.scans : 0) / 10).toFixed(1) + ' s)' }));
     return box;
