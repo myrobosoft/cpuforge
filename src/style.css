@@ -569,6 +569,16 @@ header.top .here { order: 1; flex: 1; display: flex; align-items: center; gap: 1
 .roadbox { margin: 12px 0; } .roadbox > summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
 .labintro { border: 1px solid var(--line); } .labintro > summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 36px; line-height: 36px; } .labintro > p { margin: 8px 0 2px; }
 .continue .tagline { margin: 0 0 10px; font-weight: 700; }
+.px { min-height: 22px; } /* sprite pixels stay square: the touch rule for buttons made them 22×40 */
+@media (max-width: 760px) {
+  .mlist > .row { flex: none; flex-wrap: nowrap; align-items: center; } /* wrapped buttons made every card in the strip 220 px tall */
+  body:not([data-world=roadmap]) header.top .brand { display: none; } /* in a lab: menu, lab name and tools on one row */
+  header.top .here { flex: 1 1 0; order: 0; gap: 6px; }
+  .menubtn .mword { display: none; } .menubtn { min-width: 44px; min-height: 44px; font-size: 1.15rem; padding: 0 10px; }
+  .here .labname { font-size: .9rem; }
+  header.top .top-tools { gap: 4px; }
+  body:not([data-world=roadmap]) header.top [data-mute], body:not([data-world=roadmap]) header.top [data-lang] { display: none; } /* sound and language are one tap away in the menu */
+}
 /* @no-light */
 /* breadboard view: a physical board, the same in both themes */
 svg.cv.bread { background: #e9e3d3; }

@@ -33,7 +33,7 @@
       { id: 'usb', name: L2('USB 5 V (500 mW)', 'USB ۵ ولت (۵۰۰ میلی‌وات)'), price: 18, cap: 500 }
     ],
     soft: [
-      { id: 'own', name: L2('my own VM8 interpreter (Console tab)', 'مفسر VM8 خودم (تب کنسول)'), price: 0 },
+      { id: 'own', name: L2('my own VM8 interpreter (My console)', 'مفسر VM8 خودم («کنسول من»)'), price: 0 },
       { id: 'licensed', name: L2('licensed reference firmware', 'میان‌افزار مرجع (مجوزی)'), price: 30 }
     ],
     clock: [25, 50, 75, 100]
@@ -49,7 +49,7 @@
     { id: 'B3', rom: 'counter', fps: 2, budget: 250, gold: 215, powerLimit: 25, needSound: false,
       title: L2('Battery badge', 'نشان باتری‌دار'), brief: L2('The binary counter, only 2 fps, on a coin cell: the whole computer may draw at most 25 mW. Power, not speed, is the problem here.', 'شمارندهٔ دودویی فقط با ۲ فریم در ثانیه و روی باتری سکه‌ای: کل کامپیوتر حداکثر ۲۵ میلی‌وات می‌کشد. این‌جا مسئله توان است نه سرعت.') },
     { id: 'B4', rom: 'jingle', fps: 30, budget: 275, gold: 235, powerLimit: 100, needSound: true,
-      title: L2('Jingle box', 'جعبهٔ آهنگک'), brief: L2('The jingle ROM needs sound: a speaker is mandatory, and it draws power while it sounds. 30 fps, at most 100 mW. Your interpreter must support BEEP and TIME (Console tab bonus).', 'ROM آهنگک صدا می‌خواهد: بلندگو اجباری است و موقع نواختن توان می‌کشد. ۳۰ فریم در ثانیه و حداکثر ۱۰۰ میلی‌وات. مفسر تو باید BEEP و TIME را بفهمد (جایزهٔ تب کنسول).') },
+      title: L2('Jingle box', 'جعبهٔ آهنگک'), brief: L2('The jingle ROM needs sound: a speaker is mandatory, and it draws power while it sounds. 30 fps, at most 100 mW. Your interpreter must support BEEP and TIME (My console bonus).', 'ROM آهنگک صدا می‌خواهد: بلندگو اجباری است و موقع نواختن توان می‌کشد. ۳۰ فریم در ثانیه و حداکثر ۱۰۰ میلی‌وات. مفسر تو باید BEEP و TIME را بفهمد (جایزهٔ «کنسول من»).') },
     { id: 'B5', rom: 'bounce', fps: 30, budget: 240, gold: 220, powerLimit: null, needSound: false,
       title: L2('Budget handheld', 'دستی ارزان'), brief: L2('The bouncer at only 30 fps, but the price limit is tight. Slow and cheap parts are fine now — if the frame rate still holds.', 'توپ فنری فقط با ۳۰ فریم در ثانیه، ولی سقف قیمت تنگ است. حالا قطعه‌های کند و ارزان هم می‌شوند — به شرطی که نرخ فریم بماند.') }
   ];

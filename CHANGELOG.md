@@ -2,6 +2,21 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.81.0 — Every lab fits the phone / همهٔ بخش‌ها در اندازهٔ گوشی
+
+- **EN:** fixes from a pass over all 13 labs on a narrow screen.
+  - On a phone the header inside a lab is one row: ☰, the lab's name, help and ⚙. Sound and language are in the main menu.
+  - Contest problem cards were about 220 px tall; they are one line again.
+  - Sprite editor pixels were stretched to 22×40; they are square.
+  - Texts that still said "Console tab" or "CPU tab" name the lab instead.
+  - Tests: `tests/ui/phonefit.js`. Not checked on a real phone.
+- **FA:** اصلاح‌هایی پس از مرور هر ۱۳ بخش روی صفحهٔ باریک.
+  - روی گوشی سربرگ داخل بخش‌ها یک ردیف است: ☰، اسم بخش، راهنما و ⚙. صدا و زبان در منوی اصلی‌اند.
+  - کارت مسئله‌های مسابقه حدود ۲۲۰ پیکسل ارتفاع داشتند؛ دوباره یک خطی‌اند.
+  - پیکسل‌های ویرایشگر اسپرایت ۲۲×۴۰ کشیده شده بودند؛ مربع شدند.
+  - متن‌هایی که هنوز «تب کنسول» یا «تب پردازنده» می‌گفتند اسم بخش را می‌گویند.
+  - تست: `tests/ui/phonefit.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.80.0 — Less to scroll past / اسکرولِ کمتر
 
 - **EN:** the menu is in view as soon as the game opens, and a lab starts with its work area.

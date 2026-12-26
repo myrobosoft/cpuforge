@@ -414,7 +414,7 @@
       h('div', { class: 'brand' }, h('b', {}, logo(), document.createTextNode(' ' + t('title'))), h('span', { text: t('tagline') })),
       // one level only: the main menu, then a lab. Inside a lab the header offers the way back and says where you are.
       App.tab === 'roadmap' ? null : h('div', { class: 'here' },
-        h('button', { class: 'menubtn', 'data-world': 'roadmap', text: '☰ ' + t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }),
+        h('button', { class: 'menubtn', 'data-world': 'roadmap', 'aria-label': t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }, '☰', h('span', { class: 'mword', text: ' ' + t('menu') })),
         h('b', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
       h('div', { class: 'top-tools' },
         h('button', { class: 'primary', 'data-help': '1', title: t('help'), 'aria-label': t('help'), onclick: function () { App.help.open(); } }, h('span', { text: '❓' }), h('span', { class: 'lbl', text: ' ' + t('help') })),

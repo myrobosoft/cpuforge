@@ -25,13 +25,14 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
     await p.click('.cfg-pop input[type=checkbox] >> nth=0'); await p.waitForTimeout(400);
     must(await p.evaluate(() => App.save.unlockAll === true), mode + ' unlock toggle works');
     must(await p.locator('.cfg-pop button').first().isHidden(), mode + ' menu closes after the re-render');
-    // language and sound
+    // language and sound: on a phone these are in the menu only, to leave room for the lab's name
+    if (await p.locator('[data-lang]').isHidden()) { await p.click('[data-world=roadmap]'); await p.waitForTimeout(300); }
     await p.click('[data-lang]'); await p.waitForTimeout(300); must(await p.evaluate(() => App.lang) === 'en', mode + ' language button');
     must((await p.locator('[data-lang]').innerText()).trim().endsWith('فا'), mode + ' language button shows the other language');
     await p.click('[data-mute]'); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', mode + ' mute still works');
     await p.click('[data-help]'); await p.waitForSelector('.modal'); must(true, ''); await p.keyboard.press('Escape');
     // main menu and back
-    await p.click('[data-world=roadmap]'); await p.waitForTimeout(300);
+    if (await p.locator('[data-world=roadmap]').count()) await p.click('[data-world=roadmap]'); await p.waitForTimeout(300);
     must(await p.locator('[data-mworld=ctl] [data-menu]').count() === 3 && await p.locator('.here').count() === 0, mode + ' menu shows the control labs');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/hdr_' + mode + '.png' });
     await ctx.close();

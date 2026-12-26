@@ -7,8 +7,8 @@
   App.addStr({
     tab_contest: { en: 'Contest', fa: 'مسابقه' },
     ct_title: { en: 'Contest practice', fa: 'تمرین مسابقه' },
-    ct_intro: { en: 'Original problems in the style of programming olympiads. Your program is judged on the CPU YOU designed in the CPU tab: change the design and the speed, size and even the right to solve a problem change with it. Hidden tests, subtasks with partial points.',
-      fa: 'مسائل اصیل به سبک المپیادهای برنامه‌نویسی. برنامهٔ تو روی همان پردازنده‌ای داوری می‌شود که خودت در تب پردازنده طراحی کرده‌ای: طراحی را عوض کنی، سرعت، اندازه و حتی امکان حل مسئله هم عوض می‌شود. تست‌های پنهان و زیرمسئله با امتیاز جزئی.' },
+    ct_intro: { en: 'Original problems in the style of programming olympiads. Your program is judged on the CPU YOU designed in the CPU lab: change the design and the speed, size and even the right to solve a problem change with it. Hidden tests, subtasks with partial points.',
+      fa: 'مسائل اصیل به سبک المپیادهای برنامه‌نویسی. برنامهٔ تو روی همان پردازنده‌ای داوری می‌شود که خودت در آزمایشگاه CPU طراحی کرده‌ای: طراحی را عوض کنی، سرعت، اندازه و حتی امکان حل مسئله هم عوض می‌شود. تست‌های پنهان و زیرمسئله با امتیاز جزئی.' },
     ct_problems: { en: 'Problems', fa: 'مسائل' }, ct_archive: { en: 'Archive of real contests', fa: 'بایگانی مسابقه‌های واقعی' },
     ct_samples: { en: 'Samples', fa: 'نمونه‌ها' }, ct_submit: { en: '⚖ Submit', fa: '⚖ ارسال' },
     ct_in: { en: 'input', fa: 'ورودی' }, ct_exp: { en: 'expected', fa: 'انتظار' }, ct_out: { en: 'output', fa: 'خروجی' },
