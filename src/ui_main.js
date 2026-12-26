@@ -352,6 +352,7 @@
   }
   var LAB_ICON = { logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
+    sound: { en: 'Sound', fa: 'صدا' },
     about_lab: { en: 'About this lab', fa: 'این بخش چیست؟' },
     menu: { en: 'Menu', fa: 'منو' }, menu_title: { en: 'Main menu', fa: 'منوی اصلی' },
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
@@ -388,6 +389,10 @@
     show('roadmap');
   });
 
+  function langButton() {
+    return h('button', { class: 'langbtn', 'data-lang': '1', title: t('lang_btn'), text: '🌐 ' + (App.lang === 'fa' ? 'EN' : 'فا'), onclick: function () { App.lang = App.lang === 'fa' ? 'en' : 'fa'; App.save.lang = App.lang; App.persist(); render(); } });
+  }
+
   function render() {
     try { document.documentElement.classList.toggle('calm', !!App.save.calm); } catch (e) { /* no DOM */ }
     stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); if (App.askPersist) App.askPersist(); }, 0);
@@ -417,9 +422,9 @@
         h('button', { class: 'menubtn', 'data-world': 'roadmap', 'aria-label': t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }, '☰', h('span', { class: 'mword', text: ' ' + t('menu') })),
         h('b', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
       h('div', { class: 'top-tools' },
+        // the language stays in the header on the first screen (a new player must find it); in a lab it is in ⚙
+        App.tab === 'roadmap' ? langButton() : null,
         h('button', { class: 'primary', 'data-help': '1', title: t('help'), 'aria-label': t('help'), onclick: function () { App.help.open(); } }, h('span', { text: '❓' }), h('span', { class: 'lbl', text: ' ' + t('help') })),
-        h('button', { class: 'mute', 'data-mute': App.muted() ? '1' : '0', title: t('mute'), 'aria-label': t('mute'), 'aria-pressed': App.muted() ? 'true' : 'false', text: App.muted() ? '🔇' : '🔊', onclick: function (e) { App.save.mute = !App.muted(); App.persist(); e.target.textContent = App.muted() ? '🔇' : '🔊'; e.target.setAttribute('data-mute', App.muted() ? '1' : '0'); e.target.setAttribute('aria-pressed', App.muted() ? 'true' : 'false'); App.sfx('ok'); } }),
-        h('button', { class: 'langbtn', 'data-lang': '1', title: t('lang_btn'), text: '🌐 ' + (App.lang === 'fa' ? 'EN' : 'فا'), onclick: function () { App.lang = App.lang === 'fa' ? 'en' : 'fa'; App.save.lang = App.lang; App.persist(); render(); } }),
         h('details', { class: 'cfg', 'data-cfg': '1' },
           h('summary', { title: t('settings'), 'aria-label': t('settings'), text: '⚙' }),
           h('div', { class: 'cfg-pop' },
@@ -427,6 +432,8 @@
             h('label', { title: t('cb_hint') }, h('input', { type: 'checkbox', 'data-cb': '1', checked: !!App.save.cb, onchange: function (e) { App.save.cb = e.target.checked; App.persist(); render(); } }), t('cb')),
             h('label', { title: t('calm_hint') }, h('input', { type: 'checkbox', 'data-calm': '1', checked: !!App.save.calm, onchange: function (e) { App.save.calm = e.target.checked; App.persist(); render(); } }), t('calm')),
             h('label', null, h('input', { type: 'checkbox', 'data-light': '1', checked: !!App.save.light, onchange: function (e) { App.save.light = e.target.checked; App.persist(); render(); var d2 = document.querySelector('[data-cfg]'); if (d2) d2.open = true; } }), t('light_theme')),
+            h('label', null, h('input', { type: 'checkbox', 'data-mute': App.muted() ? '1' : '0', checked: !App.muted(), onchange: function (e) { App.save.mute = !e.target.checked; App.persist(); if (!App.muted()) App.sfx('click'); render(); var d2 = document.querySelector('[data-cfg]'); if (d2) d2.open = true; } }), '🔊 ' + t('sound')),
+            App.tab === 'roadmap' ? null : langButton(),
             h('button', { text: '⬇ ' + t('export'), onclick: doExport }),
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
             aboutBlock(),

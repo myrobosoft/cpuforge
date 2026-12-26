@@ -2,6 +2,17 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.82.0 — Sound and language in ⚙ / صدا و زبان در تنظیمات
+
+- **EN:** the header is shorter.
+  - Sound is a tick box in ⚙.
+  - The language button stays in the header on the main menu; inside a lab it is in ⚙.
+  - Tests: `tests/ui/header.js`, `tests/ui/juice.js`. Not checked on a real phone.
+- **FA:** سربرگ خلوت‌تر شد.
+  - صدا یک گزینه در ⚙ است.
+  - دکمهٔ زبان در منوی اصلی در سربرگ می‌ماند؛ داخل بخش‌ها در ⚙ است.
+  - تست: `tests/ui/header.js` و `tests/ui/juice.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.81.0 — Every lab fits the phone / همهٔ بخش‌ها در اندازهٔ گوشی
 
 - **EN:** fixes from a pass over all 13 labs on a narrow screen.

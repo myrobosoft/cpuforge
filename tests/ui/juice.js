@@ -26,10 +26,10 @@ const FAKE = () => { window.__osc = 0; window.__vib = 0; class Gain { constructo
   await p.fill('[data-pl-code]', 'Q0 := I0;\n'); const o2 = await p.evaluate(() => window.__osc); await p.click('[data-pl-judge]'); await p.waitForTimeout(300);
   must(await p.locator('.burst').count() === 0, 'no burst on a failure'); must(await p.evaluate(() => window.__osc) > o2, 'fail sound');
   // mute: silent, saved, survives reload
-  await p.click('[data-mute]'); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', 'mute toggled'); must(await p.locator('[data-mute]').getAttribute('aria-pressed') === 'true', 'aria-pressed');
+  await p.click('[data-cfg] > summary'); await p.click('[data-mute]'); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', 'mute toggled'); must(!(await p.locator('[data-mute]').isChecked()), 'the sound box is unticked');
   const o3 = await p.evaluate(() => window.__osc); await p.evaluate(() => App.won(3, 0)); await p.waitForTimeout(100);
   must(await p.evaluate(() => window.__osc) === o3, 'no sound while muted'); must(await p.evaluate(() => window.__vib) >= 1 && await p.locator('.burst').count() === 1, 'burst still shown while muted (silent)');
-  await p.waitForTimeout(600); await p.reload(); await p.waitForSelector('[data-mute]'); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', 'mute persists after reload');
+  await p.waitForTimeout(600); await p.reload(); await p.waitForSelector('[data-mute]', { state: 'attached' }); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', 'mute persists after reload');
   await p.context().close();
   // reduced motion: no particles
   p = await fresh({ reducedMotion: 'reduce' }); await p.evaluate(() => App.won(3, 0)); await p.waitForTimeout(100); must(await p.locator('.burst').count() === 0, 'reduced motion: no burst');

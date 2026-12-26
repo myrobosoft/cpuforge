@@ -330,6 +330,16 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.82.0 — Sound and language in ⚙ / صدا و زبان در تنظیمات
+- **EN:** the header is shorter.
+  - Sound is a tick box in ⚙.
+  - The language button stays in the header on the main menu; inside a lab it is in ⚙.
+  - Tests: `tests/ui/header.js`, `tests/ui/juice.js`. Not checked on a real phone.
+- **FA:** سربرگ خلوت‌تر شد.
+  - صدا یک گزینه در ⚙ است.
+  - دکمهٔ زبان در منوی اصلی در سربرگ می‌ماند؛ داخل بخش‌ها در ⚙ است.
+  - تست: `tests/ui/header.js` و `tests/ui/juice.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.81.0 — Every lab fits the phone / همهٔ بخش‌ها در اندازهٔ گوشی
 - **EN:** fixes from a pass over all 13 labs on a narrow screen.
   - On a phone the header inside a lab is one row: ☰, the lab's name, help and ⚙. Sound and language are in the main menu.
