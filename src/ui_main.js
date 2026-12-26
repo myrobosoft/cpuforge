@@ -95,7 +95,7 @@
         try { var blob = new Blob([R.classCSV(docs)], { type: 'text/csv' }), a = h('a', { href: URL.createObjectURL(blob), download: 'cpu-forge-class.csv' }); document.body.appendChild(a); a.click(); document.body.removeChild(a); } catch (e) { App.toast('export failed'); }
       } }));
     }
-    var inp = h('input', { type: 'file', accept: '.json,application/json', multiple: true, 'data-class-file': '1', onchange: function (e) {
+    var inp = h('input', { type: 'file', accept: '.json,application/json', multiple: true, 'aria-label': App.t('a11y_classfile'), 'data-class-file': '1', onchange: function (e) {
       var files = Array.prototype.slice.call(e.target.files || [], 0, 60), left = files.length; docs = [];
       if (!left) { paint(); return; }
       files.forEach(function (f) {
@@ -416,11 +416,11 @@
     var wk = App.worldOf(App.tab);
     document.body.setAttribute('data-world', wk || 'roadmap');
     var header = h('header', { class: 'top' },
-      h('div', { class: 'brand' }, h('b', {}, logo(), document.createTextNode(' ' + t('title'))), h('span', { text: t('tagline') })),
+      h('div', { class: 'brand' }, h(App.tab === 'roadmap' ? 'h1' : 'b', {}, logo(), document.createTextNode(' ' + t('title'))), h('span', { text: t('tagline') })),
       // one level only: the main menu, then a lab. Inside a lab the header offers the way back and says where you are.
       App.tab === 'roadmap' ? null : h('div', { class: 'here' },
         h('button', { class: 'menubtn', 'data-world': 'roadmap', 'aria-label': t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }, '☰', h('span', { class: 'mword', text: ' ' + t('menu') })),
-        h('b', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
+        h('h1', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
       h('div', { class: 'top-tools' },
         // the language stays in the header on the first screen (a new player must find it); in a lab it is in ⚙
         App.tab === 'roadmap' ? langButton() : null,

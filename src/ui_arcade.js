@@ -178,7 +178,7 @@
     var c = chSave(), box = h('div', { class: 'panel', 'data-ar-challenges': '1' }, h('h3', { text: '🏁 ' + t('ar_chs') }));
     function det(id, title, body) { var d = h('details', { class: 'lesson', 'data-ac': id }); d.appendChild(h('summary', { text: title + (c.done[id] ? ' ✓' : '') })); d.appendChild(h('p', { text: body })); return d; }
     function codeBox(id, start) {
-      var ta = h('textarea', { class: 'asmbox', 'data-ac-code': id, spellcheck: 'false', rows: 14 }); ta.value = c.code[id] != null ? c.code[id] : start;
+      var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-ac-code': id, spellcheck: 'false', rows: 14 }); ta.value = c.code[id] != null ? c.code[id] : start;
       ta.addEventListener('input', function () { c.code[id] = ta.value; App.persist(); }); return ta;
     }
     function errs(r) { return h('div', { class: 'msg bad', 'data-ac-err': '1', text: (r.errors || []).map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') }); }
@@ -194,7 +194,7 @@
       h('button', { class: 'ghost', text: t('ac_reveal'), onclick: function () { if (window.confirm(t('ch_reveal_ok'))) { t1.value = A.OPT; c.code.A1 = A.OPT; App.persist(); } } })));
     d1.appendChild(r1); box.appendChild(d1);
     // A2
-    var d2 = det('A2', t('ac2_t'), t('ac2_b')), r2 = h('div', { 'data-ac-res': 'A2' }), inp = h('input', { type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', 'data-ac-seq': '1', style: 'min-width:14em;direction:ltr', placeholder: '8, 8, 2' });
+    var d2 = det('A2', t('ac2_t'), t('ac2_b')), r2 = h('div', { 'data-ac-res': 'A2' }), inp = h('input', { type: 'text', 'aria-label': App.t('a11y_input'), inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', 'data-ac-seq': '1', style: 'min-width:14em;direction:ltr', placeholder: '8, 8, 2' });
     d2.appendChild(h('pre', { class: 'asmsrc', text: A.BUGGY.split('\n').slice(24, 62).join('\n') }));
     function go() {
       var parts = App.normDigits(inp.value).split(/[\s,;]+/).filter(Boolean), seq = parts.map(Number); r2.innerHTML = '';
@@ -237,7 +237,7 @@
       h('div', { class: 'row wrap' }, S.btnBack, step, S.btnPlay, instr, rst),
       h('div', { class: 'row wrap' }, h('label', null, t('ar_speed') + ' ', sp)), pad, h('p', { class: 'dim', text: t('ar_keys') }),
       h('h4', { text: '🧠 ' + t('ar_regs') }), S.regsBox);
-    var ta = h('textarea', { class: 'asmbox', 'data-ar-code': '1', spellcheck: 'false', rows: 26 }); ta.value = a.code;
+    var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-ar-code': '1', spellcheck: 'false', rows: 26 }); ta.value = a.code;
     ta.addEventListener('input', function () { a.code = ta.value; App.persist(); });
     var code = h('div', { class: 'panel' }, h('h3', { text: '🕹 ' + t('ar_code') }), ta,
       h('div', { class: 'row wrap' }, h('button', { class: 'primary', 'data-ar-apply': '1', text: t('ar_apply'), onclick: function () { newGame(); refresh(); } }),

@@ -83,7 +83,7 @@
       ed.innerHTML = ''; var r = romObj(); S.hint.textContent = '🎮 ' + r.keys[App.lang];
       ed.appendChild(h('h3', { text: '🕹 ' + t('c8_src') }));
       if (S.binary) { ed.appendChild(h('div', { class: 'msg', text: t('c8_binary') })); return; }
-      var ta = h('textarea', { class: 'asmbox', 'data-c8-code': '1', spellcheck: 'false', rows: 24 }); ta.value = S.src;
+      var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-c8-code': '1', spellcheck: 'false', rows: 24 }); ta.value = S.src;
       ta.addEventListener('input', function () { a.src[r.id] = ta.value; App.persist(); });
       ed.appendChild(ta);
       ed.appendChild(h('div', { class: 'row wrap' }, h('button', { class: 'primary', 'data-c8-apply': '1', text: t('c8_apply'), onclick: function () { load(); refresh(); } }),

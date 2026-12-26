@@ -726,7 +726,7 @@
 
   // ---- share a circuit as a text code (copy / paste, no server) ----
   function shareBox() {
-    var ta = h('textarea', { rows: 3, 'data-code': '1', placeholder: t('cc_ph'), style: 'width:100%;font-family:ui-monospace,monospace;font-size:.78rem;unicode-bidi:plaintext;text-align:start' });
+    var ta = h('textarea', { rows: 3, 'aria-label': App.t('a11y_circuit'), 'data-code': '1', placeholder: t('cc_ph'), style: 'width:100%;font-family:ui-monospace,monospace;font-size:.78rem;unicode-bidi:plaintext;text-align:start' });
     var msg = h('div', { class: 'dim', style: 'font-size:.82rem;min-height:1.2em', 'data-ccmsg': '1' });
     function say(k, bad) { msg.textContent = t(k); msg.style.color = bad ? '#ff8b8b' : ''; }
     return h('details', { class: 'sharebox', style: 'margin-top:8px' },

@@ -138,7 +138,7 @@
     stop(); var a = sv(), tk = task(); S = { m: null, prog: null, snaps: [], err: null, res: null, mask: 0, tl: null, sim: null, playing: false };
     main.appendChild(App.intro(t('pl_intro')));
     var selT = h('select', { 'data-pl-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('plc'); } }, P.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, title: t('lv_tip'), text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] + ' ' + App.dots('PL' + x.id.slice(1)) }); }));
-    S.ta = h('textarea', { class: 'asmbox', 'data-pl-code': '1', spellcheck: 'false', rows: 14 }); S.ta.value = srcStore()[tk.id] != null ? srcStore()[tk.id] : (plang() === 'st' ? '(* ' : '// ') + tk.io.inn.join(', ') + '  →  ' + tk.io.out.join(', ') + (plang() === 'st' ? ' *)' : '') + '\n';
+    S.ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-pl-code': '1', spellcheck: 'false', rows: 14 }); S.ta.value = srcStore()[tk.id] != null ? srcStore()[tk.id] : (plang() === 'st' ? '(* ' : '// ') + tk.io.inn.join(', ') + '  →  ' + tk.io.out.join(', ') + (plang() === 'st' ? ' *)' : '') + '\n';
     S.ta.addEventListener('input', function () { srcStore()[tk.id] = S.ta.value; App.persist(); });
     S.errBox = h('div'); S.plBox = h('div'); S.ioBox = h('div', { class: 'plioBox' }); S.ladBox = h('div'); S.jbox = App.live(h('div'));
     S.btnBack = h('button', { 'data-pl-back': '1', text: t('pl_back'), onclick: function () { stop(); if (S.snaps.length && S.m) { var sn = S.snaps.pop(); if (S.sim) { S.m.restore(sn.m); S.sim.st = sn.sim.st; S.sim.scans = sn.sim.scans; S.sim.msg = sn.sim.msg; S.sim.at = sn.sim.at; } else S.m.restore(sn); } refresh(); } });
@@ -149,7 +149,7 @@
       S.res = P.judge(task(), S.ta.value, plang());
       if (S.res.stage === 'run') { var n = S.res.stars.filter(Boolean).length, old = a.stars[tk.id] || 0; if (n > old) a.stars[tk.id] = n; App.persist(); App.won(n, old); }
       refresh(); } });
-    var selR = h('select', { 'data-pl-testsel': '1' }, (tk.plant ? tk.plant : tk.tests).map(function (x, i) { return h('option', { value: i, text: (tk.plant ? t('pl_scen') + ' #' + (i + 1) + ' · ' + x.name[App.lang] : t('pl_replay') + ' #' + (i + 1)) }); }));
+    var selR = h('select', { 'aria-label': App.t('a11y_test'), 'data-pl-testsel': '1' }, (tk.plant ? tk.plant : tk.tests).map(function (x, i) { return h('option', { value: i, text: (tk.plant ? t('pl_scen') + ' #' + (i + 1) + ' · ' + x.name[App.lang] : t('pl_replay') + ' #' + (i + 1)) }); }));
     var bRep = h('button', { 'data-pl-replay': '1', text: '⏵ ' + t(tk.plant ? 'pl_sc_run' : 'pl_replay'), onclick: function () { compile(); if (!S.m) { refresh(); return; } if (tk.plant) { S.sim = P.newSim(tk.plant[+selR.value]); S.tl = null; } else { S.tl = tk.tests[+selR.value]; S.sim = null; } S.mask = 0; refresh(); } });
     var bMan = h('button', { class: 'ghost', text: t('pl_stop_replay'), onclick: function () { stop(); S.tl = null; S.sim = null; compile(); refresh(); } });
     var selL = h('select', { 'data-pl-lang': '1', disabled: !!tk.stOnly, title: tk.stOnly ? t('pl_stonly') : '', onchange: function (e) { a.lang = e.target.value; App.persist(); App.setTab('plc'); } }, h('option', { value: 'ld', selected: plang() === 'ld', text: t('pl_ld') }), h('option', { value: 'st', selected: plang() === 'st', text: t('pl_st') }));

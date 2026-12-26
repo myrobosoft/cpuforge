@@ -133,7 +133,7 @@
     return box;
   }
   function compareView(p, resBox) {
-    var inp = h('input', { type: 'text', class: 'asmbox', 'data-ct-cmp-in': '1', placeholder: 'CF1-' + p.id + '-…', style: 'direction:ltr;min-height:0' }), out = h('div', { 'data-ct-cmp-out': '1' });
+    var inp = h('input', { type: 'text', class: 'asmbox', 'aria-label': App.t('a11y_cmp'), 'data-ct-cmp-in': '1', placeholder: 'CF1-' + p.id + '-…', style: 'direction:ltr;min-height:0' }), out = h('div', { 'data-ct-cmp-out': '1' });
     function go() {
       out.innerHTML = ''; var q = K.parseCode(inp.value);
       if (!q.ok) { out.appendChild(h('div', { class: 'msg bad', text: t('ct_err_' + q.error) })); return; }

@@ -110,13 +110,13 @@
     GROUPS.forEach(function (g) {
       tbl.appendChild(h('tr', { class: 'grp' }, h('td', { colspan: 5, text: groupLabel(g[0]) })));
       CPU.OPS.filter(function (o) { return o.grp === g[0]; }).forEach(function (o) {
-        var cb = h('input', { type: 'checkbox', checked: cfg.ops.indexOf(o.m) >= 0, onchange: function (e) {
+        var cb = h('input', { type: 'checkbox', 'aria-label': o.m + ' — ' + t('col_on'), checked: cfg.ops.indexOf(o.m) >= 0, onchange: function (e) {
           var i = cfg.ops.indexOf(o.m);
           if (e.target.checked && i < 0) cfg.ops.push(o.m);
           if (!e.target.checked && i >= 0) cfg.ops.splice(i, 1);
           onCfg();
         } });
-        var op = h('input', { type: 'number', min: 0, value: cfg.opcodes[o.m] === undefined ? '' : cfg.opcodes[o.m], onchange: function (e) {
+        var op = h('input', { type: 'number', 'aria-label': o.m + ' — ' + t('col_op'), min: 0, value: cfg.opcodes[o.m] === undefined ? '' : cfg.opcodes[o.m], onchange: function (e) {
           if (e.target.value === '') delete cfg.opcodes[o.m]; else cfg.opcodes[o.m] = Math.max(0, Math.floor(+e.target.value));
           onCfg();
         } });

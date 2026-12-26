@@ -112,7 +112,7 @@
     box.appendChild(h('h4', { text: t('ch_src') }));
     if (c.showSource) box.appendChild(h('pre', { class: 'asmsrc', text: c.source }));
     else box.appendChild(h('div', { class: 'msg', text: t('ch_black') }));
-    var inp = h('input', { type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', 'data-ch-in': '1', placeholder: '7, 93, 7', style: 'min-width:14em;direction:ltr', value: CS.fill || '' });
+    var inp = h('input', { type: 'text', inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'go', 'aria-label': App.t('a11y_input'), 'data-ch-in': '1', placeholder: '7, 93, 7', style: 'min-width:14em;direction:ltr', value: CS.fill || '' });
     var res = h('div', { 'data-ch-res': '1' });
     function run() {
       var p = parse(inp.value, c); res.innerHTML = '';

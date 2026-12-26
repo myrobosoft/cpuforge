@@ -207,6 +207,12 @@
   };
 
   App.addStr = function (o) { for (var k in o) STR[k] = o[k]; };
+  // names read out by screen readers for controls that have no visible caption
+  App.addStr({
+    a11y_code: { en: 'Code editor', fa: 'ویرایشگر کد' }, a11y_interp: { en: 'Interpreter code', fa: 'کد مفسر' }, a11y_game: { en: 'Game code', fa: 'کد بازی' },
+    a11y_rom: { en: 'Choose a program', fa: 'انتخاب برنامه' }, a11y_circuit: { en: 'Circuit code', fa: 'کد مدار' }, a11y_test: { en: 'Choose a test', fa: 'انتخاب تست' },
+    a11y_input: { en: 'Your input', fa: 'ورودی تو' }, a11y_cmp: { en: 'Result code to compare', fa: 'کد نتیجه برای مقایسه' }, a11y_classfile: { en: 'Class result files', fa: 'فایل‌های نتیجهٔ کلاس' }
+  });
 
   App.t = function (key) {
     var e = STR[key];

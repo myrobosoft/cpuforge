@@ -42,7 +42,7 @@
       var tb = h('table', { class: 'tbl' }, h('tr', null, I.map(function (x) { return h('th', { text: x }); }).concat(O.map(function (x) { return h('th', { text: '→ ' + x }); }))));
       st.rows.forEach(function (r, k) {
         tb.appendChild(h('tr', null, I.map(function (_, b) { return h('td', { class: 'm', text: String((k >> (I.length - 1 - b)) & 1) }); }).concat(O.map(function (_, j) {
-          return h('td', null, h('input', { type: 'checkbox', checked: !!r[j], 'data-pz-cell': k + ':' + j, onchange: function (e) { st.rows[k][j] = e.target.checked ? 1 : 0; } }));
+          return h('td', null, h('input', { type: 'checkbox', checked: !!r[j], 'aria-label': k + ' ' + (j + 1), 'data-pz-cell': k + ':' + j, onchange: function (e) { st.rows[k][j] = e.target.checked ? 1 : 0; } }));
         }))));
       });
       grid.innerHTML = ''; grid.appendChild(tb);

@@ -113,7 +113,7 @@
     a.gsrc = a.gsrc || {}; a.gstars = a.gstars || {}; a.gid = a.gid || V.GAMES[0].id;
     function cur() { return V.GAMES.filter(function (x) { return x.id === a.gid; })[0] || V.GAMES[0]; }
     var g = cur(), box = h('div', { class: 'panel', 'data-cn-gpanel': '1' }), jbox = App.live(h('div')), cv = h('canvas', { width: 224, height: 224, class: 'arcv', 'data-cn-gcanvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Game preview' : 'پیش‌نمایش بازی') }), info = h('div', { class: 'dim' });
-    var ta = h('textarea', { class: 'asmbox', 'data-cn-gcode': '1', spellcheck: 'false', rows: 12 }); ta.value = a.gsrc[g.id] != null ? a.gsrc[g.id] : '; ' + g.title.en + '\n';
+    var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_game'), 'data-cn-gcode': '1', spellcheck: 'false', rows: 12 }); ta.value = a.gsrc[g.id] != null ? a.gsrc[g.id] : '; ' + g.title.en + '\n';
     ta.addEventListener('input', function () { a.gsrc[g.id] = ta.value; App.persist(); });
     function gstop() { if (G.timer) { clearInterval(G.timer); G.timer = null; } }
     function drawFrame(fr) { var c = cv.getContext('2d'), s = cv.width / 16; c.fillStyle = '#06130a'; c.fillRect(0, 0, cv.width, cv.height); for (var i = 0; i < 256; i++) { c.fillStyle = fr && fr[i] ? '#7cfc9a' : '#0c2415'; c.fillRect((i % 16) * s + 1, Math.floor(i / 16) * s + 1, s - 2, s - 2); } }
@@ -146,9 +146,9 @@
     main.appendChild(App.intro(t('cn_intro')));
     var spec = h('details', { class: 'panel' }, h('summary', { text: t('cn_spec') }), h('p', { class: 'dim', text: t('cn_memmap') }));
     var tb = h('table', { class: 'tt', style: 'direction:ltr' }); V.DOC.forEach(function (d) { tb.appendChild(h('tr', null, h('td', { text: d[0] }), h('td', { text: d[1] }))); }); spec.appendChild(h('div', { style: 'overflow-x:auto' }, tb)); main.appendChild(spec);
-    S.ita = h('textarea', { class: 'asmbox', 'data-cn-interp': '1', spellcheck: 'false', rows: 18 }); S.ita.value = cnLang() === 'mini' ? (a.interpMini != null ? a.interpMini : miniStub()) : a.interp; S.ita.addEventListener('input', function () { if (cnLang() === 'mini') a.interpMini = S.ita.value; else a.interp = S.ita.value; S.m = null; App.persist(); });
-    S.gta = h('textarea', { class: 'asmbox', 'data-cn-game': '1', spellcheck: 'false', rows: 12 }); S.gta.value = a.game; S.gta.addEventListener('input', function () { a.game = S.gta.value; S.m = null; App.persist(); });
-    var sel = h('select', { 'data-cn-rom': '1' }, V.ROMS.concat(V.EXTRA).map(function (r, i) { return h('option', { value: i, text: r.name[App.lang] }); }));
+    S.ita = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_interp'), 'data-cn-interp': '1', spellcheck: 'false', rows: 18 }); S.ita.value = cnLang() === 'mini' ? (a.interpMini != null ? a.interpMini : miniStub()) : a.interp; S.ita.addEventListener('input', function () { if (cnLang() === 'mini') a.interpMini = S.ita.value; else a.interp = S.ita.value; S.m = null; App.persist(); });
+    S.gta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_game'), 'data-cn-game': '1', spellcheck: 'false', rows: 12 }); S.gta.value = a.game; S.gta.addEventListener('input', function () { a.game = S.gta.value; S.m = null; App.persist(); });
+    var sel = h('select', { 'aria-label': App.t('a11y_rom'), 'data-cn-rom': '1' }, V.ROMS.concat(V.EXTRA).map(function (r, i) { return h('option', { value: i, text: r.name[App.lang] }); }));
     var bLoad = h('button', { 'data-cn-load': '1', text: t('cn_load'), onclick: function () { S.gta.value = V.ROMS.concat(V.EXTRA)[+sel.value].src; a.game = S.gta.value; App.persist(); stop(); S.m = null; refresh(); } });
     var bRef = h('button', { class: 'ghost', 'data-cn-ref': '1', text: t('cn_ref'), onclick: function () { if (cnLang() === 'mini') { S.ita.value = window.Mini.VM8_REF; a.interpMini = S.ita.value; } else { S.ita.value = V.REF_INTERP; a.interp = S.ita.value; } S.m = null; App.persist(); } });
     S.cv = h('canvas', { width: 320, height: 320, class: 'arcv', 'data-cn-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Console screen' : 'صفحهٔ کنسول') }); S.info = h('div'); S.jbox = App.live(h('div'));

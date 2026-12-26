@@ -120,7 +120,7 @@
       var grid = h('div', { class: 'clgrid', style: 'display:grid;gap:.6rem;direction:ltr;grid-template-columns:repeat(' + sp.cols + ',minmax(0,1fr))' });
       for (var i = 0; i < sp.cols * sp.rows; i++) {
         (function (i) {
-          var ta = h('textarea', { class: 'asmbox', 'data-cl-src': i, spellcheck: 'false', rows: 10, style: 'width:100%;min-height:11rem' }); ta.value = s0[i];
+          var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code') + ' ' + (i + 1), 'data-cl-src': i, spellcheck: 'false', rows: 10, style: 'width:100%;min-height:11rem' }); ta.value = s0[i];
           ta.addEventListener('input', function () { if (S.single) a.one[tk.id] = ta.value; else { a.src[tk.id] = a.src[tk.id] || []; a.src[tk.id][i] = ta.value; } App.persist(); });
           S.tas.push(ta);
         })(i);

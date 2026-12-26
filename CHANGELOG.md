@@ -2,6 +2,21 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.83.0 — Accessibility, privacy and safety basics / دسترس‌پذیری، حریم خصوصی و امنیت
+
+- **EN:** a review against common standards (WCAG 2.2 basics, PWA).
+  - Code editors, lists and tick boxes have names for screen readers, and each screen has one main heading.
+  - Cream theme: low-contrast text is darker, and lamps keep their colours ("Y = 1" was unreadable).
+  - The web manifest says English, like the game's default.
+  - A Content-Security-Policy, plus `PRIVACY.md` and `SECURITY.md`.
+  - Tests: `tests/ui/standards.js`. No screen reader or real phone was tried; this is not a full WCAG audit.
+- **FA:** بازبینی با استانداردهای رایج (پایه‌های WCAG 2.2 و PWA).
+  - ویرایشگرهای کد، فهرست‌ها و خانه‌های تیک برای صفحه‌خوان اسم دارند و هر صفحه یک عنوان اصلی دارد.
+  - تم روشن: متن‌های کم‌کنتراست پررنگ‌تر شدند و چراغ‌ها رنگ خود را دارند («Y = 1» خوانده نمی‌شد).
+  - مشخصات نصب وب، مثل پیش‌فرض بازی، انگلیسی است.
+  - سیاست امنیت محتوا (CSP) و سندهای `PRIVACY.md` و `SECURITY.md`.
+  - تست: `tests/ui/standards.js`. با صفحه‌خوان و گوشی واقعی امتحان نشده و ممیزی کامل WCAG نیست.
+
 ## v2.82.0 — Sound and language in ⚙ / صدا و زبان در تنظیمات
 
 - **EN:** the header is shorter.

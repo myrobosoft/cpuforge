@@ -40,7 +40,7 @@
     var cvT = h('canvas', { width: 192, height: 192, class: 'gfcv', 'data-gf-target': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Target picture' : 'تصویر هدف') }), cvY = h('canvas', { width: 192, height: 192, class: 'gfcv', 'data-gf-yours': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Your picture' : 'تصویر تو') });
     drawFB(cvT, m.target, '#facc15'); drawFB(cvY, null, '#4ade80');
     box.appendChild(h('div', { class: 'row wrap', style: 'gap:18px;direction:ltr' }, h('div', null, h('div', { class: 'dim', text: t('gf_target') }), cvT), h('div', null, h('div', { class: 'dim', text: t('gf_yours') }), cvY)));
-    var ta = h('textarea', { class: 'asmbox', 'data-gf-code': '1', spellcheck: 'false', rows: 16, placeholder: '; OUT 1, x, y  =  PLOT\n  HLT' });
+    var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-gf-code': '1', spellcheck: 'false', rows: 16, placeholder: '; OUT 1, x, y  =  PLOT\n  HLT' });
     ta.value = a.code[m.id] != null ? a.code[m.id] : ''; ta.addEventListener('input', function () { a.code[m.id] = ta.value; App.persist(); });
     var res = App.live(h('div', { 'data-gf-res': '1' }));
     function run() {

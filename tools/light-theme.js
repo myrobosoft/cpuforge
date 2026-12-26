@@ -25,9 +25,13 @@ function light(color) {
   if (L > 0.6) return hex(40, 0.45, L, c.a); // surfaces and lines: warm cream
   return hex(220, 0.22, L, c.a);             // text: cool ink
 }
+// each world's accent, dark enough for 4.5:1 text on every cream surface (the automatic conversion was not)
+const WORLDS = [['hw', '#0a6480'], ['sw', '#350da0'], ['ctl', '#854d08'], ['mk', '#146a1b']]
+  .map(([w, c]) => `\nhtml[data-theme="light"] body[data-world=${w}] { --accent: ${c}; }`).join('');
+
 const ROOT_VARS = `html[data-theme="light"] { color-scheme: light;
-  --bg: #f7f1e6; --panel: #fffaf0; --panel2: #f3ebdb; --line: #d8ccb4; --text: #22293a; --dim: #5d6678;
-  --accent: #0b6e8f; --accent2: #2c7a35; --warn: #8a5a00; --bad: #b4232a; --good: #1f7a34;
+  --bg: #f7f1e6; --panel: #fffaf0; --panel2: #f3ebdb; --line: #d8ccb4; --text: #22293a; --dim: #4f586a;
+  --accent: #0b6e8f; --accent2: #256b2d; --warn: #7a4e00; --bad: #b4232a; --good: #1f7a34;
   --wire0: #8a93a5; --wire1: #0b84b0; --led: #e11d48; --f-op: #7b3fa8; --f-rd: #0b6e8f; --f-rs: #2c7a35; --f-imm: #8a5a00; }
 `;
 function parse(css) { // -> [{ sel, body }] or [{ at, rules }]
@@ -62,6 +66,6 @@ function convert(rules) {
 }
 function build(css) {
   const clean = css.split('/* @no-light */')[0].replace(/\/\*[\s\S]*?\*\//g, '');
-  return ROOT_VARS + convert(parse(clean));
+  return ROOT_VARS + convert(parse(clean)) + WORLDS;
 }
 module.exports = { build, light, hsl };

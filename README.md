@@ -330,6 +330,20 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.83.0 — Accessibility, privacy and safety basics / دسترس‌پذیری، حریم خصوصی و امنیت
+- **EN:** a review against common standards (WCAG 2.2 basics, PWA).
+  - Code editors, lists and tick boxes have names for screen readers, and each screen has one main heading.
+  - Cream theme: low-contrast text is darker, and lamps keep their colours ("Y = 1" was unreadable).
+  - The web manifest says English, like the game's default.
+  - A Content-Security-Policy, plus `PRIVACY.md` and `SECURITY.md`.
+  - Tests: `tests/ui/standards.js`. No screen reader or real phone was tried; this is not a full WCAG audit.
+- **FA:** بازبینی با استانداردهای رایج (پایه‌های WCAG 2.2 و PWA).
+  - ویرایشگرهای کد، فهرست‌ها و خانه‌های تیک برای صفحه‌خوان اسم دارند و هر صفحه یک عنوان اصلی دارد.
+  - تم روشن: متن‌های کم‌کنتراست پررنگ‌تر شدند و چراغ‌ها رنگ خود را دارند («Y = 1» خوانده نمی‌شد).
+  - مشخصات نصب وب، مثل پیش‌فرض بازی، انگلیسی است.
+  - سیاست امنیت محتوا (CSP) و سندهای `PRIVACY.md` و `SECURITY.md`.
+  - تست: `tests/ui/standards.js`. با صفحه‌خوان و گوشی واقعی امتحان نشده و ممیزی کامل WCAG نیست.
+
 ### v2.82.0 — Sound and language in ⚙ / صدا و زبان در تنظیمات
 - **EN:** the header is shorter.
   - Sound is a tick box in ⚙.
