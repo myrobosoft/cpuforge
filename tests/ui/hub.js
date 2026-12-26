@@ -35,16 +35,18 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   if (lit < 20) errs.push('reel canvas empty');
   await p.click('[data-reel-go=console]'); await p.waitForTimeout(300);
   if (!(await p.$('[data-cn-lang]'))) errs.push('reel button did not open console');
-  // G4: worlds
-  for (const [w, first, n] of [['hw', 'logic', 3], ['sw', 'chal', 3], ['ctl', 'plc', 3], ['mk', 'arcade', 4]]) {
-    await p.click('[data-world=' + w + ']'); await p.waitForTimeout(200);
-    const tab = await p.evaluate(() => App.tab), subs = await p.$$eval('nav.tabs button', x => x.length);
-    if (tab !== first || subs !== n) errs.push('world ' + w + ' -> ' + tab + '/' + subs);
+  // main menu: every lab is one tap away, and one tap (or the browser's back button) returns
+  await p.evaluate(() => App.setTab('roadmap')); await p.waitForTimeout(200);
+  const tiles = await p.$$eval('[data-menu]', x => x.map(e => e.getAttribute('data-menu')));
+  const all = await p.evaluate(() => [].concat.apply([], App.WORLDS.map(w => w.tabs)));
+  if (tiles.join() !== all.join() || tiles.length !== 13) errs.push('menu tiles ' + tiles);
+  for (const k of tiles) {
+    await p.click('[data-menu=' + k + ']'); await p.waitForTimeout(150);
+    if (await p.evaluate(() => App.tab) !== k || await p.$('nav.tabs') || await p.$('nav.worlds') || !(await p.$('[data-labname=' + k + ']'))) errs.push('lab ' + k + ' did not open alone');
+    if (k === 'cpu') await p.goBack(); else await p.click('[data-world=roadmap]');
+    await p.waitForTimeout(150);
+    if (await p.evaluate(() => App.tab) !== 'roadmap' || !(await p.$('[data-menu-grid]'))) errs.push('no way back from ' + k);
   }
-  await p.click('[data-tab=console]').catch(() => {}); await p.click('[data-world=roadmap]'); await p.waitForTimeout(200);
-  if (await p.$('nav.tabs')) errs.push('sub-tabs shown on roadmap');
-  const all = await p.evaluate(() => [].concat.apply([], App.WORLDS.map(w => w.tabs)).sort().join());
-  if (all !== 'arcade,chal,chip8,cluster,computer,console,contest,cpu,gfx,logic,mach,plc,robot,sw'.replace(',sw','').split(',').sort().join()) errs.push('worlds miss tabs ' + all);
   // G5: profile + achievements (fresh save)
   await p.evaluate(() => { App.resetSave(); App.tab = 'roadmap'; }); await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(600);
   if ((await p.$eval('[data-profile]', e => e.getAttribute('data-profile'))) !== 'novice') errs.push('new player should be novice');

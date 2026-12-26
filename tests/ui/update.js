@@ -43,9 +43,8 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   });
   must(r.silent, 'first install shows no bar'); must(r.flag && r.bar, 'an update shows the bar');
   await p.screenshot({ path: process.env.SHOT || '/tmp/upd.png' });
-  const geo = await p.evaluate(() => { const bar = document.querySelector('[data-upd-bar]').getBoundingClientRect(), nav = document.querySelector('.worldbar, nav, .bottombar'); return { bar: [Math.round(bar.top), Math.round(bar.bottom)], vh: innerHeight, w: bar.width, nav: nav ? Math.round(nav.getBoundingClientRect().top) : null }; });
+  const geo = await p.evaluate(() => { const bar = document.querySelector('[data-upd-bar]').getBoundingClientRect(); return { bar: [Math.round(bar.top), Math.round(bar.bottom)], vh: innerHeight, w: bar.width }; });
   must(geo.bar[1] <= geo.vh && geo.w <= 390, 'bar fits the phone viewport ' + JSON.stringify(geo));
-  must(geo.nav == null || geo.bar[1] <= geo.nav + 2, 'bar sits above the bottom bar ' + JSON.stringify(geo));
   await p.click('[data-upd-later]'); must(await p.locator('[data-upd-bar]').count() === 0, 'Later hides the bar');
   await p.evaluate(() => { window.__reloaded = 0; App.reloadNow = () => { window.__reloaded++; }; App.showUpdate(); });
   await p.click('[data-upd-reload]'); must(await p.evaluate(() => window.__reloaded) === 1, 'Reload now calls reloadNow');

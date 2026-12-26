@@ -169,8 +169,8 @@ Structured Text also has **integers and analog values**: `+ - * / MOD`, comparis
 ## Demo reel (G3)
 The roadmap hub opens with a live 16×16 screen: the bundled VM8 games (bounce, paddle, counter) are pre-run on the Classic-8 preset with the reference interpreter and replayed on a canvas, with cycles per frame shown. Respects `prefers-reduced-motion` (static frame). Buttons jump to "My console" and "My computer".
 
-## Worlds (G4)
-The 14 tabs are grouped into four worlds — Hardware (logic, CPU, AVR/ARM), Software (challenges, contest, CHIP-8), Control (PLC, robot, cluster), Make (arcade, graphics, console, computer) — plus the roadmap. The header shows the world bar and only the active world's sub-tabs; on phones the world bar is a fixed bottom bar.
+## Main menu (G4)
+The home screen is one menu of 13 lab tiles (icon, name, one line, stars earned), grouped into Hardware, Software, Control and Make. There are no tab rows: inside a lab the header shows **☰ Menu** and the lab's name, and the phone's or browser's back button also returns to the menu. The roadmap of eras is a fold-out under the menu.
 
 ## Warm-up mission (G7)
 `L1b` "NOT from NAND" sits between L1 (AND) and L2 (XOR from NAND): one NAND with both inputs tied (par 4). It comes with a lesson, a deep dive, a hint and a reference solution, and unlocks L2. Logic-lab missions still award two stars (solved, at or under par); the other tabs award three.
@@ -329,6 +329,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 ### v2.67.0 — English is the default language / زبان پیش‌فرض انگلیسی است
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
+
+### v2.79.0 — A main menu / منوی اصلی
+- **EN:** a game-style main menu replaces the world bar and the sub-tabs.
+  - One screen of 13 lab tiles with the stars earned in each; the roadmap is folded under it.
+  - Inside a lab: **☰ Menu** and the lab name. The back button of the phone or browser returns too.
+  - Long drop-down lists no longer push a phone page sideways.
+  - Tests: `tests/ui/hub.js`, `tests/ui/header.js`. Not checked on a real phone.
+- **FA:** به‌جای نوار دنیاها و زبانه‌های تو‌در‌تو، یک منوی اصلی مثل بازی‌ها.
+  - یک صفحه با ۱۳ کاشی آزمایشگاه و ستاره‌های هرکدام؛ نقشهٔ راه زیر آن جمع شده است.
+  - داخل هر آزمایشگاه: **☰ منو** و اسم آن. دکمهٔ «برگشت» گوشی یا مرورگر هم به منو برمی‌گردد.
+  - فهرست‌های کشویی بلند دیگر صفحهٔ گوشی را پهن‌تر از عرضش نمی‌کنند.
+  - تست: `tests/ui/hub.js` و `tests/ui/header.js`. روی گوشی واقعی بررسی نشده.
 
 ### v2.78.0 — Hardware you can see / سخت‌افزارِ دیدنی
 - **EN:** five labs now show the machine, not only text. The game logic did not change.

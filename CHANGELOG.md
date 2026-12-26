@@ -2,6 +2,19 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.79.0 — A main menu / منوی اصلی
+
+- **EN:** a game-style main menu replaces the world bar and the sub-tabs.
+  - One screen of 13 lab tiles with the stars earned in each; the roadmap is folded under it.
+  - Inside a lab: **☰ Menu** and the lab name. The back button of the phone or browser returns too.
+  - Long drop-down lists no longer push a phone page sideways.
+  - Tests: `tests/ui/hub.js`, `tests/ui/header.js`. Not checked on a real phone.
+- **FA:** به‌جای نوار دنیاها و زبانه‌های تو‌در‌تو، یک منوی اصلی مثل بازی‌ها.
+  - یک صفحه با ۱۳ کاشی آزمایشگاه و ستاره‌های هرکدام؛ نقشهٔ راه زیر آن جمع شده است.
+  - داخل هر آزمایشگاه: **☰ منو** و اسم آن. دکمهٔ «برگشت» گوشی یا مرورگر هم به منو برمی‌گردد.
+  - فهرست‌های کشویی بلند دیگر صفحهٔ گوشی را پهن‌تر از عرضش نمی‌کنند.
+  - تست: `tests/ui/hub.js` و `tests/ui/header.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.78.0 — Hardware you can see / سخت‌افزارِ دیدنی
 
 - **EN:** five labs now show the machine, not only text. The game logic did not change.

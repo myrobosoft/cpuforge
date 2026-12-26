@@ -277,14 +277,15 @@
     if (nx.first && !App.save.unlockAll) el.appendChild(h('div', { class: 'row wrap dim', 'data-knowit': '1', style: 'margin:8px 0 12px;gap:10px;align-items:center' },
       h('span', { style: 'font-size:.88rem;flex:1 1 16em;min-width:0', text: t('know_it') }), // basis, so on a phone it wraps above the button instead of being squeezed to one word per line
       h('button', { class: 'ghost', 'data-knowit-btn': '1', text: '⏩ ' + t('know_it_btn'), onclick: function () { App.save.unlockAll = true; App.persist(); render(); App.toast(t('know_it_done')); } })));
+    el.appendChild(menuGrid());
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
     var rc = reelCard(); if (rc) el.appendChild(rc);
-    el.appendChild(h('div', { class: 'eras' },
+    el.appendChild(h('details', { class: 'roadbox', 'data-road': '1' }, h('summary', { text: '🗺 ' + t('tab_roadmap') }), h('div', { class: 'eras' },
       eraCard(1, true, progress('logic', 1), 'logic'), eraCard(2, true, progress('logic', 2), 'logic'), eraCard(3, true, progress('cpu'), 'cpu'),
       eraCard(4, true, null, 'mach', null, moduleStars('mach')),
       eraCard(5, true, null, 'plc', [['plc', t('tab_plc')], ['robot', t('tab_robot')], ['cluster', t('tab_cluster')]], moduleStars('plc') + moduleStars('robot') + moduleStars('cluster')),
-      eraCard(6, true, null, 'console', [['console', t('tab_console')], ['computer', t('tab_computer')]], moduleStars('console') + moduleStars('computer'))));
+      eraCard(6, true, null, 'console', [['console', t('tab_console')], ['computer', t('tab_computer')]], moduleStars('console') + moduleStars('computer')))));
     el.appendChild(h('div', { class: 'panel' }, h('div', { class: 'row' }, h('h2', { class: 'grow', text: t('rm_how') }), h('button', { class: 'primary', text: '❓ ' + t('help'), onclick: function () { App.help.open('start'); } })),
       h('div', { class: 'howto' }, h('div', { text: t('rm_how1') }), h('div', { text: t('rm_how2') }), h('div', { text: t('rm_how3') }), h('div', { text: t('rm_fde') }))));
   }
@@ -350,6 +351,38 @@
     el.innerHTML = '<svg viewBox="68 68 376 376" width="26" height="26" focusable="false"><rect x="136" y="136" width="240" height="240" rx="28" fill="#151b24" stroke="#4cc9f0" stroke-width="22"/><rect x="196" y="196" width="120" height="120" rx="14" fill="#4cc9f0"/><g stroke="#7ee787" stroke-width="22" stroke-linecap="round"><path d="M186 136V84M256 136V84M326 136V84M186 376v52M256 376v52M326 376v52M136 186H84M136 256H84M136 326H84M376 186h52M376 256h52M376 326h52"/></g></svg>';
     return el;
   }
+  var LAB_ICON = { logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
+  App.addStr({
+    menu: { en: 'Menu', fa: 'منو' }, menu_title: { en: 'Main menu', fa: 'منوی اصلی' },
+    md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
+    md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },
+    md_plc: { en: 'Run factory machines', fa: 'ماشین‌های کارخانه را بران' }, md_robot: { en: 'Line follower, maze, sumo', fa: 'تعقیب خط، ماز، سومو' }, md_cluster: { en: 'Many small cores together', fa: 'چند هستهٔ کوچک با هم' },
+    md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
+  });
+  function menuGrid() {
+    var stars = function (k) {
+      if (k === 'logic') { var a = progress('logic', 1), b = progress('logic', 2); return a.stars + b.stars; }
+      if (k === 'cpu') return progress('cpu').stars;
+      if (k === 'chip8' || k === 'arcade' || k === 'gfx') return 0;
+      return moduleStars(k);
+    };
+    return h('nav', { class: 'mainmenu', 'data-menu-grid': '1', 'aria-label': t('menu_title') }, App.WORLDS.map(function (w) {
+      return h('section', { class: 'mworld', 'data-mworld': w.id }, h('h3', { text: w.icon + ' ' + t('w_' + w.id) }),
+        h('div', { class: 'mtiles' }, w.tabs.map(function (k) {
+          var n = stars(k);
+          return h('button', { class: 'mtile', 'data-menu': k, onclick: function () { App.sfx('click'); setTab(k); } },
+            h('span', { class: 'micon', 'aria-hidden': 'true', text: LAB_ICON[k] }), h('b', { text: t('tab_' + k) }), h('span', { class: 'mdesc', text: t('md_' + k) }), n ? h('span', { class: 'mstars', text: '★ ' + n }) : null);
+        })));
+    }));
+  }
+  // back to the main menu: use the history entry made on the way in, so the phone's back button and this button agree
+  function toMenu() { var st = null; try { st = history.state; } catch (e) { st = null; } if (st && st.lab) history.back(); else setTab('roadmap'); }
+  window.addEventListener('popstate', function () {
+    if (/[#&]c=/.test(location.hash || '') || (history.state && history.state.lab) || !root || App.tab === 'roadmap') return;
+    if (document.querySelector('.modal') && App.help) App.help.close();
+    show('roadmap');
+  });
+
   function render() {
     try { document.documentElement.classList.toggle('calm', !!App.save.calm); } catch (e) { /* no DOM */ }
     stopReel(); setTimeout(function () { if (App.checkAch) App.checkAch(); if (App.askPersist) App.askPersist(); }, 0);
@@ -372,16 +405,12 @@
     } });
     var wk = App.worldOf(App.tab);
     document.body.setAttribute('data-world', wk || 'roadmap');
-    var worldBtns = [h('button', { class: App.tab === 'roadmap' ? 'on' : '', 'data-world': 'roadmap', text: '🗺 ' + t('tab_roadmap'), onclick: function () { App.sfx('click'); setTab('roadmap'); } })].concat(App.WORLDS.map(function (w) {
-      return h('button', { class: wk === w.id ? 'on' : '', 'data-world': w.id, 'aria-pressed': wk === w.id ? 'true' : 'false', text: w.icon + ' ' + t('w_' + w.id), onclick: function () { App.sfx('click'); setTab(App.tab && App.worldOf(App.tab) === w.id ? App.tab : w.tabs[0]); } });
-    }));
-    var tabs = wk ? App.WORLDS.filter(function (w) { return w.id === wk; })[0].tabs.map(function (k) {
-      return h('button', { class: App.tab === k ? 'on' : '', 'data-tab': k, text: t('tab_' + k), onclick: function () { App.sfx('click'); setTab(k); } });
-    }) : [];
     var header = h('header', { class: 'top' },
       h('div', { class: 'brand' }, h('b', {}, logo(), document.createTextNode(' ' + t('title'))), h('span', { text: t('tagline') })),
-      h('nav', { class: 'worlds', 'aria-label': t('w_nav') }, worldBtns),
-      tabs.length ? h('nav', { class: 'tabs' }, tabs) : null,
+      // one level only: the main menu, then a lab. Inside a lab the header offers the way back and says where you are.
+      App.tab === 'roadmap' ? null : h('div', { class: 'here' },
+        h('button', { class: 'menubtn', 'data-world': 'roadmap', text: '☰ ' + t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }),
+        h('b', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
       h('div', { class: 'top-tools' },
         h('button', { class: 'primary', 'data-help': '1', title: t('help'), 'aria-label': t('help'), onclick: function () { App.help.open(); } }, h('span', { text: '❓' }), h('span', { class: 'lbl', text: ' ' + t('help') })),
         h('button', { class: 'mute', 'data-mute': App.muted() ? '1' : '0', title: t('mute'), 'aria-label': t('mute'), 'aria-pressed': App.muted() ? 'true' : 'false', text: App.muted() ? '🔇' : '🔊', onclick: function (e) { App.save.mute = !App.muted(); App.persist(); e.target.textContent = App.muted() ? '🔇' : '🔊'; e.target.setAttribute('data-mute', App.muted() ? '1' : '0'); e.target.setAttribute('aria-pressed', App.muted() ? 'true' : 'false'); App.sfx('ok'); } }),
@@ -425,7 +454,14 @@
   }
 
   App.setTab = function (k) { setTab(k); };
-  function setTab(k) { App.tab = k; App.save.tab = k; App.rlog({ k: 'tab' }); App.persist(); render(); window.scrollTo(0, 0); }
+  function setTab(k) {
+    try { // one history entry for "inside a lab": back returns to the menu
+      if (k !== 'roadmap') { if (history.state && history.state.lab) history.replaceState({ lab: k }, ''); else history.pushState({ lab: k }, ''); }
+      else if (history.state && history.state.lab) history.replaceState(null, '');
+    } catch (e) { /* no history */ }
+    show(k);
+  }
+  function show(k) { App.tab = k; App.save.tab = k; App.rlog({ k: 'tab' }); App.persist(); render(); window.scrollTo(0, 0); }
 
   document.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');

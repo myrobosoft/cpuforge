@@ -9,11 +9,11 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
     await p.evaluate(() => { App.save.tourSeen = { logic: true, cpu: true }; App.persist(); App.setTab('logic'); }); await p.waitForTimeout(300);
     const geo = await p.evaluate(() => {
       const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, l: b.left, r: b.right, b: b.bottom, w: b.width }; };
-      return { header: r('header.top'), tools: r('.top-tools'), tabs: r('nav.tabs'), worlds: r('nav.worlds'), brand: r('.brand'), vw: innerWidth, sw: document.documentElement.scrollWidth, pop: !!document.querySelector('.cfg-pop') && getComputedStyle(document.querySelector('.cfg-pop')).display };
+      return { header: r('header.top'), tools: r('.top-tools'), tabs: r('nav.tabs'), worlds: r('nav.worlds'), here: r('header.top .here'), brand: r('.brand'), vw: innerWidth, sw: document.documentElement.scrollWidth, pop: !!document.querySelector('.cfg-pop') && getComputedStyle(document.querySelector('.cfg-pop')).display };
     });
     must(geo.sw <= geo.vw + 1, mode + ' horizontal scroll');
     must(geo.tools.l >= 0 && geo.tools.r <= geo.vw + 1, mode + ' tools inside the viewport: ' + JSON.stringify(geo.tools));
-    must(geo.tabs.t >= geo.brand.b - 2, mode + ' tabs sit on their own row below the brand/tools');
+    must(!geo.tabs && !geo.worlds && geo.here && geo.here.l >= 0 && geo.here.r <= geo.vw + 1, mode + ' one menu button and the lab name, no tab rows: ' + JSON.stringify(geo.here));
     must(geo.header.b - geo.header.t <= (mode === 'phone' ? 150 : 130), mode + ' header height ' + (geo.header.b - geo.header.t));
     if (mode === 'desktop') must(Math.abs(geo.tools.t - geo.brand.t) < 20, 'desktop: tools share the first row with the brand');
     // settings menu: closed, then holds unlock / colour-blind / calm / export / import / reset
@@ -30,9 +30,9 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
     must((await p.locator('[data-lang]').innerText()).trim().endsWith('فا'), mode + ' language button shows the other language');
     await p.click('[data-mute]'); must(await p.locator('[data-mute]').getAttribute('data-mute') === '1', mode + ' mute still works');
     await p.click('[data-help]'); await p.waitForSelector('.modal'); must(true, ''); await p.keyboard.press('Escape');
-    // worlds + tabs
-    await p.click('[data-world=ctl]'); await p.waitForTimeout(300);
-    must(await p.locator('nav.tabs button').count() === 3, mode + ' control world shows 3 tabs');
+    // main menu and back
+    await p.click('[data-world=roadmap]'); await p.waitForTimeout(300);
+    must(await p.locator('[data-mworld=ctl] [data-menu]').count() === 3 && await p.locator('.here').count() === 0, mode + ' menu shows the control labs');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '/hdr_' + mode + '.png' });
     await ctx.close();
   }

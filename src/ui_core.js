@@ -94,7 +94,7 @@
     rs_confirm: { en: 'Delete the recorded timeline from this device?', fa: 'خط زمانی ثبت‌شده از این دستگاه حذف شود؟' },
     lv_tip: { en: 'Difficulty guide: ● easy, ●● medium, ●●● hard', fa: 'راهنمای سختی: ● آسان، ●● متوسط، ●●● سخت' },
     mute: { en: 'Sound on/off', fa: 'صدا روشن/خاموش' },
-    rm_continue: { en: 'Continue', fa: 'ادامه' }, rm_start: { en: 'Start playing', fa: 'شروع بازی' }, rm_free: { en: 'All guided missions are done — try the tab you have played least.', fa: 'همهٔ مأموریت‌های مرحله‌ای تمام شد: سراغ تبی برو که کم‌تر بازی کرده‌ای.' },
+    rm_continue: { en: 'Continue', fa: 'ادامه' }, rm_start: { en: 'Start playing', fa: 'شروع بازی' }, rm_free: { en: 'All guided missions are done — try the lab you have played least.', fa: 'همهٔ مأموریت‌های مرحله‌ای تمام شد: سراغ آزمایشگاهی برو که کم‌تر بازی کرده‌ای.' },
     era4: { en: 'Era 4 — Microcontrollers (AVR and ARM)', fa: 'عصر ۴ — میکروکنترلر (AVR و ARM)' },
     era4d: { en: 'Real machine code for an ATmega328P-style AVR and an ARMv4 core: six missions, hex listings, and a cycle/byte/time table against your own CPU.', fa: 'کد ماشین واقعی برای AVR به سبک ATmega328P و هستهٔ ARMv4: شش مأموریت، فهرست هگز و جدول چرخه، بایت و زمان در برابر CPU خودت.' },
     era5: { en: 'Era 5 — Control and robotics', fa: 'عصر ۵ — کنترل صنعتی و رباتیک' },
