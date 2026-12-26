@@ -222,7 +222,7 @@
     S = { game: null, snaps: [], playing: false, dir: 0, face: 1, speed: 4 };
     newGame();
     var a = sv();
-    main.appendChild(h('div', { class: 'msg', text: t('ar_intro') }));
+    main.appendChild(App.intro(t('ar_intro')));
     S.cv = h('canvas', { width: 320, height: 320, class: 'arcv', 'data-ar-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'Game screen' : 'صفحهٔ بازی') });
     S.info = h('div'); S.regsBox = h('div');
     S.btnPlay = h('button', { class: 'primary', 'data-ar-play': '1', onclick: play });

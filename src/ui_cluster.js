@@ -145,7 +145,7 @@
     var bOne = tk.single ? h('button', { class: 'ghost', 'data-cl-single': '1', text: t('cl_one'), onclick: function () {
       stop(); S.single = !S.single; S.one = null; S.res = null; bOne.textContent = t(S.single ? 'cl_many' : 'cl_one'); bOne.setAttribute('data-cl-single', S.single ? 'on' : '1'); compile(); buildGrid(); refresh(); } }) : null;
     var total = C.TASKS.reduce(function (s, x) { return s + (a.stars[x.id] || 0); }, 0);
-    main.appendChild(h('div', { class: 'msg', text: t('cl_intro') }));
+    main.appendChild(App.intro(t('cl_intro')));
     var top = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('cl_task') + ' ', selT), (S.totalEl = h('span', { class: 'dim', 'data-cl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + C.TASKS.length * 3 }))),
       h('p', { text: tk.brief[App.lang] }), h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('cl_syntax') }));
     main.appendChild(top);

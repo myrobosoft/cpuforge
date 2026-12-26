@@ -38,7 +38,6 @@
     card_make: { en: 'Make a progress card', fa: 'ساخت کارت پیشرفت' }, card_save: { en: 'Save / share image', fa: 'ذخیره / اشتراک عکس' },
     settings: { en: 'Settings and data', fa: 'تنظیمات و داده‌ها' },
     lang_btn: { en: 'فارسی', fa: 'English' },
-    know_it: { en: 'Already know this stuff? Open every mission and jump in anywhere (your stars still count).', fa: 'این‌ها را از قبل بلدی؟ همهٔ مأموریت‌ها را باز کن و از هر جا شروع کن (ستاره‌هایت همچنان ثبت می‌شود).' }, know_it_btn: { en: 'I know this — open everything', fa: 'بلدم — همه‌چیز را باز کن' }, know_it_done: { en: 'Everything is open. You can turn this off in ⚙.', fa: 'همه‌چیز باز شد. از ⚙ می‌توانی خاموشش کنی.' },
     unlock_all: { en: 'Open all missions', fa: 'باز کردن همهٔ مأموریت‌ها' },
     export: { en: 'Export', fa: 'خروجی' }, import: { en: 'Import', fa: 'ورودی' },
     reset_all: { en: 'Reset progress', fa: 'پاک‌کردن پیشرفت' },
@@ -372,6 +371,10 @@
       if (!window.confirm(App.t('sol_confirm'))) return;
       App.rlog({ k: 'hint', m: lab, l: 3 }); apply();
     } });
+  };
+  // a lab's "what is this" paragraph: one line until asked for, so the work area starts near the top
+  App.intro = function (text) {
+    return App.h('details', { class: 'msg labintro' }, App.h('summary', { text: 'ⓘ ' + App.t('about_lab') }), App.h('p', { text: text }));
   };
   App.toast = function (text) {
     var box = document.getElementById('toasts');

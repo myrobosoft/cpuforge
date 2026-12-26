@@ -143,7 +143,7 @@
   function mount(main) {
     function mountAgain() { while (main.firstChild) main.removeChild(main.firstChild); mount(main); }
     stop(); var a = sv(); S = { m: null, err: null, msg: '', res: null, playing: false, frames: 0, scr: new Uint8Array(256), shown: new Uint8Array(256), outIdx: 0, cpf: null };
-    main.appendChild(h('div', { class: 'msg', text: t('cn_intro') }));
+    main.appendChild(App.intro(t('cn_intro')));
     var spec = h('details', { class: 'panel' }, h('summary', { text: t('cn_spec') }), h('p', { class: 'dim', text: t('cn_memmap') }));
     var tb = h('table', { class: 'tt', style: 'direction:ltr' }); V.DOC.forEach(function (d) { tb.appendChild(h('tr', null, h('td', { text: d[0] }), h('td', { text: d[1] }))); }); spec.appendChild(h('div', { style: 'overflow-x:auto' }, tb)); main.appendChild(spec);
     S.ita = h('textarea', { class: 'asmbox', 'data-cn-interp': '1', spellcheck: 'false', rows: 18 }); S.ita.value = cnLang() === 'mini' ? (a.interpMini != null ? a.interpMini : miniStub()) : a.interp; S.ita.addEventListener('input', function () { if (cnLang() === 'mini') a.interpMini = S.ita.value; else a.interp = S.ita.value; S.m = null; App.persist(); });

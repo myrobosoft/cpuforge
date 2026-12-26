@@ -125,7 +125,7 @@
   function refresh() { draw(); drawChart(); S.info.innerHTML = ''; S.info.appendChild(info()); S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView()); S.btnBack.disabled = !S.snaps.length; S.btnPlay.textContent = S.playing ? t('rb_pause') : t('rb_play'); }
   function mount(main) {
     stop(); var a = sv(); S = { sim: null, snaps: [], err: null, res: null, playing: false };
-    main.appendChild(h('div', { class: 'msg', text: t('rb_intro') }));
+    main.appendChild(App.intro(t('rb_intro')));
     var selT = h('select', { 'data-rb-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('robot'); } }, R.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] }); }));
     var selA = h('select', { 'data-rb-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('robot'); } }, [['avr', 'AVR'], ['arm', 'ARM']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
     S.ta = h('textarea', { class: 'asmbox', 'data-rb-code': '1', spellcheck: 'false', rows: 16 }); S.ta.value = a.src[srcKey()] != null ? a.src[srcKey()] : (a.lang === 'asm' ? skeleton() : hlSkeleton());

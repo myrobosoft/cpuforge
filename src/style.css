@@ -567,6 +567,8 @@ header.top .here { order: 1; flex: 1; display: flex; align-items: center; gap: 1
 .mtile .mdesc { font-size: .75rem; color: var(--dim); line-height: 1.45; }
 .mtile .mstars { position: absolute; top: 6px; inset-inline-end: 8px; font-size: .75rem; color: var(--warn); }
 .roadbox { margin: 12px 0; } .roadbox > summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.labintro { border: 1px solid var(--line); } .labintro > summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 36px; line-height: 36px; } .labintro > p { margin: 8px 0 2px; }
+.continue .tagline { margin: 0 0 10px; font-weight: 700; }
 /* @no-light */
 /* breadboard view: a physical board, the same in both themes */
 svg.cv.bread { background: #e9e3d3; }

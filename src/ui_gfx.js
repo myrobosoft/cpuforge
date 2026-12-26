@@ -68,7 +68,7 @@
   }
   function mount(main) {
     S = { id: sv().last && G.MISSIONS.some(function (m) { return m.id === sv().last; }) ? sv().last : 'G1' };
-    main.appendChild(h('div', { class: 'msg', text: t('gf_intro') }));
+    main.appendChild(App.intro(t('gf_intro')));
     listBox = h('div'); mainBox = h('div'); root = h('div', { class: 'chgrid' }, listBox, mainBox); main.appendChild(root); listBox.replaceWith(list()); listBox = root.children[0]; draw();
   }
   App.gfxLab = { mount: mount };

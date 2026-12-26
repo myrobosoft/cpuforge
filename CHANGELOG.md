@@ -2,6 +2,17 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.80.0 — Less to scroll past / اسکرولِ کمتر
+
+- **EN:** the menu is in view as soon as the game opens, and a lab starts with its work area.
+  - The first screen keeps one line and the start button. The "open everything" block is gone; the switch is in ⚙.
+  - Each lab's long introduction is folded to **ⓘ About this lab**.
+  - Tests: `tests/ui/knowit.js`. Not checked on a real phone.
+- **FA:** منو از همان اول دیده می‌شود و هر آزمایشگاه با محیط کار شروع می‌شود.
+  - صفحهٔ اول فقط یک خط و دکمهٔ شروع دارد. بخش «بلدم، همه‌چیز را باز کن» برداشته شد و کلید آن در ⚙ است.
+  - توضیح بلند هر آزمایشگاه در **ⓘ این بخش چیست؟** جمع شده است.
+  - تست: `tests/ui/knowit.js`. روی گوشی واقعی بررسی نشده.
+
 ## v2.79.1 — The back button does one step / دکمهٔ برگشت یک قدم
 
 - **EN:** back now closes help, a tour or full screen first, and leaves the lab only on the next press. The Android app gets the Capacitor App plugin so the phone's back button reaches the game instead of closing it (not yet tried on a phone). Tests: `tests/ui/hub.js`.

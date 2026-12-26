@@ -316,7 +316,7 @@
   function mount(main) {
     st(); S = { view: 'p', id: 'P1', res: null };
     if (App.save.ctOpen) { S.id = App.save.ctOpen; App.save.ctOpen = null; }
-    main.appendChild(h('div', { class: 'msg', text: t('ct_intro') }));
+    main.appendChild(App.intro(t('ct_intro')));
     listBox = h('div'); mainBox = h('div'); root = h('div', { class: 'chgrid' }, listBox, mainBox);
     main.appendChild(root); listBox.replaceWith(list()); listBox = root.children[0]; draw();
   }

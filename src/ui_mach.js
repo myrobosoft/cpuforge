@@ -195,7 +195,7 @@
   function refresh() { S.state.innerHTML = ''; S.state.appendChild(stateView()); S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView()); S.back.disabled = !S.snaps.length; }
   function mount(main) {
     var a = sv(); S = { m: null, snaps: [], err: null, asm: null, res: null, ta: null };
-    main.appendChild(h('div', { class: 'msg', text: t('mc_intro') }));
+    main.appendChild(App.intro(t('mc_intro')));
     var selT = h('select', { 'data-mc-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('mach'); } }, MC.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: x.id + ' · ' + x.title[App.lang] }); }));
     var selA = h('select', { 'data-mc-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('mach'); } }, [['avr', 'AVR (8-bit)'], ['arm', 'ARM (32-bit)']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
     var langs = [['asm', t('mc_lang_asm')]]; if (CC) langs.push(['c', t('mc_lang_c')]); if (PY) langs.push(['py', t('mc_lang_py')]);

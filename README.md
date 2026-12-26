@@ -330,6 +330,16 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.80.0 — Less to scroll past / اسکرولِ کمتر
+- **EN:** the menu is in view as soon as the game opens, and a lab starts with its work area.
+  - The first screen keeps one line and the start button. The "open everything" block is gone; the switch is in ⚙.
+  - Each lab's long introduction is folded to **ⓘ About this lab**.
+  - Tests: `tests/ui/knowit.js`. Not checked on a real phone.
+- **FA:** منو از همان اول دیده می‌شود و هر آزمایشگاه با محیط کار شروع می‌شود.
+  - صفحهٔ اول فقط یک خط و دکمهٔ شروع دارد. بخش «بلدم، همه‌چیز را باز کن» برداشته شد و کلید آن در ⚙ است.
+  - توضیح بلند هر آزمایشگاه در **ⓘ این بخش چیست؟** جمع شده است.
+  - تست: `tests/ui/knowit.js`. روی گوشی واقعی بررسی نشده.
+
 ### v2.79.1 — The back button does one step / دکمهٔ برگشت یک قدم
 - **EN:** back now closes help, a tour or full screen first, and leaves the lab only on the next press. The Android app gets the Capacitor App plugin so the phone's back button reaches the game instead of closing it (not yet tried on a phone). Tests: `tests/ui/hub.js`.
 - **FA:** «برگشت» اول راهنما، تور یا تمام‌صفحه را می‌بندد و فشار بعدی از آزمایشگاه بیرون می‌آید. برنامهٔ اندروید افزونهٔ App را گرفت تا دکمهٔ برگشت گوشی به بازی برسد و برنامه را نبندد (هنوز روی گوشی امتحان نشده).

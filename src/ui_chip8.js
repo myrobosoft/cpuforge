@@ -54,7 +54,7 @@
   function mount(main) {
     stop(); var a = sv();
     S = { m: null, snaps: [], playing: false, binary: null, speed: 1 }; load();
-    main.appendChild(h('div', { class: 'msg', text: t('c8_intro') }));
+    main.appendChild(App.intro(t('c8_intro')));
     S.cv = h('canvas', { width: 512, height: 256, class: 'arcv c8cv', 'data-c8-canvas': '1', role: 'img', 'aria-label': (App.lang === 'en' ? 'CHIP-8 screen' : 'صفحهٔ CHIP-8') }); S.side = h('div');
     var sel = h('select', { 'data-c8-rom': '1', onchange: function (e) { a.rom = e.target.value; var rr = romObj(); if (rr.ipf) { a.ipf = rr.ipf; if (ipf) ipf.value = a.ipf; } S.binary = null; load(); renderEditor(); refresh(); } }, C.ROMS.map(function (r) { return h('option', { value: r.id, selected: r.id === a.rom, text: r.name[App.lang] }); }));
     var fileIn = h('input', { type: 'file', accept: '.ch8,.bin,application/octet-stream', style: 'display:none', onchange: function (e) {

@@ -136,7 +136,7 @@
   }
   function mount(main) {
     stop(); var a = sv(), tk = task(); S = { m: null, prog: null, snaps: [], err: null, res: null, mask: 0, tl: null, sim: null, playing: false };
-    main.appendChild(h('div', { class: 'msg', text: t('pl_intro') }));
+    main.appendChild(App.intro(t('pl_intro')));
     var selT = h('select', { 'data-pl-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('plc'); } }, P.TASKS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, title: t('lv_tip'), text: (x.optional ? '✦ ' : '') + x.id + ' · ' + x.title[App.lang] + ' ' + App.dots('PL' + x.id.slice(1)) }); }));
     S.ta = h('textarea', { class: 'asmbox', 'data-pl-code': '1', spellcheck: 'false', rows: 14 }); S.ta.value = srcStore()[tk.id] != null ? srcStore()[tk.id] : (plang() === 'st' ? '(* ' : '// ') + tk.io.inn.join(', ') + '  →  ' + tk.io.out.join(', ') + (plang() === 'st' ? ' *)' : '') + '\n';
     S.ta.addEventListener('input', function () { srcStore()[tk.id] = S.ta.value; App.persist(); });

@@ -84,7 +84,7 @@
   function mount(main) {
     var a = sv(), s = scn(), c = CPU.normalize(cfg()), k = CPU.cost(c);
     S = { r: null };
-    main.appendChild(h('div', { class: 'msg', text: t('cm_intro') }));
+    main.appendChild(App.intro(t('cm_intro')));
     var selT = h('select', { 'data-cm-task': '1', onchange: function (e) { a.task = e.target.value; App.persist(); App.setTab('computer'); } }, Cm.SCENARIOS.map(function (x) { return h('option', { value: x.id, selected: x.id === a.task, text: x.id + ' · ' + x.title[App.lang] + (a.stars[x.id] ? '  ' + '★'.repeat(a.stars[x.id]) : '') }); }));
     S.totalEl = h('span', { class: 'dim', 'data-cm-total': 0, style: 'direction:ltr' });
     var req = t('cm_target') + ' ' + s.fps + ' fps · ' + t('cm_budget') + ' ' + s.budget + ' · ' + t('cm_gold') + ' ' + s.gold + (s.powerLimit != null ? ' · ' + t('cm_limit') + ' ' + s.powerLimit + ' mW' : '') + (s.needSound ? ' · 🔊' : '') + ' · ROM: ' + s.rom;

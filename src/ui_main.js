@@ -271,12 +271,10 @@
 
   function roadmap(el) {
     var nx = App.nextStep();
-    el.appendChild(h('div', { class: 'panel continue' }, h('h2', { text: t('title') + ' — ' + t('tagline') }), h('p', { style: 'margin:0 0 10px', text: t('rm_intro') }),
+    // one line and the button: the menu below should be in view at once (opening every mission lives in ⚙)
+    el.appendChild(h('div', { class: 'panel continue' }, h('p', { class: 'tagline', text: t('tagline') }),
       h('div', { class: 'row wrap' }, h('button', { class: 'primary big', 'data-continue': nx.tab + ':' + (nx.id || ''), text: '▶ ' + t(nx.first ? 'rm_start' : 'rm_continue') + ' — ' + nx.title, onclick: function () { goNext(nx); } }),
         nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
-    if (nx.first && !App.save.unlockAll) el.appendChild(h('div', { class: 'row wrap dim', 'data-knowit': '1', style: 'margin:8px 0 12px;gap:10px;align-items:center' },
-      h('span', { style: 'font-size:.88rem;flex:1 1 16em;min-width:0', text: t('know_it') }), // basis, so on a phone it wraps above the button instead of being squeezed to one word per line
-      h('button', { class: 'ghost', 'data-knowit-btn': '1', text: '⏩ ' + t('know_it_btn'), onclick: function () { App.save.unlockAll = true; App.persist(); render(); App.toast(t('know_it_done')); } })));
     el.appendChild(menuGrid());
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
@@ -287,6 +285,7 @@
       eraCard(5, true, null, 'plc', [['plc', t('tab_plc')], ['robot', t('tab_robot')], ['cluster', t('tab_cluster')]], moduleStars('plc') + moduleStars('robot') + moduleStars('cluster')),
       eraCard(6, true, null, 'console', [['console', t('tab_console')], ['computer', t('tab_computer')]], moduleStars('console') + moduleStars('computer')))));
     el.appendChild(h('div', { class: 'panel' }, h('div', { class: 'row' }, h('h2', { class: 'grow', text: t('rm_how') }), h('button', { class: 'primary', text: '❓ ' + t('help'), onclick: function () { App.help.open('start'); } })),
+      h('p', { class: 'dim', text: t('rm_intro') }),
       h('div', { class: 'howto' }, h('div', { text: t('rm_how1') }), h('div', { text: t('rm_how2') }), h('div', { text: t('rm_how3') }), h('div', { text: t('rm_fde') }))));
   }
 
@@ -353,6 +352,7 @@
   }
   var LAB_ICON = { logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
+    about_lab: { en: 'About this lab', fa: 'این بخش چیست؟' },
     menu: { en: 'Menu', fa: 'منو' }, menu_title: { en: 'Main menu', fa: 'منوی اصلی' },
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
     md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },

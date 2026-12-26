@@ -192,7 +192,7 @@
   function mount(main) {
     st();
     CS = { id: App.save.lastChal && Ch.LIST.some(function (c) { return c.id === App.save.lastChal; }) ? App.save.lastChal : 'X1', hist: {}, tries: {}, hint: {}, code: null, fill: null };
-    main.appendChild(h('div', { class: 'msg' , text: t('ch_intro') }));
+    main.appendChild(App.intro(t('ch_intro')));
     listBox = h('div'); mainBox = h('div');
     root = h('div', { class: 'chgrid' }, listBox, mainBox);
     main.appendChild(root);
