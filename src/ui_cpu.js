@@ -464,6 +464,8 @@
     // editor
     E.gut = h('div', { class: 'gutter' }); E.pre = h('pre'); E.ta = h('textarea', { spellcheck: 'false', wrap: 'off', autocapitalize: 'off', autocomplete: 'off' });
     E.ta.value = CL.src;
+    E.ta.setAttribute('data-kind', 'asm'); E.ta.setAttribute('aria-label', App.t('a11y_code'));
+    if (CL.isa && CL.isa.ok) E.ta.setAttribute('data-words', CL.isa.list.map(function (o) { return o.m; }).join(' '));
     E.ta.addEventListener('input', function () {
       CL.src = E.ta.value; App.save.src[srcKey()] = CL.src; App.persist();
       CL.errors = []; drawEditor();

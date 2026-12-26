@@ -359,7 +359,7 @@
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
     md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },
     md_plc: { en: 'Run factory machines', fa: 'ماشین‌های کارخانه را بران' }, md_robot: { en: 'Line follower, maze, sumo', fa: 'تعقیب خط، ماز، سومو' }, md_cluster: { en: 'Many small cores together', fa: 'چند هستهٔ کوچک با هم' },
-    md_quick: { en: '60 seconds: 0 or 1?', fa: '۶۰ ثانیه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
+    md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
   });
   function menuGrid() {
     var stars = function (k) {

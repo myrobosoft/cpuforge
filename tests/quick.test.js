@@ -23,5 +23,5 @@ test('scoring: points grow with the level, a wrong answer costs time and the str
   Q.answer(s, 1 - s.q.answer, rnd);
   assert.deepStrictEqual([s.streak, s.q.level, s.left, s.score], [0, 1, Q.TIME - Q.PENALTY, 40]);
   Q.tick(s, 999999); assert.ok(s.over); Q.answer(s, s.q.answer, rnd); assert.strictEqual(s.score, 40);
-  assert.deepStrictEqual([9, 10, 30, 60].map(Q.stars), [0, 1, 2, 3]);
+  assert.deepStrictEqual([14, 15, 45, 90].map(Q.stars), [0, 1, 2, 3]);
 });

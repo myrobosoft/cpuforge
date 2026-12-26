@@ -1,10 +1,10 @@
-/* ui_quick.js — "Quick circuit": the 60-second gate-reading game. Rules are in quick.js. */
+/* ui_quick.js — "Quick circuit": the two-minute gate-reading game. Rules are in quick.js. */
 (function () {
   'use strict';
   var App = window.App, h = App.h, t = App.t, Q = window.Quick;
   App.addStr({
     tab_quick: { en: 'Quick circuit', fa: 'مدار سریع' },
-    qk_how: { en: '60 seconds. Follow the wires from left to right and say what comes out: 0 or 1. Longer streaks bring bigger circuits and more points. A wrong answer costs 3 seconds.', fa: '۶۰ ثانیه. سیم‌ها را از چپ به راست دنبال کن و بگو خروجی چیست: ۰ یا ۱. پاسخ‌های درستِ پشت‌سرهم مدار بزرگ‌تر و امتیاز بیشتر می‌آورد. هر پاسخ غلط ۳ ثانیه کم می‌کند.' },
+    qk_how: { en: '2 minutes. Follow the wires from left to right and say what comes out: 0 or 1. Longer streaks bring bigger circuits and more points. A wrong answer costs 3 seconds.', fa: '۲ دقیقه. سیم‌ها را از چپ به راست دنبال کن و بگو خروجی چیست: ۰ یا ۱. پاسخ‌های درستِ پشت‌سرهم مدار بزرگ‌تر و امتیاز بیشتر می‌آورد. هر پاسخ غلط ۳ ثانیه کم می‌کند.' },
     qk_start: { en: '▶ Start', fa: '▶ شروع' }, qk_again: { en: '↻ Play again', fa: '↻ دوباره' }, qk_time: { en: 'Time', fa: 'زمان' }, qk_score: { en: 'Score', fa: 'امتیاز' },
     qk_streak: { en: 'Streak', fa: 'پشت‌سرهم' }, qk_best: { en: 'Best', fa: 'رکورد' }, qk_over: { en: 'Time is up', fa: 'وقت تمام شد' }, qk_record: { en: 'New record!', fa: 'رکورد تازه!' },
     qk_right: { en: 'Right', fa: 'درست' }, qk_wrong: { en: 'Wrong, it was', fa: 'غلط، جواب این بود:' }, qk_tally: { en: '{0} right, {1} wrong', fa: '{0} درست، {1} غلط' },

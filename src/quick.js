@@ -6,7 +6,7 @@
     NAND: function (a, b) { return (a & b) ^ 1; }, NOR: function (a, b) { return (a | b) ^ 1; }, XOR: function (a, b) { return a ^ b; }, XNOR: function (a, b) { return a ^ b ^ 1; }
   };
   var TWO = ['AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR'], EASY = ['AND', 'OR'];
-  var TIME = 60000, PENALTY = 3000, STARS = [10, 30, 60], STEP = 4;
+  var TIME = 120000, PENALTY = 3000, STARS = [15, 45, 90], STEP = 4;
   function levelFor(streak) { return Math.min(4, 1 + Math.floor(streak / STEP)); }
   function pick(list, rnd) { return list[Math.floor(rnd() * list.length) % list.length]; }
   // A question: { inputs: [0|1...], gates: [{type, from: [ref...]}], answer }. A ref is 'i0' (input) or 'g0' (earlier gate);

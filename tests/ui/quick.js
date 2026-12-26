@@ -24,7 +24,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     must(fit.over <= 1 && fit.keys.every(k => k[0] >= 60 && k[1] <= fit.vh), lang + ': fits, big keys on the first screen ' + JSON.stringify(fit));
     const t0 = +(await p.locator('[data-qk=time]').innerText()); const q = await solve(); await p.tap('[data-qk-key="' + (1 - answerOf(q.label)) + '"]');
     must(t0 - +(await p.locator('[data-qk=time]').innerText()) >= 2, lang + ': a wrong answer costs time');
-    await p.clock.runFor(70000);
+    await p.clock.runFor(130000);
     must(await p.locator('[data-qk-card=over]').count() === 1, lang + ': the run ends');
     must(!/\{/.test(await p.locator('main').innerText()), lang + ': no unfilled placeholders');
     must(+(await p.locator('[data-qk=best]').innerText()) === score && await p.evaluate(() => App.save.quick.stars) >= 1, lang + ': record and stars are saved');

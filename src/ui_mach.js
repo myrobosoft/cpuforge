@@ -200,7 +200,7 @@
     var selA = h('select', { 'data-mc-arch': '1', onchange: function (e) { a.arch = e.target.value; App.persist(); App.setTab('mach'); } }, [['avr', 'AVR (8-bit)'], ['arm', 'ARM (32-bit)']].map(function (x) { return h('option', { value: x[0], selected: x[0] === a.arch, text: x[1] }); }));
     var langs = [['asm', t('mc_lang_asm')]]; if (CC) langs.push(['c', t('mc_lang_c')]); if (PY) langs.push(['py', t('mc_lang_py')]);
     var selL = CC || PY ? h('label', null, t('mc_lang') + ' ', h('select', { 'data-mc-lang': '1', onchange: function (e) { a.lang = e.target.value; a.clang = a.lang === 'c'; App.persist(); App.setTab('mach'); } }, langs.map(function (x) { return h('option', { value: x[0], selected: x[0] === a.lang, text: x[1] }); }))) : null;
-    S.ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-mc-code': '1', spellcheck: 'false', rows: 18 }); S.ta.value = srcText();
+    S.ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-mc-code': '1', 'data-kind': isHL() ? (isPy() ? 'py' : 'c') : sv().arch, spellcheck: 'false', rows: 18 }); S.ta.value = srcText();
     S.ta.addEventListener('input', function () { a.src[srcKey()] = S.ta.value; App.persist(); });
     S.state = h('div'); S.jbox = App.live(h('div'));
     S.back = h('button', { 'data-mc-back': '1', text: t('mc_back'), onclick: function () { if (S.snaps.length && S.m) S.m.restore(S.snaps.pop()); refresh(); } });

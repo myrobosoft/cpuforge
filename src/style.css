@@ -588,6 +588,12 @@ h1.labname { margin: 0; font-size: 1rem; }
 .qk-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .qk-key { min-height: 72px; font: 700 2rem var(--mono); border-radius: 14px; touch-action: manipulation; }
 .qk-msg { min-height: 1.6em; margin-top: 8px; font-weight: 700; } .qk-msg.ok { color: var(--good); } .qk-msg.no { color: var(--bad); }
 .qk-card { padding: 16px 4px; } .qk-big { font-size: 2rem; font-weight: 700; color: var(--warn); } .qk-rec { font-weight: 700; color: var(--accent2); }
+.codekeys { position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: var(--panel, #111821); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 14px #0006; }
+.codekeys .ck-words, .codekeys .ck-keys { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.codekeys .ck-words { margin-bottom: 4px; min-height: 36px; }
+.codekeys button { flex: none; min-width: 40px; min-height: 40px; padding: 2px 10px; font-family: var(--mono); font-size: 1rem; white-space: pre; }
+.codekeys .ck-words button { min-height: 36px; font-size: .85rem; }
+html.has-codekeys body { padding-bottom: calc(var(--ck-h, 96px) + 40vh); }
 /* @no-light */
 /* breadboard view: a physical board, the same in both themes */
 svg.cv.bread { background: #e9e3d3; }

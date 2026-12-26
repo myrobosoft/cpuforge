@@ -330,6 +330,20 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.85.0 — Code keys for phones / کلیدهای کدنویسی روی گوشی
+- **EN:** writing code on a touch screen is easier.
+  - A bar appears above the keyboard in every code editor: brackets and symbols for that language, cursor left and right, undo, indent, new line, and ✕ to hide it.
+  - It suggests words as you type (instructions, registers, keywords, your own labels and variables) and offers ready `if` / `for` / `while` blocks.
+  - Enter keeps the indentation. Phone auto-capitals and autocorrect are turned off in code editors.
+  - Quick circuit now lasts 2 minutes; the stars are at 15, 45 and 90 points.
+  - Tests: `tests/codekeys.test.js`, `tests/ui/codekeys.js` (emulated touch screen; not yet tried with a real on-screen keyboard).
+- **FA:** نوشتن کد روی صفحهٔ لمسی آسان‌تر شد.
+  - در همهٔ ویرایشگرهای کد نواری بالای صفحه‌کلید می‌آید: پرانتزها و نشانه‌های همان زبان، حرکت مکان‌نما، برگرداندن، تورفتگی، خط تازه و ✕ برای بستن.
+  - هنگام تایپ کلمه پیشنهاد می‌دهد (دستورها، رجیسترها، کلمه‌های زبان، برچسب‌ها و متغیرهای خودت) و قالب آمادهٔ `if` / `for` / `while` دارد.
+  - دکمهٔ Enter تورفتگی را نگه می‌دارد. حروف بزرگ خودکار و تصحیح خودکار گوشی در ویرایشگر کد خاموش است.
+  - «مدار سریع» حالا ۲ دقیقه است؛ ستاره‌ها در ۱۵، ۴۵ و ۹۰ امتیاز.
+  - تست: `tests/codekeys.test.js` و `tests/ui/codekeys.js` (شبیه‌سازی لمس؛ با صفحه‌کلید واقعی گوشی هنوز امتحان نشده).
+
 ### v2.84.0 — Quick circuit / مدار سریع
 - **EN:** a new 60-second game on the menu.
   - Read a small gate circuit and tap 0 or 1. A streak brings bigger circuits (up to three gates) and more points.
