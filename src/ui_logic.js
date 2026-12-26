@@ -199,6 +199,7 @@
       (xor ? '<path class="lead" d="M' + x0 + ' ' + top + 'Q' + (x0 + 11) + ' ' + mid + ' ' + x0 + ' ' + bot + '"/>' : '') +
       (inv ? '<circle class="nodebody gate bubble" cx="' + (e + 4.5) + '" cy="' + mid + '" r="4.5"/>' : '');
   }
+  App.gateSymbol = gateSymbol;
   function isGate(type) { return /^(NOT|AND|OR|NAND|NOR|XOR|XNOR)$/.test(type); }
   function symNode(n, d) {
     var cx = d.w / 2, cy = d.h / 2, hit = '<rect x="0" y="0" width="' + d.w + '" height="' + d.h + '" fill="transparent"/>';

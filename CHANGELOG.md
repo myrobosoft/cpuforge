@@ -2,6 +2,17 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.84.0 — Quick circuit / مدار سریع
+
+- **EN:** a new 60-second game on the menu.
+  - Read a small gate circuit and tap 0 or 1. A streak brings bigger circuits (up to three gates) and more points.
+  - A wrong answer costs 3 seconds. The best score and up to three stars are saved. Keys 0 and 1 work too.
+  - Tests: `tests/quick.test.js`, `tests/ui/quick.js`. Not tried on a real phone; the star limits are a first guess.
+- **FA:** بازی تازهٔ ۶۰ ثانیه‌ای در منو.
+  - یک مدار کوچک را بخوان و ۰ یا ۱ بزن. پاسخ‌های درستِ پشت‌سرهم مدار بزرگ‌تر (تا سه گیت) و امتیاز بیشتر می‌آورد.
+  - پاسخ غلط ۳ ثانیه کم می‌کند. رکورد و تا سه ستاره ذخیره می‌شود. کلیدهای ۰ و ۱ هم کار می‌کنند.
+  - تست: `tests/quick.test.js` و `tests/ui/quick.js`. روی گوشی واقعی امتحان نشده و مرز ستاره‌ها حدس اولیه است.
+
 ## v2.83.0 — Accessibility, privacy and safety basics / دسترس‌پذیری، حریم خصوصی و امنیت
 
 - **EN:** a review against common standards (WCAG 2.2 basics, PWA).
