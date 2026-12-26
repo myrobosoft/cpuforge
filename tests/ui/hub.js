@@ -47,6 +47,15 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     await p.waitForTimeout(150);
     if (await p.evaluate(() => App.tab) !== 'roadmap' || !(await p.$('[data-menu-grid]'))) errs.push('no way back from ' + k);
   }
+  // back closes what is on top first, and only then leaves the lab
+  await p.click('[data-menu=logic]'); await p.waitForTimeout(150);
+  await p.click('[data-help]'); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(250);
+  if (await p.evaluate(() => App.tab) !== 'logic' || await p.$('.modal-bg')) errs.push('back should only close help');
+  await p.click('[data-full]'); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(250);
+  if (await p.evaluate(() => App.tab) !== 'logic' || await p.$('.bench.full')) errs.push('back should only leave full screen');
+  await p.goBack(); await p.waitForTimeout(250);
+  if (await p.evaluate(() => App.tab) !== 'roadmap') errs.push('third back should reach the menu');
+
   // G5: profile + achievements (fresh save)
   await p.evaluate(() => { App.resetSave(); App.tab = 'roadmap'; }); await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(600);
   if ((await p.$eval('[data-profile]', e => e.getAttribute('data-profile'))) !== 'novice') errs.push('new player should be novice');

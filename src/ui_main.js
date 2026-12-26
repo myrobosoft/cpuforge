@@ -379,7 +379,12 @@
   function toMenu() { var st = null; try { st = history.state; } catch (e) { st = null; } if (st && st.lab) history.back(); else setTab('roadmap'); }
   window.addEventListener('popstate', function () {
     if (/[#&]c=/.test(location.hash || '') || (history.state && history.state.lab) || !root || App.tab === 'roadmap') return;
-    if (document.querySelector('.modal') && App.help) App.help.close();
+    // back first closes what is on top (help, tour, full screen); only the next press leaves the lab
+    if (document.querySelector('.modal-bg, .tour, .bench.full')) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      try { history.pushState({ lab: App.tab }, ''); } catch (e) { /* no history */ }
+      return;
+    }
     show('roadmap');
   });
 

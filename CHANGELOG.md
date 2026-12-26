@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.79.1 — The back button does one step / دکمهٔ برگشت یک قدم
+
+- **EN:** back now closes help, a tour or full screen first, and leaves the lab only on the next press. The Android app gets the Capacitor App plugin so the phone's back button reaches the game instead of closing it (not yet tried on a phone). Tests: `tests/ui/hub.js`.
+- **FA:** «برگشت» اول راهنما، تور یا تمام‌صفحه را می‌بندد و فشار بعدی از آزمایشگاه بیرون می‌آید. برنامهٔ اندروید افزونهٔ App را گرفت تا دکمهٔ برگشت گوشی به بازی برسد و برنامه را نبندد (هنوز روی گوشی امتحان نشده).
+
 ## v2.79.0 — A main menu / منوی اصلی
 
 - **EN:** a game-style main menu replaces the world bar and the sub-tabs.
