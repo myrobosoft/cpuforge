@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.87.0 — Find the fault / خرابی را پیدا کن
+- **EN:** a new lab (🐞, software group) with 11 broken programs: PLC ladder logic, AVR and ARM assembly, and the robot.
+  - Each has one planted mistake. You see what it should do and what goes wrong, then fix it.
+  - The same judges as the other labs check it. Changing little earns three stars; rewriting earns fewer.
+  - A hint, a reset to the broken version, and the fixed program on request.
+  - Tests: `tests/bughunt.test.js`, `tests/ui/bughunt.js`.
+- **FA:** آزمایشگاه تازه (🐞، بخش نرم‌افزار) با ۱۱ برنامهٔ خراب: PLC، اسمبلی AVR و ARM، و ربات.
+  - در هر کدام یک اشتباه کاشته شده. می‌بینی باید چه کند و چه چیزی خراب است، بعد درستش می‌کنی.
+  - همان داورِ آزمایشگاه‌های دیگر بررسی می‌کند. تغییر کم سه ستاره دارد و بازنویسی کمتر.
+  - راهنمایی، برگشت به نسخهٔ خراب، و برنامهٔ درست‌شده در صورت درخواست.
+  - تست: `tests/bughunt.test.js` و `tests/ui/bughunt.js`.
+
 ### v2.86.0 — Build your own computer / کامپیوتر خودت را بساز
 - **EN:** a story path on the main menu that ties the missions together.
   - Seven chapters: gate chips, adder, selector and checker, memory and clock, ALU and RAM, processor, screen and a game. They hold every required logic and CPU mission, in the normal order.

@@ -2,7 +2,7 @@
 // Accessibility and safety basics: every control has a name, every screen one h1, text contrast on the cream and dark
 // themes is at least 4.5:1 (3:1 large), the security policy blocks nothing the game needs, the manifest matches.
 const fs = require('fs'), http = require('http'), ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } = require('playwright');
-const TABS = ['roadmap', 'logic', 'quick', 'story', 'cpu', 'mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer'];
+const TABS = ['roadmap', 'logic', 'quick', 'story', 'bughunt', 'cpu', 'mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer'];
 (async () => {
   const errs = [], must = (c, m) => { if (!c) errs.push('FAIL ' + m); };
   const man = JSON.parse(fs.readFileSync(ROOT + '/dist/manifest.webmanifest', 'utf8'));

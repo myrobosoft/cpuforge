@@ -2,6 +2,19 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.87.0 — Find the fault / خرابی را پیدا کن
+
+- **EN:** a new lab (🐞, software group) with 11 broken programs: PLC ladder logic, AVR and ARM assembly, and the robot.
+  - Each has one planted mistake. You see what it should do and what goes wrong, then fix it.
+  - The same judges as the other labs check it. Changing little earns three stars; rewriting earns fewer.
+  - A hint, a reset to the broken version, and the fixed program on request.
+  - Tests: `tests/bughunt.test.js`, `tests/ui/bughunt.js`.
+- **FA:** آزمایشگاه تازه (🐞، بخش نرم‌افزار) با ۱۱ برنامهٔ خراب: PLC، اسمبلی AVR و ARM، و ربات.
+  - در هر کدام یک اشتباه کاشته شده. می‌بینی باید چه کند و چه چیزی خراب است، بعد درستش می‌کنی.
+  - همان داورِ آزمایشگاه‌های دیگر بررسی می‌کند. تغییر کم سه ستاره دارد و بازنویسی کمتر.
+  - راهنمایی، برگشت به نسخهٔ خراب، و برنامهٔ درست‌شده در صورت درخواست.
+  - تست: `tests/bughunt.test.js` و `tests/ui/bughunt.js`.
+
 ## v2.86.0 — Build your own computer / کامپیوتر خودت را بساز
 
 - **EN:** a story path on the main menu that ties the missions together.

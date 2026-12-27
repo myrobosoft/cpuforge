@@ -20,7 +20,7 @@
   function sumStars(o) { var s = 0, k; o = o || {}; for (k in o) s += +o[k] || 0; return s; }
   App.WORLDS = [
     { id: 'hw', icon: '🔌', tabs: ['logic', 'quick', 'cpu', 'mach'] },
-    { id: 'sw', icon: '💻', tabs: ['chal', 'contest', 'chip8'] },
+    { id: 'sw', icon: '💻', tabs: ['chal', 'contest', 'bughunt', 'chip8'] },
     { id: 'ctl', icon: '🤖', tabs: ['plc', 'robot', 'cluster'] },
     { id: 'mk', icon: '🎮', tabs: ['arcade', 'gfx', 'console', 'computer'] }
   ];
@@ -30,6 +30,7 @@
     var S = App.save;
     switch (tab) {
       case 'quick': return S.quick && S.quick.stars || 0;
+      case 'bughunt': return sumStars(S.bugs && S.bugs.stars);
       case 'mach': return sumStars(S.mach && S.mach.stars);
       case 'plc': return sumStars(S.plc && S.plc.stars);
       case 'robot': return sumStars(S.robot && S.robot.stars);
@@ -355,7 +356,7 @@
     el.innerHTML = '<svg viewBox="68 68 376 376" width="26" height="26" focusable="false"><rect x="136" y="136" width="240" height="240" rx="28" fill="#151b24" stroke="#4cc9f0" stroke-width="22"/><rect x="196" y="196" width="120" height="120" rx="14" fill="#4cc9f0"/><g stroke="#7ee787" stroke-width="22" stroke-linecap="round"><path d="M186 136V84M256 136V84M326 136V84M186 376v52M256 376v52M326 376v52M136 186H84M136 256H84M136 326H84M376 186h52M376 256h52M376 326h52"/></g></svg>';
     return el;
   }
-  var LAB_ICON = { quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
+  var LAB_ICON = { bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
     sound: { en: 'Sound', fa: 'صدا' },
     about_lab: { en: 'About this lab', fa: 'این بخش چیست؟' },
@@ -363,7 +364,7 @@
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
     md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },
     md_plc: { en: 'Run factory machines', fa: 'ماشین‌های کارخانه را بران' }, md_robot: { en: 'Line follower, maze, sumo', fa: 'تعقیب خط، ماز، سومو' }, md_cluster: { en: 'Many small cores together', fa: 'چند هستهٔ کوچک با هم' },
-    md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
+    md_bughunt: { en: 'Fix broken programs', fa: 'برنامهٔ خراب را درست کن' }, md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
   });
   function menuGrid() {
     var stars = function (k) {
@@ -449,6 +450,7 @@
     else if (App.tab === 'logic') App.logicLab.mount(main);
     else if (App.tab === 'quick') App.quickLab.mount(main);
     else if (App.tab === 'story') App.story.mount(main);
+    else if (App.tab === 'bughunt') App.bugLab.mount(main);
     else if (App.tab === 'chal') App.chalLab.mount(main);
     else if (App.tab === 'contest') App.contestLab.mount(main);
     else if (App.tab === 'arcade') App.arcadeLab.mount(main);
@@ -484,8 +486,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');
-    App.tab = ['roadmap', 'story', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
-    var q = /[?&]tab=(roadmap|story|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
+    App.tab = ['roadmap', 'story', 'bughunt', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
+    var q = /[?&]tab=(roadmap|story|bughunt|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
     if (q) App.tab = q[1];
     // a shared circuit link: "...#c=CODE" (works at start-up and when pasted into an already open tab)
     function openShare() {

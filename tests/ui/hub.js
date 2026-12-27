@@ -39,7 +39,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   await p.evaluate(() => App.setTab('roadmap')); await p.waitForTimeout(200);
   const tiles = await p.$$eval('[data-menu]', x => x.map(e => e.getAttribute('data-menu')));
   const all = await p.evaluate(() => [].concat.apply([], App.WORLDS.map(w => w.tabs)));
-  if (tiles.join() !== all.join() || tiles.length !== 14) errs.push('menu tiles ' + tiles);
+  if (tiles.join() !== all.join() || tiles.length !== 15) errs.push('menu tiles ' + tiles);
   for (const k of tiles) {
     await p.click('[data-menu=' + k + ']'); await p.waitForTimeout(150);
     if (await p.evaluate(() => App.tab) !== k || await p.$('nav.tabs') || await p.$('nav.worlds') || !(await p.$('[data-labname=' + k + ']'))) errs.push('lab ' + k + ' did not open alone');

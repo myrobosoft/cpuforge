@@ -601,6 +601,7 @@ html.has-codekeys body { padding-bottom: calc(var(--ck-h, 96px) + 40vh); }
 .st-ch summary { display: flex; gap: 8px; justify-content: space-between; cursor: pointer; min-height: 28px; align-items: center; }
 .st-ch.built { border-color: var(--accent2); }
 .st-ch .row button { text-align: start; }
+.bg-work textarea { min-height: 9rem; }
 /* @no-light */
 .st-wrap { direction: ltr; } .st-board { width: 100%; height: auto; display: block; margin-bottom: 8px; }
 .st-board .pcb { fill: #0d2a1f; stroke: #2f6b4f; stroke-width: 2; } .st-board .trace { stroke: #3d7a5c; stroke-width: 2.5; fill: none; }
