@@ -279,7 +279,7 @@
 
   // ------------------------------------------------------------- storage
   var KEY = 'cpuforge.v1', mem = null;
-  function blank() { return { bugs: {}, story: {}, quick: { best: 0, stars: 0 }, chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, vals: true, bread: false, light: false, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
+  function blank() { return { asmschool: {}, bugs: {}, story: {}, quick: { best: 0, stars: 0 }, chal: {}, chalCode: {}, contest: {}, contestCode: {}, arcade: null, blocks: {}, zoom: 0, vals: true, bread: false, light: false, lang: 'en', unlockAll: false, logic: {}, cpu: {}, circuits: {}, cfg: null, src: {} }; }
   App.save = blank();
   // A hand-edited or half-written save must never brick the game: every key keeps the TYPE of its default
   // (plain object stays a plain object, string a string, ...). Anything else falls back to the default.

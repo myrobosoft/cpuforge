@@ -2,6 +2,19 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.88.0 — Assembly school / آموزش اسمبلی
+
+- **EN:** a new lab (🎓, first in the software group) that teaches assembly from zero on the game's Classic 8-bit CPU.
+  - Ten short lessons: registers, input, adding, copying, jumps, comparing, loops, memory, lists, functions.
+  - Each has an example you run one line at a time, watching registers, flags, memory and output, and an exercise checked on several inputs. You can step through your own program too.
+  - Three races at the end give more stars for shorter programs.
+  - Tests: `tests/asmschool.test.js`, `tests/ui/asmschool.js`.
+- **FA:** آزمایشگاه تازه (🎓، اولِ بخش نرم‌افزار) که اسمبلی را از صفر روی پردازندهٔ کلاسیک ۸ بیتیِ بازی یاد می‌دهد.
+  - ده درس کوتاه: رجیستر، ورودی، جمع و تفریق، کپی، پرش، مقایسه، حلقه، حافظه، فهرست، تابع.
+  - هر درس نمونه‌ای دارد که خط‌به‌خط اجرا می‌کنی و رجیسترها، پرچم‌ها، حافظه و خروجی را می‌بینی، و تمرینی که با چند ورودی بررسی می‌شود. برنامهٔ خودت را هم می‌توانی گام‌به‌گام ببینی.
+  - سه مسابقه در آخر، به برنامهٔ کوتاه‌تر ستارهٔ بیشتر می‌دهند.
+  - تست: `tests/asmschool.test.js` و `tests/ui/asmschool.js`.
+
 ## v2.87.2 — Code keys speak every language / کلیدها برای همهٔ زبان‌ها
 
 - **EN:** the phone key bar now suggests the right words in CHIP-8, the core cluster, the VM8 console, graphics, CPU games, contests (assembly and Mini) and challenges. Before, these showed a general list that did not match. In the CPU editors it offers the instructions of your own CPU design.

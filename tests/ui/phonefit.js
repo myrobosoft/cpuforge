@@ -9,7 +9,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto('file://' + ROOT + '/dist/index.html?lang=' + lang); await p.waitForSelector('[data-menu-grid]');
     await p.evaluate(() => { App.save.seen = true; App.save.unlockAll = true; App.save.tourSeen = new Proxy({}, { get: () => true }); App.persist(); });
-    for (const k of ['logic', 'quick', 'story', 'bughunt', 'cpu', 'mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer']) {
+    for (const k of ['logic', 'quick', 'story', 'bughunt', 'asmschool', 'cpu', 'mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer']) {
       await p.evaluate(x => App.setTab(x), k); await p.waitForTimeout(150);
       const g = await p.evaluate(() => ({ head: document.querySelector('header.top').getBoundingClientRect().height, over: document.documentElement.scrollWidth - innerWidth,
         cut: (n => n.scrollWidth - n.clientWidth)(document.querySelector('.labname')),

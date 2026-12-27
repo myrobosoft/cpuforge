@@ -39,19 +39,19 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   await p.evaluate(() => App.setTab('roadmap')); await p.waitForTimeout(200);
   const tiles = await p.$$eval('[data-menu]', x => x.map(e => e.getAttribute('data-menu')));
   const all = await p.evaluate(() => [].concat.apply([], App.WORLDS.map(w => w.tabs)));
-  if (tiles.join() !== all.join() || tiles.length !== 15) errs.push('menu tiles ' + tiles);
+  if (tiles.join() !== all.join() || tiles.length !== 16) errs.push('menu tiles ' + tiles);
   for (const k of tiles) {
-    await p.click('[data-menu=' + k + ']'); await p.waitForTimeout(150);
+    await p.click('[data-menu=' + k + ']'); await p.waitForTimeout(160);
     if (await p.evaluate(() => App.tab) !== k || await p.$('nav.tabs') || await p.$('nav.worlds') || !(await p.$('[data-labname=' + k + ']'))) errs.push('lab ' + k + ' did not open alone');
     if (k === 'cpu') await p.goBack(); else await p.click('[data-world=roadmap]');
-    await p.waitForTimeout(150);
+    await p.waitForTimeout(160);
     if (await p.evaluate(() => App.tab) !== 'roadmap' || !(await p.$('[data-menu-grid]'))) errs.push('no way back from ' + k);
   }
   // back closes what is on top first, and only then leaves the lab
-  await p.click('[data-menu=logic]'); await p.waitForTimeout(150);
-  await p.click('[data-help]'); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(250);
+  await p.click('[data-menu=logic]'); await p.waitForTimeout(160);
+  await p.click('[data-help]'); await p.waitForTimeout(160); await p.goBack(); await p.waitForTimeout(250);
   if (await p.evaluate(() => App.tab) !== 'logic' || await p.$('.modal-bg')) errs.push('back should only close help');
-  await p.click('[data-full]'); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(250);
+  await p.click('[data-full]'); await p.waitForTimeout(160); await p.goBack(); await p.waitForTimeout(250);
   if (await p.evaluate(() => App.tab) !== 'logic' || await p.$('.bench.full')) errs.push('back should only leave full screen');
   await p.goBack(); await p.waitForTimeout(250);
   if (await p.evaluate(() => App.tab) !== 'roadmap') errs.push('third back should reach the menu');
@@ -60,7 +60,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   await p.evaluate(() => { App.resetSave(); App.tab = 'roadmap'; }); await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(600);
   if ((await p.$eval('[data-profile]', e => e.getAttribute('data-profile'))) !== 'novice') errs.push('new player should be novice');
   await p.evaluate(() => { App.save.logic.L1 = { stars: 2, best: 6 }; App.persist(); App.won(2, 0); });
-  await p.waitForTimeout(1500);
+  await p.waitForTimeout(1600);
   const toast = await p.evaluate(() => document.body.innerText.includes('دستاورد جدید') || document.body.innerText.includes('New achievement'));
   if (!toast) errs.push('no achievement toast');
   await p.evaluate(() => { App.setTab('logic'); App.setTab('roadmap'); }); await p.waitForTimeout(300);

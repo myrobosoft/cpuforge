@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.88.0 — Assembly school / آموزش اسمبلی
+- **EN:** a new lab (🎓, first in the software group) that teaches assembly from zero on the game's Classic 8-bit CPU.
+  - Ten short lessons: registers, input, adding, copying, jumps, comparing, loops, memory, lists, functions.
+  - Each has an example you run one line at a time, watching registers, flags, memory and output, and an exercise checked on several inputs. You can step through your own program too.
+  - Three races at the end give more stars for shorter programs.
+  - Tests: `tests/asmschool.test.js`, `tests/ui/asmschool.js`.
+- **FA:** آزمایشگاه تازه (🎓، اولِ بخش نرم‌افزار) که اسمبلی را از صفر روی پردازندهٔ کلاسیک ۸ بیتیِ بازی یاد می‌دهد.
+  - ده درس کوتاه: رجیستر، ورودی، جمع و تفریق، کپی، پرش، مقایسه، حلقه، حافظه، فهرست، تابع.
+  - هر درس نمونه‌ای دارد که خط‌به‌خط اجرا می‌کنی و رجیسترها، پرچم‌ها، حافظه و خروجی را می‌بینی، و تمرینی که با چند ورودی بررسی می‌شود. برنامهٔ خودت را هم می‌توانی گام‌به‌گام ببینی.
+  - سه مسابقه در آخر، به برنامهٔ کوتاه‌تر ستارهٔ بیشتر می‌دهند.
+  - تست: `tests/asmschool.test.js` و `tests/ui/asmschool.js`.
+
 ### v2.87.2 — Code keys speak every language / کلیدها برای همهٔ زبان‌ها
 - **EN:** the phone key bar now suggests the right words in CHIP-8, the core cluster, the VM8 console, graphics, CPU games, contests (assembly and Mini) and challenges. Before, these showed a general list that did not match. In the CPU editors it offers the instructions of your own CPU design.
 - **FA:** نوار کلید گوشی حالا در CHIP-8، خوشهٔ هسته‌ها، کنسول VM8، گرافیک، بازی‌های CPU، مسابقه (اسمبلی و Mini) و چالش‌ها کلمه‌های درست را پیشنهاد می‌دهد. پیش‌تر فهرستی کلی نشان می‌داد که با زبان آن بخش جور نبود. در ویرایشگرهای پردازنده، دستورهای پردازندهٔ خودت را می‌دهد.
