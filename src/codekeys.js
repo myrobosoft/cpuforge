@@ -11,8 +11,20 @@
     py: { keys: [':', '(', ')', '=', '.', ',', '<', '>', '!', '+', '-', '*', '/', '_', '[', ']', '#', '"'], words: 'def if elif else while for in range return True False and or not from import machine Pin PWM time sleep_ms value duty', snips: ['while True:\n    |', 'if |:\n    ', 'for i in range(|):\n    ', 'def |():\n    '] },
     st: { keys: [':=', ';', '(', ')', ':', '<', '>', '=', '+', '-', '*', '/', ',', '.', '#'], words: 'IF THEN ELSE ELSIF END_IF AND OR NOT XOR TRUE FALSE VAR END_VAR TON TOF CTU CASE OF END_CASE', snips: ['IF | THEN\n  \nEND_IF;'] },
     il: { keys: ['=', '&', '|', '!', '(', ')', '^', ','], words: 'I0 I1 I2 Q0 Q1 Q2 M0 M1 T0 T1 C0 SET RST TON CTU RESET' },
-    circuit: { keys: ['=', '(', ')', ',', '.', '_'], words: 'AND OR NOT XOR NAND NOR XNOR' }
+    circuit: { keys: ['=', '(', ')', ',', '.', '_'], words: 'AND OR NOT XOR NAND NOR XNOR' },
+    chip8: { keys: [',', ':', ';', '[', ']'], words: 'LD ADD SUB JP SE SNE DRW CALL RET CLS SKP SKNP RND AND OR XOR SHL SHR SUBN DB I DT ST V0 V1 V2 V3 V4 V5 VF' },
+    cluster: { keys: [',', ':', ';', '-'], words: 'mov add sub jmp jez jnz jgz jlz neg swp nop x y in out n e s w' },
+    vm8: { keys: [',', ':', ';', '-'], words: 'ldi addi mov add sub and jmp jnz jz jneg plot cls frame in beep time hlt r0 r1 r2 r3 r4 r5 r6 r7' },
+    mini: { keys: ['{', '}', '(', ')', ';', '=', '<', '>', '!', '&', '|', '^', '+', '-', '*', '[', ']'], words: 'if else while in out let mem', snips: ['while (|) {\n  \n}', 'if (|) {\n  \n}'] },
+    bench: { keys: ['=', '?', '#'], words: 'expect' }
   };
+  // editors whose language is fixed by the lab (the CPU ones also get the current design's own instructions)
+  var ATTR = { 'data-c8-code': 'chip8', 'data-cl-src': 'cluster', 'data-cn-gcode': 'vm8', 'data-cn-game': 'vm8', 'data-code': 'circuit', 'data-bn-script': 'bench',
+    'data-gf-code': 'asm', 'data-ar-code': 'asm', 'data-ac-code': 'asm', 'data-ch-code': 'asm', 'data-ct-code': 'asm', 'data-cn-interp': 'asm' };
+  function kindFor(attrs, lang) {
+    for (var k in ATTR) if (attrs.indexOf(k) >= 0) return lang === 'mini' && (k === 'data-ct-code' || k === 'data-cn-interp') ? 'mini' : ATTR[k];
+    return null;
+  }
   var WORD = /[A-Za-z_][A-Za-z0-9_]*/g;
 
   // which language is in this editor? an explicit data-kind wins; otherwise look at the text
@@ -32,7 +44,7 @@
   function suggest(text, pos, kind, extra, max) {
     var pre = prefixAt(text, pos), low = pre.toLowerCase(), seen = {}, out = [];
     var typed = (text.slice(0, pos - pre.length) + ' ' + text.slice(pos)).replace(/(\/\/|;|#|@)[^\n]*/g, ' ').match(WORD) || [];
-    var lang = (extra && extra.length ? extra : KINDS[kind].words.split(' '));
+    var lang = (extra && extra.length ? extra.concat(kind === 'asm' ? ['R0', 'R1', 'R2', 'R3'] : []) : KINDS[kind].words.split(' '));
     (pre ? typed.concat(lang) : lang).forEach(function (w) {
       var k = w.toLowerCase();
       if (seen[k] || w.length < 2 && pre || k === low || k.indexOf(low) !== 0) return;
@@ -47,7 +59,7 @@
     if (/\{$/.test(code) || kind === 'py' && /:$/.test(code) || kind === 'st' && /\b(THEN|ELSE|OF|DO)$/i.test(code)) ind += step;
     return ind;
   }
-  var api = { KINDS: KINDS, COMMON: COMMON, detect: detect, prefixAt: prefixAt, suggest: suggest, indentAfter: indentAfter };
+  var api = { KINDS: KINDS, COMMON: COMMON, ATTR: ATTR, kindFor: kindFor, detect: detect, prefixAt: prefixAt, suggest: suggest, indentAfter: indentAfter };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.CodeKeys = api;
 
@@ -55,6 +67,18 @@
   var doc = root.document, bar = null, ed = null, closed = null, hideT = 0;
   function isCode(el) { return !!el && el.tagName === 'TEXTAREA' && !el.readOnly && (el.classList.contains('asmbox') && !el.hasAttribute('data-ce-statement') && !el.hasAttribute('data-ce-in') && !el.hasAttribute('data-pk-text') || el.hasAttribute('data-code') || el.hasAttribute('data-pz-code') || !!el.closest('.edcol')); }
   function touch() { return root.matchMedia && root.matchMedia('(pointer: coarse)').matches; }
+  // fill in data-kind / data-words for editors that don't set them themselves
+  function describe(el) {
+    if (el.hasAttribute('data-kind') && !el.hasAttribute('data-ck-auto')) return;
+    var A = root.App, save = A && A.save || {};
+    var lang = el.hasAttribute('data-ct-code') ? (doc.querySelector('[data-ct-lang]') || {}).value : el.hasAttribute('data-cn-interp') ? save.con && save.con.lang : null;
+    var kind = kindFor(Array.prototype.map.call(el.attributes, function (a) { return a.name; }), lang);
+    if (!kind) return;
+    el.setAttribute('data-kind', kind); el.setAttribute('data-ck-auto', '1'); el.removeAttribute('data-words');
+    if (kind === 'asm' && root.CPU) {
+      try { var cfg = root.CPU.normalize(save.cfg || root.CPU.PRESETS.classic8), isa = root.CPU.buildISA(cfg); if (isa.ok) el.setAttribute('data-words', isa.list.map(function (o) { return o.m; }).join(' ')); } catch (e) { /* keep the general words */ }
+    }
+  }
   function kindOf() { return detect(ed.value, ed.getAttribute('data-kind')); }
   function insert(s) {   // execCommand keeps the phone's own undo history; setRangeText is the fallback
     ed.focus();
@@ -97,8 +121,8 @@
   function show(el) {
     clearTimeout(hideT);
     if (!touch() || closed === el) return;
-    if (bar && ed === el) return;
-    hide(); ed = el;
+    if (bar && ed === el) { describe(el); words(); return; }
+    hide(); ed = el; describe(el);
     var fa = root.App && root.App.lang === 'fa', kind = kindOf();
     bar = doc.createElement('div'); bar.className = 'codekeys'; bar.setAttribute('dir', 'ltr'); bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', fa ? 'کلیدهای کمکی کدنویسی' : 'Code keys');
@@ -132,6 +156,7 @@
   });
   doc.addEventListener('click', function (e) { if (e.target === closed) { closed = null; show(e.target); } else if (bar && !doc.contains(ed)) hide(); });
   doc.addEventListener('input', function (e) { if (e.target === ed) words(); });
+  doc.addEventListener('change', function (e) { if (bar && e.target !== ed) hide(); });
   doc.addEventListener('selectionchange', function () { if (ed && doc.activeElement === ed) words(); });
   // Enter keeps the indentation (one step deeper after "{", a Python ":" or an ST "THEN")
   doc.addEventListener('beforeinput', function (e) {

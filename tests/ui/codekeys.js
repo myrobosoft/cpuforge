@@ -28,6 +28,14 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   for (const k of ['=', '&', '|', '!']) must(await p.locator('[data-ck="' + k + '"]').count() === 1, 'PLC rung key ' + k);
   must(await p.locator('[data-ck-word="SET"]').count() === 1, 'PLC words');
   await p.evaluate(() => App.setTab('bughunt')); await p.locator('[data-bg-code]').tap(); must(await p.locator('[data-ck="&"]').count() === 1, 'bar in Find the fault');
+  for (const [tab, sel, want, never] of [['chip8', '[data-c8-code]', 'DRW', 'LOAD'], ['cluster', '[data-cl-src]', 'jez', 'LOAD'], ['console', '[data-cn-interp]', 'LDI', 'LOAD'], ['gfx', '[data-gf-code]', 'LDI', 'LOAD'], ['arcade', '[data-ar-code]', 'LDI', 'ldi'], ['contest', '[data-ct-code]', 'LDI', 'LOAD']]) {
+    await p.evaluate(t => App.setTab(t), tab); await p.waitForTimeout(150); await p.locator(sel).first().tap(); await p.waitForTimeout(100);
+    const words = await p.$$eval('[data-ck-word]', els => els.map(e => e.textContent));
+    must(words.includes(want) && !words.includes(never), tab + ' words: ' + words.join(' '));
+    await p.locator(sel).first().evaluate(el => el.blur()); await p.waitForTimeout(220);
+  }
+  await p.evaluate(() => App.setTab('contest')); await p.selectOption('[data-ct-lang]', 'mini'); await p.locator('[data-ct-code]').tap();
+  must(await p.locator('[data-ck-word="while"]').count() === 1, 'contest in Mini offers Mini words');
   await p.evaluate(() => App.setTab('mach')); const ta = p.locator('[data-mc-code]'); await ta.tap();
   await ta.fill(''); await ta.pressSequentially('loop:\nrj');
   await p.tap('[data-ck-word="rjmp"]'); await ta.pressSequentially('loop');

@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.87.2 — Code keys speak every language / کلیدها برای همهٔ زبان‌ها
+
+- **EN:** the phone key bar now suggests the right words in CHIP-8, the core cluster, the VM8 console, graphics, CPU games, contests (assembly and Mini) and challenges. Before, these showed a general list that did not match. In the CPU editors it offers the instructions of your own CPU design.
+- **FA:** نوار کلید گوشی حالا در CHIP-8، خوشهٔ هسته‌ها، کنسول VM8، گرافیک، بازی‌های CPU، مسابقه (اسمبلی و Mini) و چالش‌ها کلمه‌های درست را پیشنهاد می‌دهد. پیش‌تر فهرستی کلی نشان می‌داد که با زبان آن بخش جور نبود. در ویرایشگرهای پردازنده، دستورهای پردازندهٔ خودت را می‌دهد.
+
 ## v2.87.1 — PLC code keys / کلیدهای PLC
 
 - **EN:** the phone key bar now has the right keys for PLC rungs (`= & | ! ( ) ^`) and offers `I0`, `Q0`, `SET`, `TON`. It used to show instruction-list words that the game does not use.

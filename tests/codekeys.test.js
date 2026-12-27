@@ -10,6 +10,21 @@ test('the language is taken from data-kind, else read off the program', () => {
   assert.strictEqual(K.detect('Q0 = (I0 | Q0) & !I1'), 'il');
   for (const k of ['=', '&', '|', '!']) assert.ok(K.KINDS.il.keys.includes(k), 'ladder rungs need ' + k);
 });
+test('every code editor in the game gets the words of its own language', () => {
+  assert.strictEqual(K.kindFor(['class', 'data-c8-code']), 'chip8');
+  assert.strictEqual(K.kindFor(['data-cl-src']), 'cluster');
+  assert.strictEqual(K.kindFor(['data-cn-game']), 'vm8');
+  assert.strictEqual(K.kindFor(['data-ct-code'], 'mini'), 'mini');
+  assert.strictEqual(K.kindFor(['data-ct-code'], 'asm'), 'asm');
+  assert.strictEqual(K.kindFor(['data-unknown']), null);
+  for (const k of Object.values(K.ATTR)) assert.ok(K.KINDS[k], k);
+  // the word lists only name instructions the assemblers really accept
+  const C8 = require('../src/chip8.js'), V = require('../src/vm8.js');
+  for (const m of K.KINDS.chip8.words.split(' ').filter(w => !/^(V.|I|DT|ST)$/.test(w)))
+    assert.ok(!C8.assemble(m + ' V0, V1').errors.some(e => /unknown instruction/i.test(e.en || e.msg || e)), 'chip8 ' + m);
+  for (const m of K.KINDS.vm8.words.split(' ').filter(w => !/^r\d$/.test(w)))
+    assert.ok(!V.assemble(m + ' r0, r1').errors.some(e => /unknown instruction/i.test(e.en || e.msg || e)), 'vm8 ' + m);
+});
 test('suggestions complete the word at the cursor and include the program own names', () => {
   const t = 'loop:\n  rj';
   assert.strictEqual(K.prefixAt(t, t.length), 'rj');
