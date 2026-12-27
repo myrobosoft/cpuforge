@@ -65,6 +65,7 @@
 
   // ---- G5: profile card, titles, achievements ----
   App.checkAch = function () {
+    if (App.story) App.story.check();
     if (!window.Profile) return;
     var S = App.save, first = !S.ach;
     if (first) S.ach = {};
@@ -276,6 +277,9 @@
     el.appendChild(h('div', { class: 'panel continue' }, h('p', { class: 'tagline', text: t('tagline') }),
       h('div', { class: 'row wrap' }, h('button', { class: 'primary big', 'data-continue': nx.tab + ':' + (nx.id || ''), text: '▶ ' + t(nx.first ? 'rm_start' : 'rm_continue') + ' — ' + nx.title, onclick: function () { goNext(nx); } }),
         nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
+    var sp = App.story.progress();
+    el.appendChild(h('button', { class: 'panel storycard', 'data-story-card': String(sp.built), onclick: function () { App.sfx('click'); setTab('story'); } },
+      h('span', { class: 'micon', 'aria-hidden': 'true', text: '🖥' }), h('b', { text: t('st_title') }), h('span', { class: 'mstars', text: t('st_parts', sp.built, sp.parts.length) })));
     el.appendChild(menuGrid());
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);
@@ -421,7 +425,7 @@
       // one level only: the main menu, then a lab. Inside a lab the header offers the way back and says where you are.
       App.tab === 'roadmap' ? null : h('div', { class: 'here' },
         h('button', { class: 'menubtn', 'data-world': 'roadmap', 'aria-label': t('menu'), onclick: function () { App.sfx('click'); toMenu(); } }, '☰', h('span', { class: 'mword', text: ' ' + t('menu') })),
-        h('h1', { class: 'labname', 'data-labname': App.tab, text: (LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
+        h('h1', { class: 'labname', 'data-labname': App.tab, text: (App.tab === 'story' ? '🖥' : LAB_ICON[App.tab] || '') + ' ' + t('tab_' + App.tab) })),
       h('div', { class: 'top-tools' },
         // the language stays in the header on the first screen (a new player must find it); in a lab it is in ⚙
         App.tab === 'roadmap' ? langButton() : null,
@@ -444,6 +448,7 @@
     if (App.tab === 'roadmap') roadmap(main);
     else if (App.tab === 'logic') App.logicLab.mount(main);
     else if (App.tab === 'quick') App.quickLab.mount(main);
+    else if (App.tab === 'story') App.story.mount(main);
     else if (App.tab === 'chal') App.chalLab.mount(main);
     else if (App.tab === 'contest') App.contestLab.mount(main);
     else if (App.tab === 'arcade') App.arcadeLab.mount(main);
@@ -479,8 +484,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');
-    App.tab = ['roadmap', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
-    var q = /[?&]tab=(roadmap|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
+    App.tab = ['roadmap', 'story', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
+    var q = /[?&]tab=(roadmap|story|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
     if (q) App.tab = q[1];
     // a shared circuit link: "...#c=CODE" (works at start-up and when pasted into an already open tab)
     function openShare() {

@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.86.0 — Build your own computer / کامپیوتر خودت را بساز
+- **EN:** a story path on the main menu that ties the missions together.
+  - Seven chapters: gate chips, adder, selector and checker, memory and clock, ALU and RAM, processor, screen and a game. They hold every required logic and CPU mission, in the normal order.
+  - A computer board gains a part when a chapter is finished. One button opens the next mission.
+  - Progress you already have counts.
+  - Tests: `tests/story.test.js`, `tests/ui/story.js`.
+- **FA:** مسیر داستانی در منوی اصلی که مأموریت‌ها را به هم وصل می‌کند.
+  - هفت فصل: تراشه‌های گیت، جمع‌کننده، انتخاب‌گر و مقایسه‌گر، حافظه و ساعت، ALU و RAM، پردازنده، نمایشگر و بازی. همهٔ مأموریت‌های اصلی منطق و پردازنده را به همان ترتیب همیشگی دارند.
+  - با تمام‌شدن هر فصل قطعه‌ای روی برد کامپیوتر می‌نشیند. یک دکمه مأموریت بعدی را باز می‌کند.
+  - پیشرفتی که از قبل داری حساب می‌شود.
+  - تست: `tests/story.test.js` و `tests/ui/story.js`.
+
 ### v2.85.0 — Code keys for phones / کلیدهای کدنویسی روی گوشی
 - **EN:** writing code on a touch screen is easier.
   - A bar appears above the keyboard in every code editor: brackets and symbols for that language, cursor left and right, undo, indent, new line, and ✕ to hide it.

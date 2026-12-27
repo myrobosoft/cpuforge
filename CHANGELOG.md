@@ -2,6 +2,19 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.86.0 — Build your own computer / کامپیوتر خودت را بساز
+
+- **EN:** a story path on the main menu that ties the missions together.
+  - Seven chapters: gate chips, adder, selector and checker, memory and clock, ALU and RAM, processor, screen and a game. They hold every required logic and CPU mission, in the normal order.
+  - A computer board gains a part when a chapter is finished. One button opens the next mission.
+  - Progress you already have counts.
+  - Tests: `tests/story.test.js`, `tests/ui/story.js`.
+- **FA:** مسیر داستانی در منوی اصلی که مأموریت‌ها را به هم وصل می‌کند.
+  - هفت فصل: تراشه‌های گیت، جمع‌کننده، انتخاب‌گر و مقایسه‌گر، حافظه و ساعت، ALU و RAM، پردازنده، نمایشگر و بازی. همهٔ مأموریت‌های اصلی منطق و پردازنده را به همان ترتیب همیشگی دارند.
+  - با تمام‌شدن هر فصل قطعه‌ای روی برد کامپیوتر می‌نشیند. یک دکمه مأموریت بعدی را باز می‌کند.
+  - پیشرفتی که از قبل داری حساب می‌شود.
+  - تست: `tests/story.test.js` و `tests/ui/story.js`.
+
 ## v2.85.0 — Code keys for phones / کلیدهای کدنویسی روی گوشی
 
 - **EN:** writing code on a touch screen is easier.
