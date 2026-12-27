@@ -10,7 +10,7 @@
     c: { keys: ['{', '}', '(', ')', ';', '=', '<', '>', '!', '&', '|', '+', '-', '*', '/', ',', '[', ']', '"'], words: 'void int setup loop if else while for return digitalRead digitalWrite analogWrite pinMode delay HIGH LOW INPUT OUTPUT', snips: ['if (|) {\n  \n}', 'while (|) {\n  \n}', 'for (int i = 0; i < |; i++) {\n  \n}', 'void loop() {\n  |\n}'] },
     py: { keys: [':', '(', ')', '=', '.', ',', '<', '>', '!', '+', '-', '*', '/', '_', '[', ']', '#', '"'], words: 'def if elif else while for in range return True False and or not from import machine Pin PWM time sleep_ms value duty', snips: ['while True:\n    |', 'if |:\n    ', 'for i in range(|):\n    ', 'def |():\n    '] },
     st: { keys: [':=', ';', '(', ')', ':', '<', '>', '=', '+', '-', '*', '/', ',', '.', '#'], words: 'IF THEN ELSE ELSIF END_IF AND OR NOT XOR TRUE FALSE VAR END_VAR TON TOF CTU CASE OF END_CASE', snips: ['IF | THEN\n  \nEND_IF;'] },
-    il: { keys: [':', ';', '(', ')', ',', '.', '#', '%'], words: 'LD LDN ST STN AND ANDN OR ORN XOR NOT S R TON TOF CTU JMP RET' },
+    il: { keys: ['=', '&', '|', '!', '(', ')', '^', ','], words: 'I0 I1 I2 Q0 Q1 Q2 M0 M1 T0 T1 C0 SET RST TON CTU RESET' },
     circuit: { keys: ['=', '(', ')', ',', '.', '_'], words: 'AND OR NOT XOR NAND NOR XNOR' }
   };
   var WORD = /[A-Za-z_][A-Za-z0-9_]*/g;
@@ -19,6 +19,7 @@
   function detect(text, kind) {
     if (kind && KINDS[kind]) return kind;
     if (/:=|\bEND_IF\b/.test(text)) return 'st';
+    if (/^\s*(SET |RST |TON |CTU )?[QMTC]\d[^\n]*=/m.test(text)) return 'il';
     if (/^\s*(def |while True:|from \w+ import|import \w)/m.test(text)) return 'py';
     if (/\bvoid\s+\w+\s*\(|[{}]|\bint\s+\w+\s*[=;]/.test(text)) return 'c';
     if (/\b(PINB|PORTB|ldi|rjmp)\b/i.test(text)) return 'avr';

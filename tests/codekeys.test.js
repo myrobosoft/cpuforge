@@ -7,6 +7,8 @@ test('the language is taken from data-kind, else read off the program', () => {
   assert.strictEqual(K.detect('Q0 := I0 AND I1;'), 'st');
   assert.strictEqual(K.detect('in r16, PINB'), 'avr');
   assert.strictEqual(K.detect('LOAD R0, 1'), 'asm');
+  assert.strictEqual(K.detect('Q0 = (I0 | Q0) & !I1'), 'il');
+  for (const k of ['=', '&', '|', '!']) assert.ok(K.KINDS.il.keys.includes(k), 'ladder rungs need ' + k);
 });
 test('suggestions complete the word at the cursor and include the program own names', () => {
   const t = 'loop:\n  rj';

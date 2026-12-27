@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.87.1 — PLC code keys / کلیدهای PLC
+
+- **EN:** the phone key bar now has the right keys for PLC rungs (`= & | ! ( ) ^`) and offers `I0`, `Q0`, `SET`, `TON`. It used to show instruction-list words that the game does not use.
+- **FA:** نوار کلید گوشی در برنامه‌های PLC حالا کلیدهای درست دارد (`= & | ! ( ) ^`) و `I0`، `Q0`، `SET` و `TON` را پیشنهاد می‌دهد. پیش‌تر کلمه‌هایی نشان می‌داد که بازی استفاده نمی‌کند.
+
 ## v2.87.0 — Find the fault / خرابی را پیدا کن
 
 - **EN:** a new lab (🐞, software group) with 11 broken programs: PLC ladder logic, AVR and ARM assembly, and the robot.

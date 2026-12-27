@@ -24,6 +24,10 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     await ta.evaluate(el => el.blur()); await p.waitForTimeout(250);
     must(await p.locator('.codekeys').count() === 0, tab + ': bar leaves with the editor');
   }
+  await p.evaluate(() => App.setTab('plc')); await p.locator('[data-pl-code]').tap();
+  for (const k of ['=', '&', '|', '!']) must(await p.locator('[data-ck="' + k + '"]').count() === 1, 'PLC rung key ' + k);
+  must(await p.locator('[data-ck-word="SET"]').count() === 1, 'PLC words');
+  await p.evaluate(() => App.setTab('bughunt')); await p.locator('[data-bg-code]').tap(); must(await p.locator('[data-ck="&"]').count() === 1, 'bar in Find the fault');
   await p.evaluate(() => App.setTab('mach')); const ta = p.locator('[data-mc-code]'); await ta.tap();
   await ta.fill(''); await ta.pressSequentially('loop:\nrj');
   await p.tap('[data-ck-word="rjmp"]'); await ta.pressSequentially('loop');
