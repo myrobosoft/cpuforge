@@ -609,6 +609,7 @@ html.has-codekeys body { padding-bottom: calc(var(--ck-h, 96px) + 40vh); }
 .as-regs small { display: block; opacity: .7; font-family: var(--mono); } .as-regs b { font-family: var(--mono); }
 .as-regs .flag.on { border-color: #f0c060; background: #f0c06022; }
 .as-work h4 { margin: 14px 0 6px; }
+.asmfirst { display: block; margin: 6px auto; min-height: 36px; border-color: var(--accent); }
 /* @no-light */
 .st-wrap { direction: ltr; } .st-board { width: 100%; height: auto; display: block; margin-bottom: 8px; }
 .st-board .pcb { fill: #0d2a1f; stroke: #2f6b4f; stroke-width: 2; } .st-board .trace { stroke: #3d7a5c; stroke-width: 2.5; fill: none; }

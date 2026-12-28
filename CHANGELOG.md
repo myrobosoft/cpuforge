@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.88.1 — A way in for newcomers / راهی برای تازه‌واردها
+
+- **EN:** labs that need assembly (CPU design, challenges, contests, Find the fault, CPU games, graphics, console) now show a link "New to assembly? Start here". It goes away after three lessons of the Assembly school.
+- **FA:** بخش‌هایی که اسمبلی می‌خواهند (طراحی پردازنده، چالش‌ها، مسابقه، خرابی‌یابی، بازی‌های CPU، گرافیک، کنسول) حالا لینک «اسمبلی بلد نیستی؟ از اینجا شروع کن» دارند. بعد از سه درسِ آموزش اسمبلی برداشته می‌شود.
+
 ## v2.88.0 — Assembly school / آموزش اسمبلی
 
 - **EN:** a new lab (🎓, first in the software group) that teaches assembly from zero on the game's Classic 8-bit CPU.

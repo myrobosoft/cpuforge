@@ -9,6 +9,11 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     p.on('pageerror', e => errs.push(String(e)));
     await p.goto('file://' + ROOT + '/dist/index.html?lang=' + lang); await p.waitForSelector('[data-menu-grid]');
     await p.evaluate(() => { App.save.seen = true; App.save.tourSeen = new Proxy({}, { get: () => true }); App.persist(); App.setTab('roadmap'); });
+    await p.evaluate(() => App.setTab('contest')); await p.tap('[data-asm-first]');
+    must(await p.evaluate(() => App.tab === 'asmschool'), lang + ': the newcomer link opens the school');
+    await p.evaluate(() => App.setTab('plc')); must(await p.locator('[data-asm-first]').count() === 0, lang + ': not shown where assembly is not needed');
+    await p.evaluate(() => { App.save.asmschool.stars = { W1: 3, W2: 3, W3: 3 }; App.setTab('cpu'); }); must(await p.locator('[data-asm-first]').count() === 0, lang + ': gone after three lessons');
+    await p.evaluate(() => { App.save.asmschool.stars = {}; App.setTab('roadmap'); });
     await p.tap('[data-menu=asmschool]');
     must(await p.locator('[data-as]').count() === S.LESSONS.length, lang + ': all lessons listed');
     await p.click('[data-as-step=demo]'); must(await p.locator('[data-as-line="1"]').count() === 1, lang + ': first line marked');

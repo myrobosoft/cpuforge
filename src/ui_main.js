@@ -357,6 +357,7 @@
     el.innerHTML = '<svg viewBox="68 68 376 376" width="26" height="26" focusable="false"><rect x="136" y="136" width="240" height="240" rx="28" fill="#151b24" stroke="#4cc9f0" stroke-width="22"/><rect x="196" y="196" width="120" height="120" rx="14" fill="#4cc9f0"/><g stroke="#7ee787" stroke-width="22" stroke-linecap="round"><path d="M186 136V84M256 136V84M326 136V84M186 376v52M256 376v52M326 376v52M136 186H84M136 256H84M136 326H84M376 186h52M376 256h52M376 326h52"/></g></svg>';
     return el;
   }
+  var NEEDS_ASM = ['cpu', 'chal', 'contest', 'bughunt', 'arcade', 'gfx', 'console'];
   var LAB_ICON = { asmschool: '🎓', bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
     sound: { en: 'Sound', fa: 'صدا' },
@@ -365,7 +366,7 @@
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
     md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },
     md_plc: { en: 'Run factory machines', fa: 'ماشین‌های کارخانه را بران' }, md_robot: { en: 'Line follower, maze, sumo', fa: 'تعقیب خط، ماز، سومو' }, md_cluster: { en: 'Many small cores together', fa: 'چند هستهٔ کوچک با هم' },
-    md_bughunt: { en: 'Fix broken programs', fa: 'برنامهٔ خراب را درست کن' }, md_asmschool: { en: 'Learn assembly from zero', fa: 'اسمبلی از صفر' }, md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
+    md_bughunt: { en: 'Fix broken programs', fa: 'برنامهٔ خراب را درست کن' }, asm_first: { en: 'New to assembly? Start here', fa: 'اسمبلی بلد نیستی؟ از اینجا شروع کن' }, md_asmschool: { en: 'Learn assembly from zero', fa: 'اسمبلی از صفر' }, md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
   });
   function menuGrid() {
     var stars = function (k) {
@@ -446,7 +447,11 @@
             aboutBlock(),
             h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'en'; App.tab = 'roadmap'; render(); } } })))));
     var main = h('main');
-    root.appendChild(header); root.appendChild(main);
+    root.appendChild(header);
+    // labs that need assembly point newcomers to the school until they have solved a few lessons
+    if (NEEDS_ASM.indexOf(App.tab) >= 0 && Object.keys(App.save.asmschool && App.save.asmschool.stars || {}).length < 3)
+      root.appendChild(h('button', { class: 'ghost asmfirst', 'data-asm-first': '1', text: '🎓 ' + t('asm_first'), onclick: function () { App.sfx('click'); setTab('asmschool'); } }));
+    root.appendChild(main);
     if (App.tab === 'roadmap') roadmap(main);
     else if (App.tab === 'logic') App.logicLab.mount(main);
     else if (App.tab === 'quick') App.quickLab.mount(main);
