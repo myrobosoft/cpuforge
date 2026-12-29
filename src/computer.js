@@ -14,13 +14,13 @@
   function L2(en, fa) { return { en: en, fa: fa }; }
   var PARTS = {
     mem: [
-      { id: 'onchip', name: L2('On-chip RAM (built from your gates)', 'RAM روی تراشه (ساخته‌شده از گیت‌های خودت)'), ws: 0, refresh: 0, mw: 0, price: null },
+      { id: 'onchip', name: L2('On-chip RAM (your gates)', 'RAM روی تراشه (گیت‌های خودت)'), ws: 0, refresh: 0, mw: 0, price: null },
       { id: 'sram', name: L2('SRAM chip', 'تراشهٔ SRAM'), ws: 1, refresh: 0, mw: 6, price: 70 },
       { id: 'dram', name: L2('DRAM chip (cheap, slow, needs refresh)', 'تراشهٔ DRAM (ارزان، کند، نیازمند تازه‌سازی)'), ws: 3, refresh: 0.06, mw: 3, price: 30 }
     ],
     display: [
-      { id: 'ledbb', name: L2('LED matrix 16×16, driven by the CPU', 'ماتریس LED ۱۶×۱۶، رانده‌شده با CPU'), price: 25, mw: 10, drive: 256, maxHz: 60 },
-      { id: 'ledctl', name: L2('LED matrix 16×16 with a controller', 'ماتریس LED ۱۶×۱۶ با کنترلر'), price: 50, mw: 12, drive: 0, maxHz: 60 },
+      { id: 'ledbb', name: L2('LED 16×16, CPU-driven', 'LED ۱۶×۱۶، رانش با CPU'), price: 25, mw: 10, drive: 256, maxHz: 60 },
+      { id: 'ledctl', name: L2('LED 16×16 + controller', 'LED ۱۶×۱۶ با کنترلر'), price: 50, mw: 12, drive: 0, maxHz: 60 },
       { id: 'epaper', name: L2('e-paper 16×16 (slow, tiny power)', 'کاغذ الکترونیکی ۱۶×۱۶ (کند، توان ناچیز)'), price: 20, mw: 1, drive: 0, maxHz: 2 }
     ],
     speaker: [
@@ -33,7 +33,7 @@
       { id: 'usb', name: L2('USB 5 V (500 mW)', 'USB ۵ ولت (۵۰۰ میلی‌وات)'), price: 18, cap: 500 }
     ],
     soft: [
-      { id: 'own', name: L2('my own VM8 interpreter (My console)', 'مفسر VM8 خودم («کنسول من»)'), price: 0 },
+      { id: 'own', name: L2('my VM8 interpreter', 'مفسر VM8 خودم'), price: 0 },
       { id: 'licensed', name: L2('licensed reference firmware', 'میان‌افزار مرجع (مجوزی)'), price: 30 }
     ],
     clock: [25, 50, 75, 100]

@@ -2,6 +2,15 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.88.4 — Phone screen fixes / رفع اشکال‌های نمای گوشی
+
+- **EN:** every lab was checked at phone sizes for buttons that stick out or cannot be reached.
+  - The settings menu now scrolls: on a short screen export, import and reset progress were below the edge.
+  - "Compare" in the contest no longer sticks out, and long choices in the CPU and computer labs are no longer cut off.
+- **FA:** همهٔ بخش‌ها در اندازهٔ گوشی برای دکمه‌های بیرون‌زده یا دور از دسترس بررسی شدند.
+  - منوی تنظیمات حالا اسکرول می‌شود: در صفحهٔ کوتاه، خروجی، ورودی و پاک‌کردن پیشرفت زیر لبهٔ صفحه می‌ماندند.
+  - دکمهٔ «مقایسه» در مسابقه دیگر بیرون نمی‌زند و گزینه‌های بلند در بخش CPU و ساخت کامپیوتر بریده نمی‌شوند.
+
 ## v2.88.3 — Handheld console on phones / کنسول دستی در گوشی
 
 - **EN:** in "My console" the arrow keys and the red button no longer stick out of the handheld device or hide under the buttons below it.

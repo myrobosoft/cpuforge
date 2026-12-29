@@ -679,3 +679,13 @@ html[data-theme="light"] .led.pill.on { background: #7ee787; color: #04130a; box
 html[data-theme="light"] .led.g.on { background: #3fb950; box-shadow: 0 0 8px #3fb950; }
 html[data-theme="light"] .led.y.on { background: #f0b429; box-shadow: 0 0 8px #f0b429; }
 html[data-theme="light"] .led.r.on { background: #ff4d4d; box-shadow: 0 0 8px #ff4d4d; }
+
+/* phone fit: a friend's code box leaves room for its button; the long "control style" choice gets a whole row */
+[data-ct-cmp-in] { flex: 1 1 9em; min-width: 0; width: auto; }
+[data-ct-cmp] { flex: 0 0 auto; }
+/* the phone layout puts a mission brief in one row; this box is a form and keeps its lines */
+.brief:has([data-ct-cmp-in]) { display: block; }
+@media (max-width: 760px) { .form label:has(option[value=multi]) { grid-column: 1 / -1; } }
+/* the settings menu is taller than a phone: it scrolls, so export, import and reset stay reachable */
+.cfg-pop { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+.cfg-pop > * { flex-shrink: 0; }

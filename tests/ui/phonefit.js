@@ -28,6 +28,15 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     const out = await p.evaluate(() => { const h = document.querySelector('.handheld').getBoundingClientRect();
       return [...document.querySelectorAll('.handheld [data-cn-key]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < h.left || r.right > h.right || r.top < h.top || r.bottom > h.bottom; }).map(e => e.textContent); });
     must(out.length === 0, lang + ': handheld keys stay inside the device ' + out);
+    // the settings menu must be reachable to its last button on a short screen (upright and sideways)
+    for (const [vw, vh] of [[w, 640], [740, 360]]) {
+      await p.setViewportSize({ width: vw, height: vh }); await p.evaluate(() => App.setTab('logic')); await p.waitForTimeout(200);
+      await p.click('details.cfg > summary'); await p.waitForTimeout(100);
+      const last = p.locator('.cfg-pop button.danger'); await last.scrollIntoViewIfNeeded();
+      const hit = await last.evaluate(e => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && e.contains(t); });
+      must(hit, lang + ' ' + vw + 'x' + vh + ': the last settings button can be reached');
+      await p.click('details.cfg > summary');
+    }
     await ctx.close();
   }
   console.log(errs.length ? errs.join('\n') : 'phonefit ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);
