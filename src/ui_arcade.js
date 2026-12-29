@@ -104,7 +104,7 @@
   function info() {
     var g = S.game, box = S.info; box.innerHTML = '';
     if (!g.ok) {
-      box.appendChild(h('div', { class: 'msg bad', 'data-ar-err': '1', text: t('ar_err') + ': ' + g.errors.map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') }));
+      box.appendChild(App.errBox(g.errors, { title: t('ar_err'), editor: document.querySelector('[data-ar-code]'), attrs: { 'data-ar-err': '1' } }));
       return;
     }
     var fps = g.fps();
@@ -116,7 +116,7 @@
     if (fps && fps < 30) box.appendChild(h('div', { class: 'msg bad', text: t('ar_lag') }));
     if (g.warn === 'protocol') box.appendChild(h('div', { class: 'msg bad', text: t('ar_proto') }));
     if (g.warn === 'frame-limit') box.appendChild(h('div', { class: 'msg bad', text: t('ar_slow') }));
-    if (g.m.error) box.appendChild(h('div', { class: 'msg bad', text: t('ar_crash') + ': ' + (g.m.error.en || '') }));
+    if (g.m.error) box.appendChild(h('div', { class: 'msg bad', text: t('ar_crash') + ': ' + App.errText(g.m.error) }));
   }
 
   function regs() {
@@ -181,12 +181,12 @@
       var ta = h('textarea', { class: 'asmbox', 'aria-label': App.t('a11y_code'), 'data-ac-code': id, spellcheck: 'false', rows: 14 }); ta.value = c.code[id] != null ? c.code[id] : start;
       ta.addEventListener('input', function () { c.code[id] = ta.value; App.persist(); }); return ta;
     }
-    function errs(r) { return h('div', { class: 'msg bad', 'data-ac-err': '1', text: (r.errors || []).map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') }); }
+    function errs(r, ed) { return App.errBox(r.errors, { editor: ed, attrs: { 'data-ac-err': '1' } }); }
     // A1
     var d1 = det('A1', t('ac1_t'), t('ac1_b')), t1 = codeBox('A1', A.PROGRAM), r1 = h('div', { 'data-ac-res': 'A1' });
     d1.appendChild(t1); d1.appendChild(h('div', { class: 'row wrap' }, h('button', { class: 'primary', 'data-ac-check': 'A1', text: t('ac_check'), onclick: function () {
       var r = A.judgeSpeed(cfg(), t1.value); r1.innerHTML = '';
-      if (r.stage !== 'run') { r1.appendChild(errs(r)); return; }
+      if (r.stage !== 'run') { r1.appendChild(errs(r, t1)); return; }
       r1.appendChild(h('div', { class: 'msg ' + (r.same ? 'good' : 'bad'), 'data-ac-stars': r.stars.filter(Boolean).length, text: (r.same ? '✓ ' + t('ac_same') : '✗ ' + t('ac_diff')) }));
       if (r.same) r1.appendChild(h('div', { class: 'dim', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '  ' + t('ac_cyc') + ': ' + fnum(r.cycles) + ' (' + fnum(Math.round(r.ratio * 100)) + '% ' + t('ac_of') + ')' }));
       var n = r.stars.filter(Boolean).length; if (n > (c.done.A1 || 0)) { c.done.A1 = n; App.persist(); }
@@ -209,7 +209,7 @@
     var d3 = det('A3', t('ac3_t'), t('ac3_b')), t3 = codeBox('A3', A.BUGGY), r3 = h('div', { 'data-ac-res': 'A3' });
     d3.appendChild(t3); d3.appendChild(h('div', { class: 'row wrap' }, h('button', { class: 'primary', 'data-ac-check': 'A3', text: t('ac_check'), onclick: function () {
       var r = A.judgeFix(cfg(), t3.value); r3.innerHTML = '';
-      if (r.stage !== 'run') { r3.appendChild(errs(r)); return; }
+      if (r.stage !== 'run') { r3.appendChild(errs(r, t3)); return; }
       if (r.ok) { c.done.A3 = 1; App.persist(); r3.appendChild(h('div', { class: 'msg good flagbox', 'data-ac-fixed': '1', text: '✓ ' + t('ac_fixed') })); }
       else { if (r.inWall !== null) r3.appendChild(h('div', { class: 'msg bad', text: t('ac_inwall') + ' ' + fnum(r.inWall) })); if (!r.same) r3.appendChild(h('div', { class: 'msg bad', text: t('ac_diff') })); }
     } }), h('button', { class: 'ghost', text: t('ar_orig'), onclick: function () { t3.value = A.BUGGY; c.code.A3 = A.BUGGY; App.persist(); } })));

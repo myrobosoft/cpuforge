@@ -121,7 +121,7 @@
       if (!r.ok) { res.appendChild(h('div', { class: 'msg bad', text: t('ch_asmerr') })); return; }
       hist.unshift({ input: p.nums.join(','), out: r.out.join(','), cycles: r.cycles, err: r.reason === 'error' }); if (hist.length > 15) hist.pop();
       CS.tries[c.id] = (CS.tries[c.id] || 0) + 1;
-      if (r.reason === 'error') res.appendChild(h('div', { class: 'msg bad', text: t('ch_err') + ': ' + (r.error && r.error.en || '') }));
+      if (r.reason === 'error') res.appendChild(h('div', { class: 'msg bad', text: t('ch_err') + ': ' + (r.error ? App.errText(r.error) : '') }));
       res.appendChild(h('div', { class: 'row', style: 'gap:16px' },
         h('span', null, t('ch_out') + ': ', h('code', { text: '[' + r.out.join(', ') + ']' })), h('span', null, t('ch_cyc') + ': ', h('code', { 'data-cycles': r.cycles, text: String(r.cycles) }))));
       if (r.pass) res.appendChild(won(c, { tries: CS.tries[c.id] })); else if (r.reason !== 'error') res.appendChild(h('div', { class: 'dim', text: t('ch_no') }));
@@ -156,7 +156,7 @@
       res.innerHTML = '';
       var r = Ch.judgeDefend(c, ta.value);
       if (r.stage === 'asm') {
-        res.appendChild(h('div', { class: 'msg bad', text: t('ch_asmerr') + ': ' + r.errors.map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') })); return;
+        res.appendChild(App.errBox(r.errors, { title: t('ch_asmerr'), editor: ta })); return;
       }
       var tb = h('table', { class: 'tt', style: 'direction:ltr' });
       tb.appendChild(h('tr', null, h('th', { text: t('ch_in') }), h('th', { text: L('expected', 'انتظار') }), h('th', { text: t('ch_out') }), h('th', { text: t('ch_cyc') }), h('th', { text: '' })));

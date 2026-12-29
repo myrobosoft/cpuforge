@@ -257,8 +257,7 @@
       return;
     }
     if (CL.errors.length) {
-      CL.errors.slice(0, 8).forEach(function (e) { box.appendChild(h('div', { class: 'msg bad' }, h('b', { class: 'mono', text: (e.line ? 'L' + e.line + ': ' : '') }), App.msg(e))); });
-      if (CL.errors.length > 8) box.appendChild(h('div', { class: 'dim', text: '… +' + (CL.errors.length - 8) }));
+      box.appendChild(App.errBox(CL.errors, { editor: CL.el.ta, text: App.msg }));
     } else if (CL.asm) {
       box.appendChild(h('div', { class: 'msg good', text: '✓ ' + t('asm_ok') + ': ' + CL.asm.program.length + ' ' + t('asm_words') }));
     }

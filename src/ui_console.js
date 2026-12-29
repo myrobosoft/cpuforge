@@ -50,10 +50,10 @@
   function boot() {
     stop(); S.err = null; S.m = null; S.frames = 0; S.scr = new Uint8Array(256); S.shown = new Uint8Array(256); S.outIdx = 0; S.cpf = null; S.msg = ''; S.tone = 0; S.pend = 0;
     var c = CPU.normalize(cfg()), isa = CPU.buildISA(c), g = V.assemble(S.gta.value);
-    if (!g.ok) { S.err = 'VM8 game, ' + g.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | '); return false; }
-    var cs = cpuSource(); if (!cs.ok) { S.err = 'Mini, ' + cs.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | '); return false; }
+    if (!g.ok) { S.err = 'VM8 game, ' + g.errors.map(function (e) { return (e.line ? App.t('ed_line', e.line) + ': ' : '') + App.errText(e); }).join(' | '); return false; }
+    var cs = cpuSource(); if (!cs.ok) { S.err = 'Mini, ' + cs.errors.map(function (e) { return (e.line ? App.t('ed_line', e.line) + ': ' : '') + App.errText(e); }).join(' | '); return false; }
     var asm = CPU.assemble(cs.asm, c, isa);
-    if (!asm.ok) { S.err = 'CPU, ' + asm.errors.map(function (e) { return 'L' + e.line + ' ' + (e.en || e.code); }).join(' | '); return false; }
+    if (!asm.ok) { S.err = 'CPU, ' + asm.errors.map(function (e) { return (e.line ? App.t('ed_line', e.line) + ': ' : '') + App.errText(e); }).join(' | '); return false; }
     S.cfgc = c; S.m = new CPU.Machine(c, asm, { mem: V.image(g.rom), input: [0, 0, 0, 0] }); S.lastFrameCycles = 0; return true;
   }
   var AC = null;
@@ -97,7 +97,7 @@
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-cn-jerr': '1', text: t('cn_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + (e.en || e.code); }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t('cn_err'), editor: r.stage === 'asm' && cnLang() !== 'mini' ? S.ita : null, attrs: { 'data-cn-jerr': '1' } })); return box; }
     r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.verdict === 'AC' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + x.verdict + (x.at >= 0 ? ' (output #' + x.at + ')' : '') + (x.error ? ' ' + (x.error.en || '') : '') })); });
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-cn-stars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + (r.cpi ? '   ' + t('cn_cpi') + ': ' + r.cpi.toFixed(1) + ' / ' + t('cn_par') + ' ' + r.refCpi.toFixed(1) : '') }));
     if (r.bonus) box.appendChild(h('div', { class: 'msg ' + (r.bonus.ok ? 'ok' : 'bad'), 'data-cn-bonus': r.bonus.ok ? 1 : 0, text: '🎵 ' + t('cn_bonus') + ': ' + (r.bonus.ok ? '✓ ' + t('cn_bonus_ok') : '✗ ' + (r.bonus.verdict !== 'AC' ? r.bonus.verdict + ' — ' : '') + t('cn_bonus_no')) }));
@@ -121,13 +121,13 @@
     var total = V.GAMES.reduce(function (n, x) { return n + (a.gstars[x.id] || 0); }, 0);
     var bPrev = h('button', { 'data-cn-gprev': '1', text: t('cn_prev'), onclick: function () {
       gstop(); var as = V.assemble(ta.value); jbox.innerHTML = '';
-      if (!as.ok) { jbox.appendChild(h('div', { class: 'msg bad', 'data-cn-gerr': '1', text: t('cn_err') + ': ' + as.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') })); return; }
+      if (!as.ok) { jbox.appendChild(App.errBox(as.errors, { title: t('cn_err'), editor: ta, attrs: { 'data-cn-gerr': '1' } })); return; }
       var r = V.gameScreens(as.rom, g.keys[0], g.frames), i = 0; info.textContent = r.frames.length + ' / ' + g.frames + ' ' + t('cn_frames') + (r.frames.length < g.frames ? ' — ' + t('cn_stopped') : ''); info.setAttribute('data-cn-gframes', r.frames.length);
       if (!r.frames.length) { drawFrame(null); return; } if (soundOn()) audioReady(); G.timer = setInterval(function () { if (!cv.isConnected) { gstop(); return; } var k = i % r.frames.length; drawFrame(r.frames[k]); playTone(r.tones[k]); info.setAttribute('data-cn-gtone', r.tones[k] || 0); i++; }, 110); } });
     var bSend = h('button', { 'data-cn-gsend': '1', text: t('cn_send'), onclick: function () { S.gta.value = ta.value; a.game = ta.value; S.m = null; App.persist(); window.scrollTo(0, 0); } });
     var bJ = h('button', { class: 'primary', 'data-cn-gjudge': '1', text: t('cn_gjudge'), onclick: function () {
       gstop(); var r = V.judgeGame(g, ta.value); jbox.innerHTML = '';
-      if (r.stage !== 'run') { jbox.appendChild(h('div', { class: 'msg bad', 'data-cn-gerr': '1', text: t('cn_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') })); return; }
+      if (r.stage !== 'run') { jbox.appendChild(App.errBox(r.errors, { title: t('cn_err'), editor: ta, attrs: { 'data-cn-gerr': '1' } })); return; }
       r.tests.forEach(function (x) { jbox.appendChild(h('div', { class: x.verdict === 'AC' ? 'good-t' : 'bad-t', style: 'direction:ltr;text-align:left', text: '#' + x.n + (x.hidden ? ' (hidden)' : '') + ' ' + x.verdict + (x.verdict === 'AC' ? '' : ' — frame ' + x.frame) })); });
       var n = r.stars.filter(Boolean).length, o0 = a.gstars[g.id] || 0; if (n > o0) { a.gstars[g.id] = n; App.persist(); } App.won(n, o0);
       jbox.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-cn-gstars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + r.size + ' B / ' + r.par + ' B' }));

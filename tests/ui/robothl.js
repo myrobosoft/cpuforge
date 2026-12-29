@@ -18,14 +18,14 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.click('[data-rb-ex2]'); must(/PINB/.test(await p.inputValue('[data-rb-code]')), 'register-style example'); await p.click('[data-rb-judge]'); must(await stars() === '111', 'register-style C example earns 3 stars');
   // an error names the line
   await p.fill('[data-rb-code]', 'void main() {\n  y = 2;\n}\n'); await p.click('[data-rb-asm]');
-  const err = await p.locator('[data-rb-err]').innerText(); must(/L2/.test(err) && /not declared/.test(err), 'error with a line: ' + err);
-  await p.click('[data-rb-judge]'); must(/L2/.test(await p.locator('[data-rb-jerr]').innerText()), 'judge shows the line too');
+  const err = await p.locator('[data-rb-err]').innerText(); must(/Line 2|خط 2/.test(err) && /not declared/.test(err), 'error with a line: ' + err);
+  await p.click('[data-rb-judge]'); must(/Line 2|خط 2/.test(await p.locator('[data-rb-jerr]').innerText()), 'judge shows the line too');
   // Python on the ARM: own source, same stars slot
   await p.selectOption('[data-rb-lang]', 'py'); await p.waitForSelector('[data-rb-ex]');
   must(/while True/.test(await p.inputValue('[data-rb-code]')) && /machine import Pin/.test(await p.inputValue('[data-rb-code]')), 'MicroPython skeleton (each language keeps its own text)');
   await p.selectOption('[data-rb-arch]', 'arm'); await p.waitForSelector('[data-rb-ex]'); must(await p.inputValue('[data-rb-lang]') === 'py', 'language survives a chip change');
   await p.click('[data-rb-ex]'); must(/Pin\(/.test(await p.inputValue('[data-rb-code]')), 'MicroPython example'); await p.click('[data-rb-judge]'); must(await stars() === '111', 'Python reference earns 3 stars on the ARM');
-  await p.fill('[data-rb-code]', 'a = 1 / 2\n'); await p.click('[data-rb-asm]'); must(/L1/.test(await p.locator('[data-rb-err]').innerText()), 'Python error names the line');
+  await p.fill('[data-rb-code]', 'a = 1 / 2\n'); await p.click('[data-rb-asm]'); must(/Line 1|خط 1/.test(await p.locator('[data-rb-err]').innerText()), 'Python error names the line');
   // back to C: the broken text is still there; back to assembly: the assembly text is untouched
   await p.selectOption('[data-rb-lang]', 'c'); await p.waitForSelector('[data-rb-code]'); must(await p.inputValue('[data-rb-code]') === 'void main() {\n  y = 2;\n}\n' || /void (main|loop)/.test(await p.inputValue('[data-rb-code]')), 'C text kept per language');
   await p.selectOption('[data-rb-lang]', 'asm'); await p.waitForSelector('[data-rb-code]'); must(/loop|swi/.test(await p.inputValue('[data-rb-code]')), 'assembly skeleton, not C');

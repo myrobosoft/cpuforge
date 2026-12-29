@@ -128,8 +128,8 @@
   function stateView() {
     var m = S.m, box = h('div');
     if (S.cres) box.appendChild(genView());
-    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-mc-err': '1', text: t(errKey()) + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
-    if (m && m.error) box.appendChild(h('div', { class: 'msg bad', 'data-mc-crash': '1', text: m.error }));
+    if (S.err) box.appendChild(App.errBox(S.err, { title: t(errKey()), editor: S.ta, attrs: { 'data-mc-err': '1' } }));
+    if (m && m.error) box.appendChild(h('div', { class: 'msg bad', 'data-mc-crash': '1', text: App.errText(m.error) }));
     box.appendChild(chipView());
     box.appendChild(h('h4', { text: t('mc_regs') })); box.appendChild(regsView());
     if (m) box.appendChild(h('div', { class: 'dim', 'data-mc-cycles': m.cycles, style: 'direction:ltr;text-align:left', text: t('mc_cyc') + ': ' + m.cycles + ' · ' + t('mc_ins') + ': ' + m.instrs + (m.halted ? ' · ' + t('mc_halt') : '') }));
@@ -140,7 +140,7 @@
   }
   function judgeView() {
     var box = h('div'), r = S.res; if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-mc-jerr': '1', text: t(errKey()) + (r.errors ? ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') : '') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t(errKey()), editor: S.ta, attrs: { 'data-mc-jerr': '1' } })); return box; }
     var tb = h('table', { class: 'tt', style: 'direction:ltr' });
     r.tests.forEach(function (x) { tb.appendChild(h('tr', null, h('td', { text: '#' + x.n }), h('td', { class: x.verdict === 'AC' ? 'ok' : 'bad', text: x.verdict + (x.error ? ' — ' + x.error : '') }), h('td', { text: x.cycles + ' ' + t('mc_cyc') }))); });
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));

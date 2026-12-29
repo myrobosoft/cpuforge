@@ -118,7 +118,7 @@
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-pl-jerr': '1', text: t('pl_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t('pl_err'), editor: S.ta, attrs: { 'data-pl-jerr': '1' } })); return box; }
     r.tests.forEach(function (x) {
       if (r.plant) { box.appendChild(h('div', { class: x.verdict === 'AC' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.verdict === 'AC' ? 'AC' : x.msg + ' (' + x.scan + ')') })); return; }
       box.appendChild(h('div', { class: x.verdict === 'AC' ? 'good-t' : 'bad-t', style: 'direction:ltr;text-align:left', text: '#' + x.n + ' ' + x.verdict + (x.verdict === 'AC' ? '' : ' — ' + t('pl_mism') + ' ' + x.scan + ': ' + t('pl_exp') + ' Q=' + P.bits(x.exp, tkOut()) + ', ' + t('pl_got') + ' Q=' + P.bits(x.got, tkOut())) }));
@@ -129,7 +129,7 @@
   }
   function tkOut() { return task().io.out.length; }
   function refresh() {
-    S.errBox.innerHTML = ''; if (S.err) S.errBox.appendChild(h('div', { class: 'msg bad', 'data-pl-err': '1', text: t('pl_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
+    S.errBox.innerHTML = ''; if (S.err) S.errBox.appendChild(App.errBox(S.err, { title: t('pl_err'), editor: S.ta, attrs: { 'data-pl-err': '1' } }));
     S.ioBox.innerHTML = ''; S.ioBox.appendChild(io()); S.plBox.innerHTML = ''; S.plBox.appendChild(plantView()); S.ladBox.innerHTML = ''; S.ladBox.appendChild(ladder());
     S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView());
     S.btnBack.disabled = !S.snaps.length; S.btnPlay.textContent = S.playing ? t('pl_pause') : t('pl_play');

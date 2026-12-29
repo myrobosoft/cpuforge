@@ -35,7 +35,7 @@
     function check() {
       var r = B.judge(bug, ta.value), res = r.res, old = a.stars[bug.id] || 0;
       out.textContent = '';
-      if (res.stage === 'asm') { var e = res.errors[0] || {}; out.appendChild(h('div', { class: 'msg bad', 'data-bg-res': 'syntax', text: t('bg_syntax', e.line || '?', e[lang] || e.en || '') })); App.sfx('fail'); return; }
+      if (res.stage === 'asm') { var e = res.errors[0] || {}; out.appendChild(h('div', { class: 'msg bad', 'data-bg-res': 'syntax', text: t('bg_syntax', e.line || '?', App.errText(e)) })); App.sfx('fail'); return; }
       if (!r.solved) { var ok = res.tests.filter(function (x) { return x.verdict === 'AC' || x.status === 'ok' || x.ok === true; }).length; out.appendChild(h('div', { class: 'msg bad', 'data-bg-res': 'no', text: t('bg_no', ok, res.tests.length) })); App.sfx('fail'); return; }
       if (r.stars > old) { a.stars[bug.id] = r.stars; App.persist(); }
       out.appendChild(h('div', { class: 'msg ok', 'data-bg-res': 'ok', text: '★'.repeat(r.stars) + ' ' + t('bg_ok', r.changed) }));

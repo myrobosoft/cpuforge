@@ -78,7 +78,7 @@
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-cl-jerr': '1', text: t('cl_err') + ': ' + r.errors.map(function (e) { return t('cl_core') + e.core + (e.line ? ' L' + e.line : '') + ' ' + errText(e); }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t('cl_err'), attrs: { 'data-cl-jerr': '1' }, text: function (e) { return t('cl_core') + e.core + ' · ' + errText(e); } })); return box; }
     var tk = task();
     r.tests.forEach(function (x) {
       var extra = ''; if (tk.single && x.verdict === 'AC') extra = '   (' + t('cl_vs') + ': ' + x.cycles + ' / ' + C.baseline(tk, x.n - 1) + ')';
@@ -94,7 +94,7 @@
     box.appendChild(h('div', { class: 'dim', text: fill(t('cl_one_cmp'), { r: C.baseline(tk, 0), g: a.last[tk.id] != null ? a.last[tk.id] : '—' }) })); return box;
   }
   function refresh() {
-    S.errBox.innerHTML = ''; if (S.err) S.errBox.appendChild(h('div', { class: 'msg bad', 'data-cl-err': '1', text: t('cl_err') + ': ' + S.err.map(function (e) { return t('cl_core') + e.core + (e.line ? ' L' + e.line : '') + ' ' + errText(e); }).join(' | ') }));
+    S.errBox.innerHTML = ''; if (S.err) S.errBox.appendChild(App.errBox(S.err, { title: t('cl_err'), attrs: { 'data-cl-err': '1' }, text: function (e) { return t('cl_core') + e.core + ' · ' + errText(e); } }));
     var sp = spec(); S.cells.forEach(function (_, i) {
       var core = S.m ? S.m.cores[i] : null, regs = S.cellEls[i].querySelector('[data-cl-reg]'), st = S.cellEls[i].querySelector('[data-cl-state]');
       regs.textContent = core ? 'X=' + core.x + '  Y=' + core.y + '  pc=' + core.pc + (core.prog[core.pc] ? ' (L' + core.prog[core.pc].line + ')' : '') : 'X=0  Y=0';

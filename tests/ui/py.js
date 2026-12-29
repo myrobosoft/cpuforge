@@ -20,7 +20,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.click('[data-mc-judge]'); const st = await p.locator('[data-mc-stars]').getAttribute('data-mc-stars'); must(st && st[0] === '1', 'the Python solution is correct (star 1): ' + st);
   // errors: line number, translated message, and the judge reports it
   await p.fill('[data-mc-code]', 'a = read()\nb = a / 2\nwrite(b)\n'); await p.click('[data-mc-asm]');
-  const em = await p.locator('[data-mc-err]').innerText(); must(/L2/.test(em) && /\/\//.test(em) && /Python/.test(em), 'error with line + hint: ' + em);
+  const em = await p.locator('[data-mc-err]').innerText(); must(/Line 2|خط 2/.test(em) && /\/\//.test(em) && /Python/.test(em), 'error with line + hint: ' + em);
   await p.click('[data-mc-judge]'); must(await p.locator('[data-mc-jerr]').count() === 1, 'the judge reports the Python error');
   // persistence: language + source survive a reload and the C source is kept apart
   await p.fill('[data-mc-code]', 'write(read() + 1)\n'); await p.waitForTimeout(700); await p.reload(); await p.waitForSelector('[data-mc-code]');

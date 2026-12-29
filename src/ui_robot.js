@@ -106,7 +106,7 @@
   function bits(v, n) { var o = ''; for (var i = n - 1; i >= 0; i--) o += (v >> i) & 1; return o; }
   function info() {
     var s = S.sim, box = h('div');
-    if (S.err) box.appendChild(h('div', { class: 'msg bad', 'data-rb-err': '1', text: t('rb_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') }));
+    if (S.err) box.appendChild(App.errBox(S.err, { title: t('rb_err'), editor: S.ta, attrs: { 'data-rb-err': '1' } }));
     if (s) {
       box.appendChild(h('div', { class: 'dim', 'data-rb-ticks': s.ticks, 'data-rb-status': s.status, style: 'unicode-bidi:plaintext;text-align:start', text: t('rb_stat') + ' ' + (s.ticks / 100).toFixed(2) + ' s · ' + t('rb_sens') + ' ' + bits(s.sens, 3) + ' · ' + t('rb_mot') + ' ' + bits(s.cmd, 4) + ' · ' + t('rb_cyc') + ' ' + s.m.cycles + (s.track.pwm ? ' · ' + t('rb_duty') + ' ' + Math.round((s.duty[0] - s.duty[2]) * 100) + '% / ' + Math.round((s.duty[1] - s.duty[3]) * 100) + '%' : '') }));
       if (s.track.rects) box.appendChild(h('div', { class: 'dim', 'data-rb-dist': s.distCm(0) + '/' + s.distCm(1) + '/' + s.distCm(2), style: 'direction:ltr;text-align:start', text: t('rb_dist') + ': ' + s.distCm(0) + ' / ' + s.distCm(1) + ' / ' + s.distCm(2) }));
@@ -117,7 +117,7 @@
   }
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
-    if (r.stage !== 'run') { box.appendChild(h('div', { class: 'msg bad', 'data-rb-jerr': '1', text: t('rb_err') + ': ' + r.errors.map(function (e) { return 'L' + e.line + ' ' + (e[App.lang] || e.en); }).join(' | ') })); return box; }
+    if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t('rb_err'), editor: S.ta, attrs: { 'data-rb-jerr': '1' } })); return box; }
     r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.status === 'finish' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.status === 'finish' ? (x.ticks / 100).toFixed(2) + ' s' : x.msg) })); });
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-rb-stars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + t('rb_par') + ' ' + (r.par.ticks / 100).toFixed(2) + ' s · ' + r.bytes + ' B' }));
     box.appendChild(h('div', { class: 'dim', text: t('rb_stars') })); return box;

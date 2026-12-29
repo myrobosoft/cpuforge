@@ -2,6 +2,15 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.89.0 — Line numbers and clearer errors / شمارهٔ خط و پیام خطای روشن‌تر
+
+- **EN:** every code box now has line numbers, and wrong lines turn red.
+  - Errors are listed one per row with the line of code next to them. Tap "Line 3" to jump there.
+  - Assembly, PLC and CHIP-8 errors are now in Persian when the game is in Persian.
+- **FA:** همهٔ ویرایشگرهای کد حالا شمارهٔ خط دارند و خط‌های اشتباه قرمز می‌شوند.
+  - خطاها هر کدام در یک ردیف و همراه همان خطِ کد نشان داده می‌شوند. با لمس «خط ۳» به همان‌جا می‌روید.
+  - خطاهای اسمبلی، PLC و CHIP-8 در حالت فارسی دیگر انگلیسی نیستند.
+
 ## v2.88.4 — Phone screen fixes / رفع اشکال‌های نمای گوشی
 
 - **EN:** every lab was checked at phone sizes for buttons that stick out or cannot be reached.

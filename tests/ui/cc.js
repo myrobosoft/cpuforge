@@ -21,7 +21,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   await p.click('[data-mc-judge]'); const st = await p.locator('[data-mc-stars]').getAttribute('data-mc-stars'); must(st && st[0] === '1', 'the C solution is correct (star 1): ' + st);
   // error handling
   await p.fill('[data-mc-code]', 'void main() {\n  uint8_t a = PINB;\n  b = a;\n}\n'); await p.click('[data-mc-asm]');
-  const em = await p.locator('[data-mc-err]').innerText(); must(/L3/.test(em) && /b/.test(em), 'error with the line number: ' + em);
+  const em = await p.locator('[data-mc-err]').innerText(); must(/Line 3|خط 3/.test(em) && /b/.test(em), 'error with the line number: ' + em);
   await p.click('[data-mc-judge]'); must(await p.locator('[data-mc-jerr]').count() === 1, 'judge reports the compile error');
   // persistence: language + C source survive a reload; assembly source is kept apart
   await p.fill('[data-mc-code]', 'void main() { PORTB = PINB + 1; }\n'); await p.waitForTimeout(700); await p.reload(); await p.waitForSelector('[data-mc-code]');

@@ -22,7 +22,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   await ok(() => +document.querySelector('[data-cn-frames]').getAttribute('data-cn-frames') > 3, 'frames run on mini interpreter');
   // compile error shows
   await p.fill('[data-cn-interp]', 'x = ;'); await p.click('[data-cn-judge]'); await p.waitForTimeout(500);
-  await ok(() => document.querySelector('[data-cn-jerr]') && /L1/.test(document.querySelector('[data-cn-jerr]').textContent), 'compile error with line');
+  await ok(() => document.querySelector('[data-cn-jerr]') && /Line 1|خط 1/.test(document.querySelector('[data-cn-jerr]').textContent), 'compile error with line');
   // persistence + switching back keeps assembly
   await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(400); await p.evaluate(() => App.setTab('console')); await p.waitForTimeout(300);
   await ok(() => document.querySelector('[data-cn-lang]').value === 'mini' && document.querySelector('[data-cn-interp]').value === 'x = ;', 'mini source persisted');

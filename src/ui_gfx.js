@@ -45,10 +45,10 @@
     var res = App.live(h('div', { 'data-gf-res': '1' }));
     function run() {
       var r = G.judge(m, cfg(), ta.value); res.innerHTML = '';
-      if (r.stage === 'design' || r.stage === 'asm') { res.appendChild(h('div', { class: 'msg bad', 'data-gf-err': '1', text: t('gf_err') + ': ' + r.errors.map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') })); drawFB(cvY, null, '#4ade80'); return; }
+      if (r.stage === 'design' || r.stage === 'asm') { res.appendChild(App.errBox(r.errors, { title: t('gf_err'), editor: r.stage === 'asm' ? ta : null, attrs: { 'data-gf-err': '1' } })); drawFB(cvY, null, '#4ade80'); return; }
       drawFB(cvY, r.fb, '#4ade80');
-      if (r.gpuError) res.appendChild(h('div', { class: 'msg bad', 'data-gf-err': '1', text: t('gf_err') + ': ' + r.gpuError.en }));
-      if (r.stage === 'limit' || r.stage === 'crash') res.appendChild(h('div', { class: 'msg bad', 'data-gf-err': '1', text: t('gf_err') + ': ' + (r.errors[0] && r.errors[0].en || '') }));
+      if (r.gpuError) res.appendChild(h('div', { class: 'msg bad', 'data-gf-err': '1', text: t('gf_err') + ': ' + App.errText(r.gpuError) }));
+      if (r.stage === 'limit' || r.stage === 'crash') res.appendChild(h('div', { class: 'msg bad', 'data-gf-err': '1', text: t('gf_err') + ': ' + (r.errors[0] ? App.errText(r.errors[0]) : '') }));
       var n = r.stars.filter(Boolean).length;
       res.appendChild(h('div', { class: 'msg ' + (r.correct ? 'good' : ''), 'data-gf-stars': n, 'data-gf-diff': r.diff, text: (r.correct ? '✓ ' + t('gf_ok') : fnum(r.diff) + ' ' + t('gf_diff')) }));
       res.appendChild(h('div', { class: 'row wrap', style: 'gap:14px' },

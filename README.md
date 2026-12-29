@@ -330,6 +330,14 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.89.0 — Line numbers and clearer errors / شمارهٔ خط و پیام خطای روشن‌تر
+- **EN:** every code box now has line numbers, and wrong lines turn red.
+  - Errors are listed one per row with the line of code next to them. Tap "Line 3" to jump there.
+  - Assembly, PLC and CHIP-8 errors are now in Persian when the game is in Persian.
+- **FA:** همهٔ ویرایشگرهای کد حالا شمارهٔ خط دارند و خط‌های اشتباه قرمز می‌شوند.
+  - خطاها هر کدام در یک ردیف و همراه همان خطِ کد نشان داده می‌شوند. با لمس «خط ۳» به همان‌جا می‌روید.
+  - خطاهای اسمبلی، PLC و CHIP-8 در حالت فارسی دیگر انگلیسی نیستند.
+
 ### v2.88.4 — Phone screen fixes / رفع اشکال‌های نمای گوشی
 - **EN:** every lab was checked at phone sizes for buttons that stick out or cannot be reached.
   - The settings menu now scrolls: on a short screen export, import and reset progress were below the edge.

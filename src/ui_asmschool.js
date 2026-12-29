@@ -31,7 +31,7 @@
   App.missionOf.asmschool = function () { return sv().cur; };
   // number lists keep their left-to-right order inside a Persian sentence
   function nums(list) { return list.length ? '\u2066' + list.join(', ') + '\u2069' : t('as_none'); }
-  function syntax(e) { return t('as_syntax', e.line || '?', e[App.lang] || e.en || ''); }
+  function syntax(e) { return t('as_syntax', e.line || '?', App.errText(e)); }
   // shows one program running: the source with the next line marked, registers, flags, input and output
   function runner(getSrc, input, id) {
     var box = h('div', { class: 'as-run', 'data-as-runner': id }), m = null, asm = null, steps = 0;

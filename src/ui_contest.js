@@ -153,7 +153,7 @@
   function resultView(r, p) {
     var box = h('div', { 'data-ct-res': '1' });
     if (r.stage === 'design') { box.appendChild(h('div', { class: 'msg bad', text: t('ct_design_err') + ': ' + r.errors.map(function (e) { return e.en; }).join(' | ') })); return box; }
-    if (r.stage === 'asm') { box.appendChild(h('div', { class: 'msg bad', text: t('ct_asm_err') + ': ' + r.errors.map(function (e) { return (e.line ? 'L' + e.line + ' ' : '') + (e.en || ''); }).join(' | ') })); return box; }
+    if (r.stage === 'asm') { box.appendChild(App.errBox(r.errors, { title: t('ct_asm_err'), editor: document.querySelector('[data-ct-code]') })); return box; }
     var tb = h('table', { class: 'tt', style: 'direction:ltr' });
     tb.appendChild(h('tr', null, h('th', { text: t('ct_sub') }), h('th', { text: t('ct_pts') }), h('th', { text: t('ct_verdict') }), h('th', { text: '' })));
     r.subtasks.forEach(function (s) {

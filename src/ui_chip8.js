@@ -38,8 +38,8 @@
   }
   function side() {
     var m = S.m, b = S.side; b.innerHTML = '';
-    if (S.err) b.appendChild(h('div', { class: 'msg bad', 'data-c8-err': '1', text: t('c8_err') + ': ' + S.err.map(function (e) { return 'L' + e.line + ' ' + e.en; }).join(' | ') }));
-    else if (m.error) b.appendChild(h('div', { class: 'msg bad', 'data-c8-crash': '1', text: t('c8_crash') + ': ' + m.error }));
+    if (S.err) b.appendChild(App.errBox(S.err, { title: t('c8_err'), editor: document.querySelector('[data-c8-code]'), attrs: { 'data-c8-err': '1' } }));
+    else if (m.error) b.appendChild(h('div', { class: 'msg bad', 'data-c8-crash': '1', text: t('c8_crash') + ': ' + App.errText(m.error) }));
     var tb = h('table', { class: 'tt', style: 'direction:ltr' }), r1 = h('tr'), r2 = h('tr'), r3 = h('tr'), r4 = h('tr');
     for (var i = 0; i < 8; i++) { r1.appendChild(h('th', { text: 'V' + i })); r2.appendChild(h('td', { text: m.v[i] })); r3.appendChild(h('th', { text: 'V' + (i + 8).toString(16).toUpperCase() })); r4.appendChild(h('td', { text: m.v[i + 8] })); }
     tb.appendChild(r1); tb.appendChild(r2); tb.appendChild(r3); tb.appendChild(r4);
