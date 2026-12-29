@@ -330,6 +330,10 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.88.2 — A new app icon / آیکون تازهٔ برنامه
+- **EN:** a new icon: a chip with a logic gate on blue. The Android app no longer cuts off the edges of the icon, and draws it sharply at every screen density.
+- **FA:** آیکون تازه: تراشه با گیت منطقی روی زمینهٔ آبی. در برنامهٔ اندروید دیگر لبه‌های آیکون بریده نمی‌شود و روی هر صفحه‌ای واضح دیده می‌شود.
+
 ### v2.88.1 — A way in for newcomers / راهی برای تازه‌واردها
 - **EN:** labs that need assembly (CPU design, challenges, contests, Find the fault, CPU games, graphics, console) now show a link "New to assembly? Start here". It goes away after three lessons of the Assembly school.
 - **FA:** بخش‌هایی که اسمبلی می‌خواهند (طراحی پردازنده، چالش‌ها، مسابقه، خرابی‌یابی، بازی‌های CPU، گرافیک، کنسول) حالا لینک «اسمبلی بلد نیستی؟ از اینجا شروع کن» دارند. بعد از سه درسِ آموزش اسمبلی برداشته می‌شود.

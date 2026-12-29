@@ -354,7 +354,7 @@
   // the chip mark of the installed app icon (assets/icon.svg); constant markup, no user data
   function logo() {
     var el = document.createElement('span'); el.className = 'logo'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<svg viewBox="68 68 376 376" width="26" height="26" focusable="false"><rect x="136" y="136" width="240" height="240" rx="28" fill="#151b24" stroke="#4cc9f0" stroke-width="22"/><rect x="196" y="196" width="120" height="120" rx="14" fill="#4cc9f0"/><g stroke="#7ee787" stroke-width="22" stroke-linecap="round"><path d="M186 136V84M256 136V84M326 136V84M186 376v52M256 376v52M326 376v52M136 186H84M136 256H84M136 326H84M376 186h52M376 256h52M376 326h52"/></g></svg>';
+    el.innerHTML = '<svg viewBox="0 0 512 512" width="26" height="26" focusable="false"><rect width="512" height="512" rx="110" fill="#3343ad"/><path d="M196 130V92M196 382v38M130 196H92M382 196h38M256 130V92M256 382v38M130 256H92M382 256h38M316 130V92M316 382v38M130 316H92M382 316h38" stroke="#ffd166" stroke-width="28" stroke-linecap="round"/><rect x="130" y="130" width="252" height="252" rx="40" fill="#f4f7ff"/><path d="M196 190h60a66 66 0 0 1 0 132h-60z" fill="#232b7a"/><path d="M196 224h-30M196 288h-30M322 256h28" stroke="#232b7a" stroke-width="18" stroke-linecap="round"/></svg>';
     return el;
   }
   var NEEDS_ASM = ['cpu', 'chal', 'contest', 'bughunt', 'arcade', 'gfx', 'console'];

@@ -25,16 +25,8 @@ jobs:
           mkdir -p www && cp ../dist/index.html ../dist/icon-*.png ../dist/manifest.webmanifest www/
           npx cap add android
           npx cap sync android
-          # app icon from our PNG
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; s=${d##*:}; dir=android/app/src/main/res/mipmap-$n
-            python3 - "$s" "$dir" <<'PY'
-          import sys,os,shutil
-          # no image libs needed: reuse the 192px icon (Android scales it)
-          for f in ("ic_launcher.png","ic_launcher_round.png","ic_launcher_foreground.png"):
-              shutil.copy("../assets/icon-192.png", os.path.join(sys.argv[2], f))
-          PY
-          done
+          # app icon: every density and the adaptive layers, drawn by tools/make-icons.js
+          cp -r ../assets/android-res/. android/app/src/main/res/
       - name: Give the APK its real version (Android needs a growing versionCode to see an update)
         working-directory: android-wrapper/android
         run: |

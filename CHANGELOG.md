@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.88.2 — A new app icon / آیکون تازهٔ برنامه
+
+- **EN:** a new icon: a chip with a logic gate on blue. The Android app no longer cuts off the edges of the icon, and draws it sharply at every screen density.
+- **FA:** آیکون تازه: تراشه با گیت منطقی روی زمینهٔ آبی. در برنامهٔ اندروید دیگر لبه‌های آیکون بریده نمی‌شود و روی هر صفحه‌ای واضح دیده می‌شود.
+
 ## v2.88.1 — A way in for newcomers / راهی برای تازه‌واردها
 
 - **EN:** labs that need assembly (CPU design, challenges, contests, Find the fault, CPU games, graphics, console) now show a link "New to assembly? Start here". It goes away after three lessons of the Assembly school.
