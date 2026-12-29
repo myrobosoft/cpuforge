@@ -24,6 +24,10 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     await p.evaluate(() => App.setTab('arcade')); await p.waitForTimeout(200);
     const px = await p.$$eval('.px', x => x.slice(0, 8).map(e => [e.offsetWidth, e.offsetHeight]));
     must(px.length === 8 && px.every(s => s[0] === s[1]), lang + ': sprite pixels are square ' + JSON.stringify(px[0]));
+    await p.evaluate(() => App.setTab('console')); await p.waitForTimeout(200);
+    const out = await p.evaluate(() => { const h = document.querySelector('.handheld').getBoundingClientRect();
+      return [...document.querySelectorAll('.handheld [data-cn-key]')].filter(e => { const r = e.getBoundingClientRect(); return r.left < h.left || r.right > h.right || r.top < h.top || r.bottom > h.bottom; }).map(e => e.textContent); });
+    must(out.length === 0, lang + ': handheld keys stay inside the device ' + out);
     await ctx.close();
   }
   console.log(errs.length ? errs.join('\n') : 'phonefit ui OK'); await b.close(); process.exit(errs.length ? 1 : 0);

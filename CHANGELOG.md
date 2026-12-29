@@ -2,6 +2,11 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.88.3 — Handheld console on phones / کنسول دستی در گوشی
+
+- **EN:** in "My console" the arrow keys and the red button no longer stick out of the handheld device or hide under the buttons below it.
+- **FA:** در «کنسول من» دکمه‌های جهت و دکمهٔ قرمز دیگر از بدنهٔ دستگاه بیرون نمی‌زنند و زیر دکمه‌های پایین پنهان نمی‌شوند.
+
 ## v2.88.2 — A new app icon / آیکون تازهٔ برنامه
 
 - **EN:** a new icon: a chip with a logic gate on blue. The Android app no longer cuts off the edges of the icon, and draws it sharply at every screen density.
