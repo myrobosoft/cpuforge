@@ -17,7 +17,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
     await p.evaluate(() => { App.save.seen = true; App.save.tourSeen = new Proxy({}, { get: () => true }); App.persist(); });
     for (const k of ['mach', 'chal', 'contest', 'chip8', 'plc', 'robot', 'cluster', 'arcade', 'gfx', 'console', 'computer']) {
       await p.evaluate(x => App.setTab(x), k); await p.waitForTimeout(120);
-      const d = p.locator('#main details.labintro, main details.labintro').first();
+      const d = p.locator('[data-notices] details.labintro, main details.labintro').first();
       must(await d.count() === 1, lang + ' ' + k + ': has a foldable intro');
       if (!await d.count()) continue;
       must(await d.evaluate(e => !e.open && e.getBoundingClientRect().height < 60), lang + ' ' + k + ': folded to one line');

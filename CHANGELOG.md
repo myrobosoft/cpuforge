@@ -2,6 +2,16 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.90.4 — Tidier lab tops / بالای صفحه مرتب‌تر
+
+- "About this lab", the assembly school hint and the tour offer share one row instead of three.
+- No more empty headings before a program runs (AVR/ARM memory and listing, PLC ladder diagram).
+- The CPU instruction table no longer sticks out on a 390 px phone.
+
+- «این بخش چیست؟»، راهنمای کارگاه اسمبلی و پیشنهاد تور در یک ردیف آمدند، نه سه ردیف.
+- پیش از اجرای برنامه دیگر عنوان خالی دیده نمی‌شود (حافظه و فهرست در AVR/ARM، نمودار نردبانی در PLC).
+- جدول دستورهای CPU دیگر روی گوشی ۳۹۰ پیکسلی از صفحه بیرون نمی‌زند.
+
 ## v2.90.3 — Laptop screens / نمای لپ‌تاپ
 
 - Logic Lab on wide screens: the mission text moved to the side column, so the board and the Check button fit on a laptop screen without scrolling.

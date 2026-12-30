@@ -77,7 +77,7 @@
   }
   function doStep() { var m = S.m; if (!m || m.halted || m.error) return; S.snaps.push(m.snapshot()); if (S.snaps.length > 2000) S.snaps.shift(); m.step(); }
   function regsView() {
-    var m = S.m, a = sv(), box = h('div', { style: 'direction:ltr;text-align:left;overflow-x:auto' });
+    var m = S.m, a = sv(), box = h('div', { style: m ? 'direction:ltr;text-align:left;overflow-x:auto' : '' });
     if (!m) { box.appendChild(h('div', { class: 'dim', text: t('mc_notrun') })); return box; }
     var tb = h('table', { class: 'tt' }), n = a.arch === 'avr' ? 32 : 16, per = a.arch === 'avr' ? 8 : 4, i, j;
     for (i = 0; i < n; i += per) {
@@ -134,8 +134,8 @@
     box.appendChild(h('h4', { text: t('mc_regs') })); box.appendChild(regsView());
     if (m) box.appendChild(h('div', { class: 'dim', 'data-mc-cycles': m.cycles, style: 'direction:ltr;text-align:left', text: t('mc_cyc') + ': ' + m.cycles + ' · ' + t('mc_ins') + ': ' + m.instrs + (m.halted ? ' · ' + t('mc_halt') : '') }));
     box.appendChild(h('div', { class: 'dim', text: t('mc_in') + ': ' + App.ltr('[' + (task().bench.input || []).join(', ') + ']') + ' · ' + t('mc_out') + ': ' + App.ltr('[' + (m ? m.out.map(function (o) { return o.v; }).join(', ') : '') + ']'), 'data-mc-out': m ? m.out.map(function (o) { return o.v; }).join(',') : '' }));
-    box.appendChild(h('h4', { text: t('mc_mem') })); box.appendChild(memView());
-    box.appendChild(h('h4', { text: t('mc_list') })); box.appendChild(listView());
+    if (m) { box.appendChild(h('h4', { text: t('mc_mem') })); box.appendChild(memView()); }
+    if (S.asm) { box.appendChild(h('h4', { text: t('mc_list') })); box.appendChild(listView()); }
     return box;
   }
   function judgeView() {

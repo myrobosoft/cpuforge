@@ -447,11 +447,12 @@
             h('button', { text: '⬆ ' + t('import'), onclick: function () { fileIn.click(); } }), fileIn,
             aboutBlock(),
             h('button', { class: 'ghost danger', text: '🗑 ' + t('reset_all'), onclick: function () { if (confirm(t('confirm_reset'))) { App.resetSave(); App.lang = 'en'; App.tab = 'roadmap'; render(); } } })))));
-    var main = h('main');
+    var main = h('main'), notices = h('div', { class: 'notices', 'data-notices': '1' });
     root.appendChild(header);
+    root.appendChild(notices); // "about this lab", the school hint and the tour offer share one row
     // labs that need assembly point newcomers to the school until they have solved a few lessons
     if (NEEDS_ASM.indexOf(App.tab) >= 0 && Object.keys(App.save.asmschool && App.save.asmschool.stars || {}).length < 3)
-      root.appendChild(h('button', { class: 'ghost asmfirst', 'data-asm-first': '1', text: '🎓 ' + t('asm_first'), onclick: function () { App.sfx('click'); setTab('asmschool'); } }));
+      notices.appendChild(h('button', { class: 'ghost asmfirst', 'data-asm-first': '1', text: '🎓 ' + t('asm_first'), onclick: function () { App.sfx('click'); setTab('asmschool'); } }));
     root.appendChild(main);
     if (App.tab === 'roadmap') roadmap(main);
     else if (App.tab === 'logic') App.logicLab.mount(main);
@@ -472,7 +473,12 @@
     else if (App.tab === 'console') App.consoleLab.mount(main);
     else if (App.tab === 'computer') App.computerLab.mount(main);
     else App.cpuLab.mount(main);
-    if (App.tab !== 'roadmap') { var bn = App.help.banner(App.tab); if (bn) main.insertBefore(bn, main.firstChild); }
+    if (App.tab !== 'roadmap') {
+      // the three schools and the bug hunt redraw their own <main>, so their "about" box has to stay in it
+      var intro = /^(asmschool|codeschool|bughunt)$/.test(App.tab) ? null : main.querySelector(':scope > .labintro');
+      if (intro) notices.insertBefore(intro, notices.firstChild);
+      var bn = App.help.banner(App.tab); if (bn) notices.appendChild(bn);
+    }
   }
 
   function doExport() {

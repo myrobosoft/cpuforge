@@ -130,7 +130,7 @@
   function tkOut() { return task().io.out.length; }
   function refresh() {
     S.errBox.innerHTML = ''; if (S.err) S.errBox.appendChild(App.errBox(S.err, { title: t('pl_err'), editor: S.ta, attrs: { 'data-pl-err': '1' } }));
-    S.ioBox.innerHTML = ''; S.ioBox.appendChild(io()); S.plBox.innerHTML = ''; S.plBox.appendChild(plantView()); S.ladBox.innerHTML = ''; S.ladBox.appendChild(ladder());
+    S.ioBox.innerHTML = ''; S.ioBox.appendChild(io()); S.plBox.innerHTML = ''; S.plBox.appendChild(plantView()); S.ladBox.innerHTML = ''; var lad = ladder(); if (lad.childNodes.length) S.ladBox.appendChild(h('h4', { text: t('pl_ladder') })); S.ladBox.appendChild(lad);
     S.jbox.innerHTML = ''; S.jbox.appendChild(judgeView());
     S.btnBack.disabled = !S.snaps.length; S.btnPlay.textContent = S.playing ? t('pl_pause') : t('pl_play');
   }
@@ -157,7 +157,7 @@
     var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('pl_task') + ' ', selT), h('label', null, t('pl_lang') + ' ', selL), h('span', { class: 'dim', 'data-pl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + P.TASKS.length * 3 })),
       h('p', { text: tk.brief[App.lang] }), S.ta,
       h('div', { class: 'row wrap' }, bAsm, bJ, (plang() === 'st' ? tk.stRef : tk.ref) ? App.solButton('pl', function () { S.ta.value = plang() === 'st' ? tk.stRef : tk.ref; S.ta.dispatchEvent(new Event('input')); }) : null), S.errBox, h('p', { class: 'dim', dir: 'auto', 'data-help-lines': '1', text: t(plang() === 'st' ? 'pl_syntax_st' : 'pl_syntax') }), S.jbox);
-    var right = h('div', { class: 'panel plsim' }, h('div', { class: 'row wrap' }, bScan, S.btnBack, S.btnPlay), h('div', { class: 'row wrap' }, selR, bRep, bMan), S.plBox, S.ioBox, h('h4', { text: t('pl_ladder') }), S.ladBox);
+    var right = h('div', { class: 'panel plsim' }, h('div', { class: 'row wrap' }, bScan, S.btnBack, S.btnPlay), h('div', { class: 'row wrap' }, selR, bRep, bMan), S.plBox, S.ioBox, S.ladBox);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));
     var learn = h('div', { class: 'panel' }, h('h3', { text: '💡 ' + t('pl_learn') })); ['pl_l1', 'pl_l2', 'pl_l3', 'pl_l4', 'pl_l5', 'pl_l6', 'pl_l7'].forEach(function (k) { learn.appendChild(h('p', { text: t(k) })); });
     main.appendChild(learn); compile(); refresh();

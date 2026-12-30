@@ -335,6 +335,7 @@ main > *:nth-child(2) { animation-delay: .04s; } main > *:nth-child(3) { animati
 .rout .mono { font-size: 12.5px; }
 .rcv { width: 80px; height: 80px; image-rendering: pixelated; border: 1px solid #1d4a2c; border-radius: 6px; background: #06130a; }
 table.isa td[dir=ltr] { text-align: start; white-space: nowrap; }
+@media (max-width: 440px) { .isa td, .isa th { padding-inline: 3px; } .isa { font-size: .8rem; } .isa input[type=number] { width: 48px; } }  /* the instruction table fits a 390px phone */
 
 .cheat { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin: 6px 0 12px; }
 .cheat .ch { background: var(--panel2); border-radius: 8px; padding: 6px 9px; display: grid; gap: 2px; font-size: .85rem; }
@@ -620,7 +621,14 @@ pre.ln > .cl::before { counter-increment: cl; content: counter(cl); display: inl
 .as-regs small { display: block; opacity: .7; font-family: var(--mono); } .as-regs b { font-family: var(--mono); }
 .as-regs .flag.on { border-color: #f0c060; background: #f0c06022; }
 .as-work h4 { margin: 14px 0 6px; }
-.asmfirst { display: block; margin: 6px auto; min-height: 36px; border-color: var(--accent); }
+.asmfirst { min-height: 36px; border-color: var(--accent); }
+.notices { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 8px 16px 0; max-width: 1500px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+.notices:empty { display: none; }
+@media (max-width: 760px) { .notices { padding-inline: 8px; } }
+.notices > * { margin: 0; }
+.notices > .labintro { padding-block: 0; }
+.notices > .labintro[open] { flex: 1 1 100%; padding-bottom: 8px; }
+.notices > [data-tour-banner] { flex: 1 1 340px; padding-block: 3px; }
 /* line numbers beside every code box */
 .lnwrap { display: flex; direction: ltr; width: 100%; min-width: 0; align-self: stretch; }
 .lnwrap > textarea.asmbox { flex: 1 1 auto; min-width: 0; width: auto; white-space: pre; overflow-x: auto; border-start-start-radius: 0; border-end-start-radius: 0; }
