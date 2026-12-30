@@ -31,7 +31,7 @@
     else { asm = C.assemble(src); if (!asm.ok) { S.err = asm.errors; S.m = new C.Machine([]); S.m.error = 'no program'; } else S.m = new C.Machine(asm.rom); }
     S.src = src;
   }
-  function frame() { var m = S.m; if (m.error) { stop(); return; } S.snaps.push(m.snapshot()); if (S.snaps.length > 300) S.snaps.shift(); m.frame(sv().ipf); if (m.error) stop(); }
+  function frame() { var m = S.m; if (m.error) { stop(); return; } S.snaps.push(m.snapshot()); if (S.snaps.length > 300) S.snaps.shift(); var was = m.st; m.frame(sv().ipf); if (m.st > was) App.sfx('buzz', (m.st + 1) / 60); if (m.error) stop(); }  // the program set the sound timer
   function paint() {
     var cv = S.cv, ctx = cv.getContext('2d'), m = S.m, sc = cv.width / 64; ctx.fillStyle = '#06210f'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#86efac';
     for (var y = 0; y < 32; y++) for (var x = 0; x < 64; x++) if (m.disp[y * 64 + x]) ctx.fillRect(x * sc, y * sc, sc, sc);

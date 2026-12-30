@@ -2,6 +2,12 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.91.1 — CHIP-8 sound / صدای CHIP-8
+
+- The CHIP-8 sound timer now beeps; River Patrol makes a sound when you fire, hit, take fuel and crash. The sound switch in ⚙ silences it.
+
+- زمان‌سنج صدای CHIP-8 حالا بوق می‌زند؛ «گشت رودخانه» هنگام شلیک، اصابت، سوخت‌گیری و سقوط صدا دارد. کلید صدا در ⚙ خاموشش می‌کند.
+
 ## v2.91.0 — River Patrol / گشت رودخانه
 
 - New CHIP-8 game in the style of the classic river shooters, with our own name and art: fly up a winding river, shoot boats, refuel from rafts.

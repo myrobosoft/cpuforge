@@ -427,6 +427,7 @@
   App.sfx = function (name, n) {
     if (App.muted()) return; var c = audio(); if (!c) return; var t0 = c.currentTime + 0.01, i;
     if (name === 'click') beep(c, 620, t0, 0.04, 'square', 0.02);
+    else if (name === 'buzz') beep(c, 440, t0, Math.max(0.04, n || 0.1), 'square', 0.03); // the CHIP-8 sound timer; n = seconds
     else if (name === 'ok') { beep(c, 523, t0, 0.09, 'triangle', 0.05); beep(c, 659, t0 + 0.08, 0.12, 'triangle', 0.05); }
     else if (name === 'fail') { beep(c, 196, t0, 0.16, 'sawtooth', 0.035); beep(c, 147, t0 + 0.12, 0.22, 'sawtooth', 0.035); }
     else if (name === 'win') { var seq = [523, 659, 784, 1047, 1319]; for (i = 0; i < Math.min(5, 2 + (n || 1)); i++) beep(c, seq[i], t0 + i * 0.09, i === Math.min(5, 2 + (n || 1)) - 1 ? 0.35 : 0.13, 'triangle', 0.06); }
