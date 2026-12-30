@@ -401,6 +401,14 @@ svg.cv .node.sel rect, svg.cv .node.sel circle { stroke-width: 3; }
 /* robot arena: keep the 16:9 canvas undistorted, full width of its panel, crisp (not pixelated) */
 .rbcv { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; display: block; border: 2px solid var(--line); border-radius: 10px; box-shadow: 0 2px 14px rgba(0,0,0,.35); background: #e9edf1; }
 
+canvas.rbcv[data-rb-chart] { aspect-ratio: auto; height: 170px; box-sizing: content-box; width: calc(100% - 4px); }
+/* text drawn on a canvas must not inherit the page's right-to-left direction: labels would be drawn off the edge */
+canvas { direction: ltr; }
+code.ic { display: inline-block; max-width: 100%; vertical-align: bottom; }  /* a short instruction never splits over two lines */
+[data-help-lines] { white-space: pre-line; }
+/* keyboard instructions mean nothing without a keyboard */
+@media (hover: none) and (pointer: coarse) { [data-hint-kb] { display: none; } }
+
 /* phone, second pass: fewer stacked rows above the board (the hint button becomes an icon beside the text) */
 @media (max-width: 760px) {
   .brief { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 8px; }

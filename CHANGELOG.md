@@ -2,6 +2,16 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.90.2 — Persian screens read correctly / صفحه‌های فارسی درست خوانده می‌شوند
+
+- Fixed: number lists and symbol lines on Persian screens could appear in reverse order (cluster inputs/outputs and others).
+- Robot and machine judge messages are now in Persian; syntax help for PLC, cluster and robot lists one item per line.
+- The robot signal chart is no longer stretched or clipped on phones; keyboard-only hints are hidden on touch screens.
+
+- رفع شد: در صفحه‌های فارسی فهرست عددها و خط‌های دارای نماد گاهی برعکس دیده می‌شدند (ورودی و خروجی خوشهٔ هسته‌ها و چند جای دیگر).
+- پیام‌های داور ربات و ماشین فارسی شدند؛ راهنمای دستورهای PLC، خوشه و ربات هر مورد را در یک خط نشان می‌دهد.
+- نمودار سیگنال ربات روی گوشی دیگر کشیده یا بریده نمی‌شود؛ راهنمای مخصوص صفحه‌کلید روی صفحهٔ لمسی پنهان است.
+
 ## v2.90.1 — Line numbers on examples / شمارهٔ خط در نمونه‌ها
 
 **English**

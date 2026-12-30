@@ -13,7 +13,7 @@
     cl_cycles: { en: 'cycles', fa: 'چرخه' }, cl_status: { en: 'status', fa: 'وضعیت' },
     st_run: { en: 'running', fa: 'در حال اجرا' }, st_done: { en: 'done ✓', fa: 'تمام ✓' }, st_deadlock: { en: 'DEADLOCK — every core is waiting', fa: 'بن‌بست — همهٔ هسته‌ها منتظرند' }, st_timeout: { en: 'time limit reached', fa: 'به حد زمانی رسید' }, st_error: { en: 'compile error', fa: 'خطای کامپایل' },
     cs_run: { en: 'run', fa: 'اجرا' }, cs_rwait: { en: 'waits to read', fa: 'منتظر خواندن' }, cs_wwait: { en: 'waits to be read', fa: 'منتظر برداشتن' }, cs_idle: { en: 'no program', fa: 'بدون برنامه' },
-    cl_syntax: { en: 'MOV s,d · ADD s,d · SUB s,d (d += s / d −= s) · NEG · SWP · NOP · JMP l · JEZ l · JNZ l · JGZ l · JLZ l (they test X)   s: number | X | Y | NIL | IN | W E N S   d: X | Y | NIL | OUT | W E N S   Values stay within −999…999.', fa: 'MOV s,d · ADD s,d · SUB s,d (‏d += s / d −= s) · NEG · SWP · NOP · JMP l · JEZ l · JNZ l · JGZ l · JLZ l (روی X تصمیم می‌گیرند)   s: عدد | X | Y | NIL | IN | W E N S   d: X | Y | NIL | OUT | W E N S   مقدارها در بازهٔ −۹۹۹…۹۹۹ می‌مانند.' },
+    cl_syntax: { en: 'MOV s,d · ADD s,d · SUB s,d (d += s / d −= s) · NEG · SWP · NOP · JMP l · JEZ l · JNZ l · JGZ l · JLZ l (they test X)   s: number | X | Y | NIL | IN | W E N S   d: X | Y | NIL | OUT | W E N S   Values stay within −999…999.', fa: 'دستورها:\n\u2066MOV s,d · ADD s,d · SUB s,d · NEG · SWP · NOP\u2069\n\u2066JMP l · JEZ l · JNZ l · JGZ l · JLZ l\u2069\nپرش‌های شرطی X را نگاه می‌کنند.\nمبدأ \u2066(s)\u2069: یک عدد، یا\n\u2066X | Y | NIL | IN | W E N S\u2069\nمقصد \u2066(d)\u2069:\n\u2066X | Y | NIL | OUT | W E N S\u2069\nمقدارها بین \u2066−999\u2069 و \u2066999\u2069 می‌مانند.' },
     cl_stars: { en: 'Stars: correct on the visible test · correct on every hidden test · mission 3rd star (see the brief: compact or faster than one core)', fa: 'ستاره‌ها: درست روی تست دیدنی · درست روی همهٔ تست‌های پنهان · ستارهٔ سوم مأموریت (در شرح: فشرده یا سریع‌تر از یک هسته)' },
     cl_size: { en: 'instructions', fa: 'دستور' }, cl_par: { en: 'reference', fa: 'مرجع' },
     cl_one: { en: '1️⃣ Try on one core', fa: '1️⃣ امتحان با یک هسته' }, cl_many: { en: '🧩 Back to the grid', fa: '🧩 برگشت به شبکه' },
@@ -68,12 +68,12 @@
   }
   function ioView() {
     var m = S.m, box = h('div'), inp = input(), want = task().expect(inp), done = m ? m.inIdx : 0;
-    box.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('cl_input') + ': ' + inp.map(function (v, k) { return k < done ? '·' + v : v; }).join(' ') }));
-    box.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('cl_want') + ': ' + want.join(' ') }));
+    box.appendChild(h('div', { class: 'dim', 'data-cl-in': '1', text: t('cl_input') + ': ' + App.ltr(inp.map(function (v, k) { return k < done ? '·' + v : v; }).join('  ')) }));
+    box.appendChild(h('div', { class: 'dim', 'data-cl-want': '1', text: t('cl_want') + ': ' + App.ltr(want.join('  ')) }));
     var out = m ? m.out : [], okSoFar = out.every(function (v, k) { return v === want[k]; });
-    box.appendChild(h('div', { class: okSoFar ? 'good-t' : 'bad-t', 'data-cl-out': out.join(','), style: 'direction:ltr;text-align:left', text: t('cl_got') + ': ' + out.join(' ') }));
+    box.appendChild(h('div', { class: okSoFar ? 'good-t' : 'bad-t', 'data-cl-out': out.join(','), text: t('cl_got') + ': ' + App.ltr(out.join('  ')) }));
     var st = m ? m.status : 'error';
-    box.appendChild(h('div', { class: 'msg ' + (st === 'done' ? 'ok' : (st === 'deadlock' || st === 'timeout' ? 'bad' : '')), 'data-cl-status': st, 'data-cl-cycles': m ? m.cycles : 0, style: 'direction:ltr;text-align:left', text: t('cl_cycles') + ': ' + (m ? m.cycles : 0) + '   ' + t('cl_status') + ': ' + t('st_' + st) }));
+    box.appendChild(h('div', { class: 'msg ' + (st === 'done' ? 'ok' : (st === 'deadlock' || st === 'timeout' ? 'bad' : '')), 'data-cl-status': st, 'data-cl-cycles': m ? m.cycles : 0, text: t('cl_cycles') + ': ' + (m ? m.cycles : 0) + ' · ' + t('cl_status') + ': ' + t('st_' + st) }));
     return box;
   }
   function judgeView() {
@@ -147,7 +147,7 @@
     var total = C.TASKS.reduce(function (s, x) { return s + (a.stars[x.id] || 0); }, 0);
     main.appendChild(App.intro(t('cl_intro')));
     var top = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('cl_task') + ' ', selT), (S.totalEl = h('span', { class: 'dim', 'data-cl-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + C.TASKS.length * 3 }))),
-      h('p', { text: tk.brief[App.lang] }), h('p', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('cl_syntax') }));
+      h('p', { text: tk.brief[App.lang] }), h('p', { class: 'dim', dir: 'auto', 'data-help-lines': '1', text: t('cl_syntax') }));
     main.appendChild(top);
     var bSol = tk.ref ? App.solButton('cl', function () {
       if (S.single) { if (bOne) bOne.click(); }

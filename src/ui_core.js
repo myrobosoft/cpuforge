@@ -351,8 +351,25 @@
     }
     return f;
   };
+  // isolates a left-to-right run (numbers, code) so it keeps its order inside a Persian sentence
+  App.ltr = function (s) { return '\u2066' + s + '\u2069'; };
+  // A line made of Persian labels and numbers must read right to left, with each number/code run kept in its own
+  // left-to-right island. (Forcing the whole line left to right scrambles it: lists come out backwards.)
+  var FA_LETTER = /[\u0621-\u064a\u067e-\u06cc]/;
+  App.bidi = function (s) {
+    return s.split(/(\s+·\s+|\s{3,}|\n)/).map(isolate).join('');
+  };
+  function isolate(part) {
+    return part.replace(/[^\u0600-\u06ff\u200c\n]+/g, function (run) {
+      var m = /^([\s:·+=,;.—–]*)([\s\S]*?)([\s:·+=,;—–-]*)$/.exec(run);
+      return m[2] && /[A-Za-z0-9]/.test(m[2]) ? m[1] + App.ltr(m[2]) + m[3] : run;
+    });
+  }
   App.h = function (tag, attrs) {
     var el = document.createElement(tag);
+    if (attrs && App.lang === 'fa' && typeof attrs.style === 'string' && typeof attrs.text === 'string' && /direction:\s*ltr/.test(attrs.style) && FA_LETTER.test(attrs.text) && attrs.text.indexOf('\u2066') < 0) {
+      attrs = Object.assign({}, attrs, { style: attrs.style.replace(/direction:\s*ltr;?/, '').replace(/text-align:\s*(left|start);?/, ''), dir: 'rtl', text: App.bidi(attrs.text) });
+    }
     if (attrs) for (var k in attrs) {
       var v = attrs[k];
       if (v === null || v === undefined || v === false) continue;

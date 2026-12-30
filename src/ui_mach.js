@@ -133,7 +133,7 @@
     box.appendChild(chipView());
     box.appendChild(h('h4', { text: t('mc_regs') })); box.appendChild(regsView());
     if (m) box.appendChild(h('div', { class: 'dim', 'data-mc-cycles': m.cycles, style: 'direction:ltr;text-align:left', text: t('mc_cyc') + ': ' + m.cycles + ' · ' + t('mc_ins') + ': ' + m.instrs + (m.halted ? ' · ' + t('mc_halt') : '') }));
-    box.appendChild(h('div', { class: 'dim', style: 'direction:ltr;text-align:left', text: t('mc_in') + ': [' + (task().bench.input || []).join(', ') + ']   ' + t('mc_out') + ': [' + (m ? m.out.map(function (o) { return o.v; }).join(', ') : '') + ']', 'data-mc-out': m ? m.out.map(function (o) { return o.v; }).join(',') : '' }));
+    box.appendChild(h('div', { class: 'dim', text: t('mc_in') + ': ' + App.ltr('[' + (task().bench.input || []).join(', ') + ']') + ' · ' + t('mc_out') + ': ' + App.ltr('[' + (m ? m.out.map(function (o) { return o.v; }).join(', ') : '') + ']'), 'data-mc-out': m ? m.out.map(function (o) { return o.v; }).join(',') : '' }));
     box.appendChild(h('h4', { text: t('mc_mem') })); box.appendChild(memView());
     box.appendChild(h('h4', { text: t('mc_list') })); box.appendChild(listView());
     return box;
@@ -142,7 +142,7 @@
     var box = h('div'), r = S.res; if (!r) return box;
     if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t(errKey()), editor: S.ta, attrs: { 'data-mc-jerr': '1' } })); return box; }
     var tb = h('table', { class: 'tt', style: 'direction:ltr' });
-    r.tests.forEach(function (x) { tb.appendChild(h('tr', null, h('td', { text: '#' + x.n }), h('td', { class: x.verdict === 'AC' ? 'ok' : 'bad', text: x.verdict + (x.error ? ' — ' + x.error : '') }), h('td', { text: x.cycles + ' ' + t('mc_cyc') }))); });
+    r.tests.forEach(function (x) { tb.appendChild(h('tr', null, h('td', { text: '#' + x.n }), h('td', { class: x.verdict === 'AC' ? 'ok' : 'bad', text: x.verdict + (x.error ? ' — ' + App.errText(x.error) : '') }), h('td', { text: x.cycles + ' ' + t('mc_cyc') }))); });
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-mc-stars': r.stars.map(function (s) { return s ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left',
       text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + t('mc_worst') + ' ' + r.worst + ' ' + t('mc_cyc') + ' / ' + t('mc_par') + ' ' + r.par.worst + ' · ' + r.bytes + ' B / ' + t('mc_par') + ' ' + r.par.bytes + ' B' }));
@@ -169,14 +169,14 @@
     tb.appendChild(h('tr', null, h('th', { text: t('lc_lang') }), h('th', { text: t('lc_lines') }), h('th', { text: t('mc_bytes') }), h('th', { text: t('mc_cyc') }), h('th', { text: '★' }), h('th', { text: t('lc_vs') })));
     function name(r) { return (r.mine ? t('lc_mine') + ' · ' : '') + t('lc_' + r.lang); }
     rows.forEach(function (r) {
-      var good = r.ok && r.correct, vs = good && base && base.ok && r !== base ? '×' + (r.bytes / base.bytes).toFixed(1) + ' B · ×' + (r.cycles / base.cycles).toFixed(1) + ' ' + t('mc_cyc') : '';
+      var good = r.ok && r.correct, vs = good && base && base.ok && r !== base ? t('mc_bytes') + ' ' + App.ltr('×' + (r.bytes / base.bytes).toFixed(1)) + ' · ' + t('mc_cyc') + ' ' + App.ltr('×' + (r.cycles / base.cycles).toFixed(1)) : '';
       var note = !r.ok ? (r.errorLine ? 'L' + r.errorLine + ' ' : '') + r.error : r.correct ? '' : t('lc_wrong');
       tb.appendChild(h('tr', { 'data-lc-row': r.lang + (r.mine ? '-mine' : ''), 'data-lc-ok': good ? '1' : '0' }, h('td', { text: name(r) }), h('td', { text: String(r.lines) }), h('td', { text: good ? r.bytes : '—' }), h('td', { text: good ? r.cycles : '—' }),
         h('td', { text: good ? '★'.repeat(r.stars) : '' }), h('td', { class: good ? '' : 'bad', text: note || vs })));
     });
     box.appendChild(h('p', { class: 'dim', text: t('lc_intro') })); box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
     var ins = LC.insight(rows.filter(function (r) { return !r.mine; }));
-    ['c', 'py'].forEach(function (l) { var x = ins[l]; if (x) box.appendChild(h('p', { 'data-lc-ratio': l, text: t('lc_ratio').replace('{n}', t('lc_' + l)).replace('{l}', x.lines).replace('{b}', x.bytes).replace('{c}', x.cycles) })); });
+    ['c', 'py'].forEach(function (l) { var x = ins[l]; if (x) box.appendChild(h('p', { 'data-lc-ratio': l, text: t('lc_ratio').replace('{n}', t('lc_' + l)).replace('{l}×', App.ltr(x.lines + '×')).replace('{b}×', App.ltr(x.bytes + '×')).replace('{c}×', App.ltr(x.cycles + '×')) })); });
     var c0 = rows.filter(function (r) { return r.lang === 'c' && !r.mine; })[0];
     box.appendChild(h('p', { class: 'dim', 'data-lc-moral': base && c0 && base.lines < c0.lines ? 'short' : 'normal', text: t(base && c0 && base.lines < c0.lines ? 'lc_short' : 'lc_moral') }));
     box.appendChild(h('div', { class: 'row wrap' }, h('button', { 'data-lc-mine': '1', text: t('lc_btn'), onclick: function () {

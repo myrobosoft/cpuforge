@@ -330,6 +330,16 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.90.2 — Persian screens read correctly / صفحه‌های فارسی درست خوانده می‌شوند
+
+- Fixed: number lists and symbol lines on Persian screens could appear in reverse order (cluster inputs/outputs and others).
+- Robot and machine judge messages are now in Persian; syntax help for PLC, cluster and robot lists one item per line.
+- The robot signal chart is no longer stretched or clipped on phones; keyboard-only hints are hidden on touch screens.
+
+- رفع شد: در صفحه‌های فارسی فهرست عددها و خط‌های دارای نماد گاهی برعکس دیده می‌شدند (ورودی و خروجی خوشهٔ هسته‌ها و چند جای دیگر).
+- پیام‌های داور ربات و ماشین فارسی شدند؛ راهنمای دستورهای PLC، خوشه و ربات هر مورد را در یک خط نشان می‌دهد.
+- نمودار سیگنال ربات روی گوشی دیگر کشیده یا بریده نمی‌شود؛ راهنمای مخصوص صفحه‌کلید روی صفحهٔ لمسی پنهان است.
+
 ### v2.90.1 — Line numbers on examples / شمارهٔ خط در نمونه‌ها
 
 **English**

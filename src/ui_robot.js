@@ -15,7 +15,7 @@
     rb_back: { en: '◂ Back', fa: '◂ عقب' }, rb_play: { en: '▶ Run', fa: '▶ اجرا' }, rb_pause: { en: '⏸ Pause', fa: '⏸ توقف' },
     rb_judge: { en: '✔ Judge (visible + hidden track)', fa: '✔ داوری (مسیر دیده‌شده + مسیر پنهان)' }, rb_err: { en: 'Error', fa: 'خطا' },
     rb_io: { en: 'Sensors: bit0 left · bit1 centre · bit2 right (1 = black).  Motors: bit0 left fwd · bit1 right fwd · bit2 left rev · bit3 right rev.  Distance (obstacle tracks): write 64 + n to the output port (n: 0 front, 1 left, 2 right), then read input bits 3..7 = centimetres, 31 = nothing in range.  AVR: `in r16, PINB` / `out PORTB, r17`.  ARM: `swi 2` (→ r0) / `swi 1` (r0).  Finish: all 3 sensors black → stop (AVR `sleep`, ARM `swi 0`).',
-      fa: 'سنسورها: بیت۰ چپ · بیت۱ وسط · بیت۲ راست (۱ = سیاه).  موتورها: بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب.  فاصله (مسیرهای مانع‌دار): عدد ۶۴ + n را به پورت خروجی بنویس (n: ۰ جلو، ۱ چپ، ۲ راست)، بعد بیت‌های ۳ تا ۷ ورودی را بخوان = سانتی‌متر، ۳۱ = چیزی در برد نیست.  AVR: ‏`in r16, PINB` / ‏`out PORTB, r17`.  ARM: ‏`swi 2` (به r0) / ‏`swi 1` (از r0).  پایان: هر ۳ سنسور سیاه ← توقف (AVR: ‏`sleep`، ARM: ‏`swi 0`).' },
+      fa: 'سنسورها: بیت۰ چپ · بیت۱ وسط · بیت۲ راست (۱ = سیاه).  موتورها: بیت۰ چپ جلو · بیت۱ راست جلو · بیت۲ چپ عقب · بیت۳ راست عقب.  فاصله (مسیرهای مانع‌دار): عدد \u206664 + n\u2069 را به پورت خروجی بنویس (n: ۰ جلو، ۱ چپ، ۲ راست)، بعد بیت‌های ۳ تا ۷ ورودی را بخوان = سانتی‌متر، ۳۱ = چیزی در برد نیست.  AVR: ‏`in r16, PINB` / ‏`out PORTB, r17`.  ARM: ‏`swi 2` (به r0) / ‏`swi 1` (از r0).  پایان: هر ۳ سنسور سیاه ← توقف (AVR: ‏`sleep`، ARM: ‏`swi 0`).' },
     rb_stat: { en: 'time', fa: 'زمان' }, rb_sens: { en: 'sensors', fa: 'سنسورها' }, rb_mot: { en: 'motors', fa: 'موتورها' }, rb_cyc: { en: 'cycles', fa: 'چرخه' },
     rb_finish: { en: 'Finished! Stopped on the bar.', fa: 'تمام شد! روی نوار ایستاد.' }, rb_finish_sumo: { en: 'Done! The block is over the edge.', fa: 'تمام شد! بلوک از لبه رد شد.' }, rb_lost: { en: 'Failed', fa: 'شکست' },
     rb_stars: { en: 'Stars: finish · also finish the hidden mirrored track · fast (≤ 1.3× reference time)', fa: 'ستاره‌ها: به پایان رسیدن · رسیدن در مسیر قرینهٔ پنهان · سریع (حداکثر ۱٫۳ برابر زمان مرجع)' },
@@ -86,7 +86,8 @@
   }
   // the strip chart: the last 400 steps (4 s) of the three line sensors, the two wheel speeds and (on tracks with obstacles) the front distance
   function drawChart() {
-    var cv = S.chart, c = cv.getContext('2d'), s = S.sim, W = cv.width, H = cv.height, n = 400, hs = s ? s.hist.slice(-n) : [], i, k, x0 = 64, pw = W - x0 - 6, rowH = 16, y;
+    var cv = S.chart; if (cv.clientWidth > 100 && Math.abs(cv.width - cv.clientWidth) > 2) cv.width = cv.clientWidth;
+    var c = cv.getContext('2d'), s = S.sim, W = cv.width, H = cv.height, n = 400, hs = s ? s.hist.slice(-n) : [], i, k, x0 = 64, pw = W - x0 - 6, rowH = 16, y;
     var cs = getComputedStyle(document.documentElement), fg = cs.getPropertyValue('--text') || '#e5e7eb';
     c.clearRect(0, 0, W, H); c.fillStyle = '#e9edf1'; c.fillRect(0, 0, W, H); c.font = '12px sans-serif'; c.textBaseline = 'middle'; c.fillStyle = '#334155';
     ['L', 'C', 'R'].forEach(function (nm, r) { c.fillText(nm + ' ●', 8, 12 + r * (rowH + 2)); });
@@ -118,7 +119,7 @@
   function judgeView() {
     var r = S.res, box = h('div'); if (!r) return box;
     if (r.stage !== 'run') { box.appendChild(App.errBox(r.errors, { title: t('rb_err'), editor: S.ta, attrs: { 'data-rb-jerr': '1' } })); return box; }
-    r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.status === 'finish' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.status === 'finish' ? (x.ticks / 100).toFixed(2) + ' s' : x.msg) })); });
+    r.tests.forEach(function (x) { box.appendChild(h('div', { class: x.status === 'finish' ? 'good-t' : 'bad-t', style: 'text-align:start', text: '#' + x.n + ' ' + x.name[App.lang] + ' — ' + (x.status === 'finish' ? (x.ticks / 100).toFixed(2) + ' s' : App.errText(x.msg)) })); });
     box.appendChild(h('div', { class: 'msg ' + (r.ok ? 'ok' : 'bad'), 'data-rb-stars': r.stars.map(function (q) { return q ? 1 : 0; }).join(''), style: 'direction:ltr;text-align:left', text: (r.stars[0] ? '★' : '☆') + (r.stars[1] ? '★' : '☆') + (r.stars[2] ? '★' : '☆') + '   ' + t('rb_par') + ' ' + (r.par.ticks / 100).toFixed(2) + ' s · ' + r.bytes + ' B' }));
     box.appendChild(h('div', { class: 'dim', text: t('rb_stars') })); return box;
   }
@@ -144,7 +145,7 @@
       if (S.res.stage === 'run') { var n = S.res.stars.filter(Boolean).length, k = key(), old = a.stars[k] || 0; if (n > old) a.stars[k] = n; App.persist(); App.won(n, old); } refresh(); } });
     var total = R.TASKS.reduce(function (s, x) { return s + (a.stars[a.arch + x.id] || 0); }, 0);
     var left = h('div', { class: 'panel' }, h('div', { class: 'row wrap' }, h('label', null, t('rb_task') + ' ', selT), h('label', null, t('rb_arch') + ' ', selA), h('label', null, t('rb_lang') + ' ', selL), h('span', { class: 'dim', 'data-rb-total': total, style: 'direction:ltr', text: '★ ' + total + ' / ' + R.TASKS.length * 3 })),
-      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bEx, bEx2, bJ, a.lang === 'asm' ? App.solButton('rb', function () { S.ta.value = R.refSrc(a.arch, task().id); S.ta.dispatchEvent(new Event('input')); }) : null), h('p', { class: 'dim', style: a.lang === 'asm' ? 'direction:ltr;text-align:left' : 'unicode-bidi:plaintext;text-align:start', text: a.lang === 'asm' ? t('rb_io') : t(a.lang === 'c' ? 'rb_io_c' : 'rb_io_py') }), S.jbox);
+      h('p', { text: task().brief[App.lang] }), S.ta, h('div', { class: 'row wrap' }, bAsm, bEx, bEx2, bJ, a.lang === 'asm' ? App.solButton('rb', function () { S.ta.value = R.refSrc(a.arch, task().id); S.ta.dispatchEvent(new Event('input')); }) : null), h('p', { class: 'dim', dir: 'auto', 'data-help-lines': '1', 'data-rb-io': a.lang, text: t(a.lang === 'c' ? 'rb_io_c' : a.lang === 'py' ? 'rb_io_py' : 'rb_io').replace(/\. +(?=(?:[^`]*`[^`]*`)*[^`]*$)/g, '.\n') }), S.jbox);
     var slider = h('input', { type: 'range', min: 1, max: 20, value: a.speed || 5, 'data-rb-speed': '1', 'aria-label': t('rb_speed'), oninput: function (e) { a.speed = +e.target.value; spLbl.textContent = '×' + a.speed; App.persist(); } }), spLbl = h('span', { class: 'dim', 'data-rb-speedlbl': '1', text: '×' + (a.speed || 5) });
     var right = h('div', { class: 'panel' }, S.cv, h('div', { class: 'row wrap' }, bStep, bStep2, S.btnBack, S.btnPlay, h('label', { class: 'row', style: 'gap:.3em' }, t('rb_speed'), slider, spLbl)), S.info, h('p', { class: 'dim', style: 'margin:.6em 0 .2em', text: t('rb_chart') }), S.chart);
     main.appendChild(h('div', { class: 'argrid c8grid' }, left, right));

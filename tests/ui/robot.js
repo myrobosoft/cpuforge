@@ -22,7 +22,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium } 
   const r6 = await p.evaluate(() => window.Robot.refSrc('arm', 'R6')); await p.fill('[data-rb-code]', r6); await p.click('[data-rb-asm]'); await p.click('[data-rb-step50]');
   must(/%/.test(await p.locator('[data-rb-ticks]').innerText()), 'wheel speed shown on a PWM mission');
   await p.click('[data-rb-judge]'); must(await p.locator('[data-rb-stars]').getAttribute('data-rb-stars') === '111', 'R6 ARM reference earns 3 stars');
-  await p.fill('[data-rb-code]', refA); await p.click('[data-rb-judge]'); must(/speed limit/.test(await p.locator('[data-rb-jbox], body').first().innerText()), 'classic follower hits the speed limit');
+  await p.fill('[data-rb-code]', refA); await p.click('[data-rb-judge]'); must(/حد سرعت/.test(await p.locator('[data-rb-jbox], body').first().innerText()), 'classic follower hits the speed limit');
   await p.selectOption('[data-rb-task]', 'R7'); await p.waitForSelector('[data-rb-code]');
   const r7 = await p.evaluate(() => window.Robot.refSrc('arm', 'R7')); await p.fill('[data-rb-code]', r7); await p.click('[data-rb-judge]'); must(await p.locator('[data-rb-stars]').getAttribute('data-rb-stars') === '111', 'R7 ARM reference earns 3 stars');
   await p.selectOption('[data-rb-task]', 'R1'); await p.waitForSelector('[data-rb-code]');
