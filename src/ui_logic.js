@@ -884,7 +884,7 @@
     LL.svg.addEventListener('pointerup', onUp);
     LL.svg.addEventListener('pointercancel', function () { LL.pan = null; LL.wiring = null; LL.drag = null; LL.armed = null; drawSvg(); });
     LL.listBox = h('div', { class: 'mlist' });
-    LL.briefBox = h('div'); LL.lessonBox = h('div', { 'data-lesson-box': '1' }); LL.tutBox = h('div'); LL.palBox = h('div', { class: 'pal' });
+    LL.briefBox = h('div', { 'data-brief-side': '1' }); LL.lessonBox = h('div', { 'data-lesson-box': '1' }); LL.tutBox = h('div'); LL.palBox = h('div', { class: 'pal' });
     LL.statsBox = h('div'); LL.resBox = App.live(h('div'));
     var left = h('div', { class: 'panel' }, h('h3', { text: t('mission') }), LL.listBox);
     var center = h('div', null,
@@ -923,6 +923,13 @@
     var right = h('div', null, h('div', { class: 'panel', 'data-tour': 'stats' }, LL.statsBox),
     h('div', { class: 'panel', style: 'margin-top:12px' }, LL.resBox));
     root.appendChild(h('div', { class: 'lab' }, left, center, right));
+    // wide screens: the mission text sits in the side column, so the board and its Check button fit on a laptop screen
+    var wide = window.matchMedia('(min-width:1151px)');
+    var placeBrief = function () {
+      if (!LL || !LL.briefBox || !center.isConnected) { wide.removeEventListener('change', placeBrief); return; }
+      if (wide.matches) right.insertBefore(LL.briefBox, right.firstChild); else center.insertBefore(LL.briefBox, center.firstChild);
+    };
+    wide.addEventListener('change', placeBrief); placeBrief();
     // phones start with the whole board in view (an old 1.5x default pushed the output lamp off screen); zooming in is the player's choice
     if (!App.save.zoomSet) App.save.zoom = 1;
     applyZoom();

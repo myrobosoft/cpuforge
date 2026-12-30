@@ -2,6 +2,14 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.90.3 — Laptop screens / نمای لپ‌تاپ
+
+- Logic Lab on wide screens: the mission text moved to the side column, so the board and the Check button fit on a laptop screen without scrolling.
+- Shorter code editors on low screens (PLC, robot, AVR/ARM), so the run buttons are closer.
+
+- آزمایشگاه منطق در صفحه‌های پهن: متن مأموریت به ستون کناری رفت تا بوم و دکمهٔ «بررسی» روی لپ‌تاپ بدون پیمایش دیده شوند.
+- ویرایشگر کد در صفحه‌های کوتاه کوچک‌تر شد (PLC، ربات، AVR/ARM) تا دکمه‌های اجرا نزدیک‌تر باشند.
+
 ## v2.90.2 — Persian screens read correctly / صفحه‌های فارسی درست خوانده می‌شوند
 
 - Fixed: number lists and symbol lines on Persian screens could appear in reverse order (cluster inputs/outputs and others).

@@ -635,6 +635,14 @@ button.errline { padding: 2px 10px; text-decoration: underline; }
 .errmsg { flex: 1 1 12em; }
 .errsrc { flex: 1 1 100%; direction: ltr; text-align: left; font-family: var(--mono); font-size: .82rem; white-space: pre; overflow-x: auto; opacity: .85; }
 
+/* laptop screens: keep the board (and editors) short enough that the action buttons stay on screen */
+@media (min-width: 1151px) {
+  .lab .bench:not(.full) .cvwrap { width: 100%; max-width: max(560px, calc((100vh - 320px) * 1.73)); margin-inline: auto; }
+  .lab > div:last-child > [data-brief-side] { margin-bottom: 12px; }
+}
+@media (min-width: 1151px) and (max-height: 860px) {
+  textarea[data-pl-code], textarea[data-rb-code], textarea[data-mc-code] { height: 34vh; min-height: 11em; }
+}
 /* @no-light */
 .st-wrap { direction: ltr; } .st-board { width: 100%; height: auto; display: block; margin-bottom: 8px; }
 .st-board .pcb { fill: #0d2a1f; stroke: #2f6b4f; stroke-width: 2; } .st-board .trace { stroke: #3d7a5c; stroke-width: 2.5; fill: none; }
