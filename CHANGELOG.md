@@ -2,6 +2,18 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.90.0 — Python and C school / آموزش پایتون و C
+
+**English**
+- A new school in the Software world: Python or C from zero, nine short lessons and two races.
+- Every example runs one line at a time, with the variables shown as they change; the assembly the chip really runs is one tap away.
+- Both languages share the same exercises, so you can switch and compare. Programs run on the simulated 8-bit chip (numbers 0 to 255).
+
+**فارسی**
+- آموزش تازه در دنیای نرم‌افزار: پایتون یا C از صفر، با ۹ درس کوتاه و ۲ مسابقه.
+- هر نمونه خط‌به‌خط اجرا می‌شود و تغییر متغیرها را می‌بینی؛ اسمبلی‌ای که تراشه واقعاً اجرا می‌کند هم با یک لمس دیده می‌شود.
+- تمرین‌های دو زبان یکی است و می‌توانی جابه‌جا شوی و مقایسه کنی. برنامه‌ها روی تراشهٔ ۸ بیتیِ شبیه‌سازی‌شده اجرا می‌شوند (عدد ۰ تا ۲۵۵).
+
 ## v2.89.0 — Line numbers and clearer errors / شمارهٔ خط و پیام خطای روشن‌تر
 
 - **EN:** every code box now has line numbers, and wrong lines turn red.

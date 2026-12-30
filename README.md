@@ -330,6 +330,18 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.90.0 — Python and C school / آموزش پایتون و C
+
+**English**
+- A new school in the Software world: Python or C from zero, nine short lessons and two races.
+- Every example runs one line at a time, with the variables shown as they change; the assembly the chip really runs is one tap away.
+- Both languages share the same exercises, so you can switch and compare. Programs run on the simulated 8-bit chip (numbers 0 to 255).
+
+**فارسی**
+- آموزش تازه در دنیای نرم‌افزار: پایتون یا C از صفر، با ۹ درس کوتاه و ۲ مسابقه.
+- هر نمونه خط‌به‌خط اجرا می‌شود و تغییر متغیرها را می‌بینی؛ اسمبلی‌ای که تراشه واقعاً اجرا می‌کند هم با یک لمس دیده می‌شود.
+- تمرین‌های دو زبان یکی است و می‌توانی جابه‌جا شوی و مقایسه کنی. برنامه‌ها روی تراشهٔ ۸ بیتیِ شبیه‌سازی‌شده اجرا می‌شوند (عدد ۰ تا ۲۵۵).
+
 ### v2.89.0 — Line numbers and clearer errors / شمارهٔ خط و پیام خطای روشن‌تر
 - **EN:** every code box now has line numbers, and wrong lines turn red.
   - Errors are listed one per row with the line of code next to them. Tap "Line 3" to jump there.

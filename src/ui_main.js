@@ -20,7 +20,7 @@
   function sumStars(o) { var s = 0, k; o = o || {}; for (k in o) s += +o[k] || 0; return s; }
   App.WORLDS = [
     { id: 'hw', icon: '🔌', tabs: ['logic', 'quick', 'cpu', 'mach'] },
-    { id: 'sw', icon: '💻', tabs: ['asmschool', 'chal', 'contest', 'bughunt', 'chip8'] },
+    { id: 'sw', icon: '💻', tabs: ['codeschool', 'asmschool', 'chal', 'contest', 'bughunt', 'chip8'] },
     { id: 'ctl', icon: '🤖', tabs: ['plc', 'robot', 'cluster'] },
     { id: 'mk', icon: '🎮', tabs: ['arcade', 'gfx', 'console', 'computer'] }
   ];
@@ -31,6 +31,7 @@
     switch (tab) {
       case 'quick': return S.quick && S.quick.stars || 0;
       case 'asmschool': return sumStars(S.asmschool && S.asmschool.stars);
+      case 'codeschool': return sumStars(S.codeschool && S.codeschool.stars);
       case 'bughunt': return sumStars(S.bugs && S.bugs.stars);
       case 'mach': return sumStars(S.mach && S.mach.stars);
       case 'plc': return sumStars(S.plc && S.plc.stars);
@@ -358,7 +359,7 @@
     return el;
   }
   var NEEDS_ASM = ['cpu', 'chal', 'contest', 'bughunt', 'arcade', 'gfx', 'console'];
-  var LAB_ICON = { asmschool: '🎓', bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
+  var LAB_ICON = { codeschool: '🐍', asmschool: '🎓', bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
     sound: { en: 'Sound', fa: 'صدا' },
     about_lab: { en: 'About this lab', fa: 'این بخش چیست؟' },
@@ -366,7 +367,7 @@
     md_logic: { en: 'Gates, adders, memory', fa: 'گیت، جمع‌کننده، حافظه' }, md_cpu: { en: 'Design a processor and program it', fa: 'پردازنده طراحی و برنامه‌ریزی کن' }, md_mach: { en: 'Real chips: assembly, C, Python', fa: 'تراشهٔ واقعی: اسمبلی، C، پایتون' },
     md_chal: { en: 'Crack and fix small programs', fa: 'برنامه‌ها را بشکن و درست کن' }, md_contest: { en: 'Problems with an automatic judge', fa: 'مسئله با داور خودکار' }, md_chip8: { en: 'A classic game machine', fa: 'ماشین بازی کلاسیک' },
     md_plc: { en: 'Run factory machines', fa: 'ماشین‌های کارخانه را بران' }, md_robot: { en: 'Line follower, maze, sumo', fa: 'تعقیب خط، ماز، سومو' }, md_cluster: { en: 'Many small cores together', fa: 'چند هستهٔ کوچک با هم' },
-    md_bughunt: { en: 'Fix broken programs', fa: 'برنامهٔ خراب را درست کن' }, asm_first: { en: 'New to assembly? Start here', fa: 'اسمبلی بلد نیستی؟ از اینجا شروع کن' }, md_asmschool: { en: 'Learn assembly from zero', fa: 'اسمبلی از صفر' }, md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
+    md_bughunt: { en: 'Fix broken programs', fa: 'برنامهٔ خراب را درست کن' }, asm_first: { en: 'New to assembly? Start here', fa: 'اسمبلی بلد نیستی؟ از اینجا شروع کن' }, md_codeschool: { en: 'Learn programming from zero', fa: 'برنامه‌نویسی از صفر' }, md_asmschool: { en: 'Learn assembly from zero', fa: 'اسمبلی از صفر' }, md_quick: { en: '2 minutes: 0 or 1?', fa: '۲ دقیقه: صفر یا یک؟' }, md_arcade: { en: 'Small games on your CPU', fa: 'بازی‌های کوچک روی CPU تو' }, md_gfx: { en: 'Draw with many cores', fa: 'نقاشی با چند هسته' }, md_console: { en: 'Build a game console', fa: 'کنسول بازی بساز' }, md_computer: { en: 'Buy parts, build a computer', fa: 'قطعه بخر، کامپیوتر بساز' }
   });
   function menuGrid() {
     var stars = function (k) {
@@ -457,6 +458,7 @@
     else if (App.tab === 'quick') App.quickLab.mount(main);
     else if (App.tab === 'story') App.story.mount(main);
     else if (App.tab === 'asmschool') App.asmSchool.mount(main);
+    else if (App.tab === 'codeschool') App.codeSchool.mount(main);
     else if (App.tab === 'bughunt') App.bugLab.mount(main);
     else if (App.tab === 'chal') App.chalLab.mount(main);
     else if (App.tab === 'contest') App.contestLab.mount(main);
@@ -493,8 +495,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');
-    App.tab = ['roadmap', 'story', 'asmschool', 'bughunt', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
-    var q = /[?&]tab=(roadmap|story|asmschool|bughunt|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
+    App.tab = ['roadmap', 'story', 'codeschool', 'asmschool', 'bughunt', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
+    var q = /[?&]tab=(roadmap|story|codeschool|asmschool|bughunt|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
     if (q) App.tab = q[1];
     // a shared circuit link: "...#c=CODE" (works at start-up and when pasted into an already open tab)
     function openShare() {
