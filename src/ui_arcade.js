@@ -195,7 +195,7 @@
     d1.appendChild(r1); box.appendChild(d1);
     // A2
     var d2 = det('A2', t('ac2_t'), t('ac2_b')), r2 = h('div', { 'data-ac-res': 'A2' }), inp = h('input', { type: 'text', 'aria-label': App.t('a11y_input'), inputmode: 'text', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', 'data-ac-seq': '1', style: 'min-width:14em;direction:ltr', placeholder: '8, 8, 2' });
-    d2.appendChild(h('pre', { class: 'asmsrc', text: A.BUGGY.split('\n').slice(24, 62).join('\n') }));
+    d2.appendChild(h('pre', { class: 'asmsrc', 'data-ln-start': '25', text: A.BUGGY.split('\n').slice(24, 62).join('\n') }));
     function go() {
       var parts = App.normDigits(inp.value).split(/[\s,;]+/).filter(Boolean), seq = parts.map(Number); r2.innerHTML = '';
       if (!parts.length || seq.some(function (n) { return !/^\d+$/.test(String(n)) || n < 0 || n > 15; }) || seq.length > 20) { r2.appendChild(h('div', { class: 'msg bad', text: t('ac_badseq') })); return; }

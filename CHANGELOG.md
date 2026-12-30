@@ -2,6 +2,14 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.90.1 — Line numbers on examples / شمارهٔ خط در نمونه‌ها
+
+**English**
+- Code that is only shown (examples in both schools, the help, program listings) now has line numbers too.
+
+**فارسی**
+- کدهایی که فقط نمایش داده می‌شوند (نمونه‌های هر دو آموزش، راهنما و فهرست برنامه‌ها) هم شمارهٔ خط دارند.
+
 ## v2.90.0 — Python and C school / آموزش پایتون و C
 
 **English**

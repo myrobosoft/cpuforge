@@ -603,7 +603,10 @@ html.has-codekeys body { padding-bottom: calc(var(--ck-h, 96px) + 40vh); }
 .st-ch .row button { text-align: start; }
 .bg-work textarea { min-height: 9rem; }
 .as-code { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; font-family: var(--mono); font-size: .88rem; text-align: left; }
-.as-code span.on { background: #f0c06033; display: inline-block; min-width: 100%; }
+/* line numbers on code that is only shown */
+pre.ln > .cl { display: block; }
+pre.ln > .cl::before { counter-increment: cl; content: counter(cl); display: inline-block; min-width: 2.2em; margin-right: .8em; padding-right: .4em; text-align: right; border-right: 1px solid var(--line); color: var(--dim); user-select: none; -webkit-user-select: none; }
+.as-code span.on { background: #f0c06033; }
 .as-regs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .as-regs span { border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; text-align: center; min-width: 44px; }
 .as-regs small { display: block; opacity: .7; font-family: var(--mono); } .as-regs b { font-family: var(--mono); }

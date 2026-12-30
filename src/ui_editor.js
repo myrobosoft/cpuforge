@@ -43,13 +43,41 @@
     ta.cfNumbers = { mark: function (lines) { bad = {}; lines.forEach(function (l) { bad[l] = true; }); draw(true); } };
     style(); draw(true);
   }
+  // code that is only shown (examples, help, listings) gets the same numbers. They are drawn by CSS, so the text of the
+  // block, what "copy" gives and what a screen reader says stay exactly the code.
+  var NOT_CODE = '.edcol pre, [data-pz-brief]';
+  function number(pre) {
+    if (pre.matches(NOT_CODE)) return;
+    if (!/\n[^\n]*\S/.test(pre.textContent.replace(/^\s+/, ''))) return; // one line needs no number
+    var kids = Array.prototype.slice.call(pre.children);
+    if (kids.length) {
+      if (!kids.every(function (k) { return k.tagName === 'SPAN'; })) return;
+      kids.forEach(function (k) { k.classList.add('cl'); });
+    } else {
+      var lines = pre.textContent.match(/[^\n]*\n|[^\n]+$/g);
+      if (!lines) return;
+      pre.textContent = '';
+      lines.forEach(function (l) { pre.appendChild(h('span', { class: 'cl', text: l })); });
+    }
+    var from = +pre.getAttribute('data-ln-start') || 1;
+    pre.style.counterReset = 'cl ' + (from - 1);
+    pre.classList.add('ln');
+  }
   function scan(node) {
     if (node.nodeType !== 1) return;
     if (node.matches('textarea.asmbox')) wrap(node);
-    else Array.prototype.forEach.call(node.querySelectorAll('textarea.asmbox'), wrap);
+    else if (node.matches('pre')) number(node);
+    else {
+      Array.prototype.forEach.call(node.querySelectorAll('textarea.asmbox'), wrap);
+      Array.prototype.forEach.call(node.querySelectorAll('pre'), number);
+    }
   }
   new MutationObserver(function (list) {
-    list.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, scan); });
+    list.forEach(function (m) {
+      // a listing whose text is replaced later is numbered again
+      if (m.target.tagName === 'PRE') { if (!m.target.children.length) number(m.target); return; }
+      Array.prototype.forEach.call(m.addedNodes, scan);
+    });
   }).observe(document.body, { childList: true, subtree: true });
   scan(document.body);
 
