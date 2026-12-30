@@ -330,6 +330,14 @@ On a phone the connection dots hide under the finger while dragging a wire. Now 
 - **EN:** new players now start in English. Add `?lang=fa` to the link to open the Persian version (and `?lang=en` for English); the **EN / فا** button still switches and your choice is remembered. Players who already chose or used Persian keep Persian: a saved language always wins over the default. The page itself starts left-to-right until Persian is chosen. The UI tests open the game with `?lang=fa` because they were written against the Persian text; a new test checks the default, the parameter and the saved choice.
 - **FA:** بازیکن تازه حالا با زبان انگلیسی شروع می‌کند. برای نسخهٔ فارسی `?lang=fa` را به انتهای لینک اضافه کن (و `?lang=en` برای انگلیسی)؛ دکمهٔ **EN / فا** هنوز زبان را عوض می‌کند و انتخابت یادآوری می‌شود. بازیکنانی که قبلاً فارسی را انتخاب کرده یا با آن بازی کرده‌اند فارسی می‌مانند، چون زبان ذخیره‌شده همیشه از پیش‌فرض مهم‌تر است. صفحه تا وقتی فارسی انتخاب نشده چپ‌به‌راست باز می‌شود. تست‌های رابط بازی را با `?lang=fa` باز می‌کنند چون برای متن فارسی نوشته شده‌اند؛ یک تست تازه پیش‌فرض، پارامتر و انتخاب ذخیره‌شده را می‌سنجد.
 
+### v2.91.0 — River Patrol / گشت رودخانه
+
+- New CHIP-8 game in the style of the classic river shooters, with our own name and art: fly up a winding river, shoot boats, refuel from rafts.
+- Its full assembly source is in the editor: read it, change it, press Assemble & run.
+
+- بازی تازهٔ CHIP-8 به سبک بازی‌های قدیمی رودخانه، با نام و طراحی خودمان: روی رودخانهٔ پرپیچ پرواز کن، قایق‌ها را بزن و از کلک سوخت بگیر.
+- کد کامل اسمبلی آن در ویرایشگر است: بخوان، تغییرش بده و «اسمبل و اجرا» را بزن.
+
 ### v2.90.4 — Tidier lab tops / بالای صفحه مرتب‌تر
 
 - "About this lab", the assembly school hint and the tour offer share one row instead of three.

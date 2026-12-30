@@ -2,6 +2,14 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.91.0 — River Patrol / گشت رودخانه
+
+- New CHIP-8 game in the style of the classic river shooters, with our own name and art: fly up a winding river, shoot boats, refuel from rafts.
+- Its full assembly source is in the editor: read it, change it, press Assemble & run.
+
+- بازی تازهٔ CHIP-8 به سبک بازی‌های قدیمی رودخانه، با نام و طراحی خودمان: روی رودخانهٔ پرپیچ پرواز کن، قایق‌ها را بزن و از کلک سوخت بگیر.
+- کد کامل اسمبلی آن در ویرایشگر است: بخوان، تغییرش بده و «اسمبل و اجرا» را بزن.
+
 ## v2.90.4 — Tidier lab tops / بالای صفحه مرتب‌تر
 
 - "About this lab", the assembly school hint and the tour offer share one row instead of three.
