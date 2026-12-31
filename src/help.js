@@ -146,18 +146,18 @@
       '<li>Do L2–L9 (adders, multiplexer, decoder…), then the memory missions S1–S5.</li>' +
       '<li>Open the <b>CPU Lab</b>. In <b>Design</b> choose your parts and instructions; in <b>Program</b> write assembly for it and solve C1–C10.</li></ol>' +
       '<h3>Stars</h3><p>Logic: ★ correct, ★ small (transistors ≤ target). CPU: ★ correct, ★ fast (clock cycles ≤ target), ★ lean (gates and program size ≤ target). Stars are optional: the next mission unlocks as soon as you solve one.</p>' +
-      '<h3>When you are stuck</h3><ul><li>Each mission has <b>hints</b>: first a nudge, then the full recipe or solution. Peeking costs nothing.</li><li>The <b>Guided tour</b> below points at every part of the screen.</li><li>The <b>Glossary</b> explains words like ALU, opcode, flag.</li><li>Your work is saved automatically in this browser. Use <b>Export</b> in the top bar to keep a backup file.</li></ul>',
+      '<h3>When you are stuck</h3><ul><li>Each mission has <b>hints</b>: first a nudge, then the full recipe or solution. Peeking costs nothing.</li><li>The <b>Guided tour</b> below points at every part of the screen.</li><li>The <b>Glossary</b> explains words like ALU, opcode, flag.</li><li>Your work is saved automatically in this browser. Use <b>Export</b> in <b>⚙ Settings</b> to keep a backup file.</li></ul>',
       '<h3>این بازی چیست؟</h3><p>از کوچک‌ترین قطعه شروع می‌کنی و به کامپیوتر خودت می‌رسی: <b>گیت منطقی ← حافظه و شمارنده ← CPU خودت ← برنامه‌هایی که روی آن اجرا می‌شود</b>. هر مأموریت یک هدف و یک بررسی‌کنندهٔ خودکار دارد، پس همیشه می‌فهمی درست کرده‌ای یا نه.</p>' +
       '<h3>۱۰ دقیقهٔ اول</h3><ol><li><b>آزمایشگاه منطق</b> را باز کن، مأموریت <b>L1</b> را انتخاب کن، یک گیت AND بگذار، دو کلید را به ورودی‌هایش و خروجی‌اش را به LED وصل کن و <b>بررسی</b> را بزن.</li>' +
       '<li>L2 تا L9 (جمع‌کننده، مولتی‌پلکسر، دیکودر…) و بعد مأموریت‌های حافظه S1 تا S5 را حل کن.</li>' +
       '<li>به <b>آزمایشگاه CPU</b> برو. در تب <b>طراحی</b> قطعات و دستورها را انتخاب کن؛ در تب <b>برنامه</b> برایش اسمبلی بنویس و C1 تا C10 را حل کن.</li></ol>' +
       '<h3>ستاره‌ها</h3><p>منطق: ★ درست، ★ کوچک (ترانزیستور ≤ هدف). CPU: ★ درست، ★ سریع (کلاک ≤ هدف)، ★ لاغر (گیت و اندازهٔ برنامه ≤ هدف). ستاره اختیاری است: با حل یک مأموریت، مأموریت بعدی باز می‌شود.</p>' +
-      '<h3>وقتی گیر کردی</h3><ul><li>هر مأموریت <b>راهنمایی مرحله‌ای</b> دارد: اول یک اشاره، بعد دستور ساخت یا راه‌حل کامل. دیدنش هیچ جریمه‌ای ندارد.</li><li><b>تور راهنما</b> (پایین) همهٔ بخش‌های صفحه را نشان می‌دهد.</li><li><b>واژه‌نامه</b> کلمه‌هایی مثل ALU، اپکد و پرچم را توضیح می‌دهد.</li><li>کارهایت خودکار در همین مرورگر ذخیره می‌شود. برای نسخهٔ پشتیبان از «خروجی» در نوار بالا استفاده کن.</li></ul>')));
+      '<h3>وقتی گیر کردی</h3><ul><li>هر مأموریت <b>راهنمایی مرحله‌ای</b> دارد: اول یک اشاره، بعد دستور ساخت یا راه‌حل کامل. دیدنش هیچ جریمه‌ای ندارد.</li><li><b>تور راهنما</b> (پایین) همهٔ بخش‌های صفحه را نشان می‌دهد.</li><li><b>واژه‌نامه</b> کلمه‌هایی مثل ALU، اپکد و پرچم را توضیح می‌دهد.</li><li>کارهایت خودکار در همین مرورگر ذخیره می‌شود. برای نسخهٔ پشتیبان از «خروجی» در <b>⚙ تنظیمات</b> استفاده کن.</li></ul>')));
     d.appendChild(h('div', { class: 'row wrap', style: 'margin-top:8px' },
       h('button', { class: 'primary', text: '🎯 ' + L('Tour: Logic Lab', 'تور آزمایشگاه منطق'), onclick: function () { goTour('logic'); } }),
       h('button', { class: 'primary', text: '🎯 ' + L('Tour: CPU design', 'تور طراحی CPU'), onclick: function () { goTour('design'); } }),
       h('button', { class: 'primary', text: '🎯 ' + L('Tour: programming', 'تور برنامه‌نویسی'), onclick: function () { goTour('program'); } }),
-      [['plc', 'PLC', 'PLC'], ['robot', 'Robot', 'ربات'], ['mach', 'Machines', 'ماشین‌ها'], ['chal', 'Security', 'امنیت'], ['contest', 'Contest', 'مسابقه'], ['console', 'Console', 'کنسول'], ['chip8', 'CHIP-8', 'CHIP-8'], ['cluster', 'Cluster', 'خوشه'], ['computer', 'Computer', 'کامپیوتر']].map(function (x) {
+      [['plc', 'PLC', 'PLC'], ['robot', 'Robot', 'ربات'], ['mach', 'AVR / ARM', 'AVR / ARM'], ['chal', 'Challenges', 'چالش‌ها'], ['contest', 'Contest', 'مسابقه'], ['console', 'Console', 'کنسول'], ['chip8', 'CHIP-8', 'CHIP-8'], ['cluster', 'Cluster', 'خوشه'], ['computer', 'Computer', 'کامپیوتر']].map(function (x) {
         return h('button', { text: '🎯 ' + L('Tour: ', 'تور ') + L(x[1], x[2]), 'data-tour-go': x[0], onclick: function () { goTour(x[0]); } }); })));
     return d;
   }
@@ -333,7 +333,7 @@
   function topicFaq() {
     return html(L(
       '<h3>Questions</h3><ul>' +
-      '<li><b>A mission is locked.</b> Solve the previous mission, or tick “Open all missions” in the top bar.</li>' +
+      '<li><b>A mission is locked.</b> Solve the previous mission, or tick “Open all missions” in ⚙ Settings.</li>' +
       '<li><b>My jump does not loop / always loops.</b> Flags only change on ALU instructions. Check which one ran last before the jump (Step through it).</li>' +
       '<li><b>The answer is right in my head but Check says no.</b> Click the failing row: it loads that test into the debugger so you can step through exactly that input. Remember to handle 0 and edge values.</li>' +
       '<li><b>I get fewer stars than I expected.</b> “Fast” compares clock cycles, “lean” compares gates and program size. Open the Design tab and trim unused instructions, RAM and immediate bits.</li>' +
@@ -342,7 +342,7 @@
       '<li><b>Does it need internet?</b> No. The whole game is one file and works offline.</li></ul>' +
       '<h3>Mouse and keys</h3><ul><li>Drag: wire, or move a part · Click a switch: flip · Click a wire/part: select · <b>Delete</b>: remove selection · <b>Esc</b>: close help/tour.</li><li>In the editor: <b>Tab</b> inserts two spaces; click a line number for a breakpoint.</li></ul>',
       '<h3>پرسش‌ها</h3><ul>' +
-      '<li><b>مأموریت قفل است.</b> مأموریت قبلی را حل کن یا در نوار بالا «باز کردن همهٔ مأموریت‌ها» را تیک بزن.</li>' +
+      '<li><b>مأموریت قفل است.</b> مأموریت قبلی را حل کن یا در ⚙ تنظیمات «باز کردن همهٔ مأموریت‌ها» را تیک بزن.</li>' +
       '<li><b>پرش من حلقه نمی‌زند / همیشه حلقه می‌زند.</b> پرچم‌ها فقط با دستورهای ALU عوض می‌شوند. ببین آخرین دستور ALU قبل از پرش کدام است (قدم‌به‌قدم برو).</li>' +
       '<li><b>جواب در ذهنم درست است ولی بررسی «نه» می‌گوید.</b> روی ردیف ناموفق کلیک کن: همان آزمون در دیباگر بارگذاری می‌شود و می‌توانی دقیقاً با همان ورودی قدم‌به‌قدم بروی. حالت‌های ۰ و مرزی را هم در نظر بگیر.</li>' +
       '<li><b>ستارهٔ کمتر از انتظارم گرفتم.</b> «سریع» کلاک را مقایسه می‌کند و «لاغر» گیت و اندازهٔ برنامه را. تب طراحی را باز کن و دستورها، RAM و بیت‌های immediate اضافه را کم کن.</li>' +
@@ -508,7 +508,9 @@
     var body = h('div', { class: 'mbody' }), nav = h('div', { class: 'mnav' });
     function show(id) {
       var tp = TOPICS.filter(function (x) { return x.id === id; })[0] || TOPICS[0];
-      Array.prototype.forEach.call(nav.children, function (b) { b.classList.toggle('on', b.getAttribute('data-id') === tp.id); });
+      Array.prototype.forEach.call(nav.children, function (b) { var on = b.getAttribute('data-id') === tp.id; b.classList.toggle('on', on);
+        // on a phone the topics are one scrolling row: bring the chosen one to the middle
+        if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += b.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - b.offsetWidth) / 2; });
       body.innerHTML = ''; body.appendChild(h('h2', { text: tp.icon + ' ' + tp[App.lang] })); body.appendChild(tp.build()); body.scrollTop = 0;
     }
     TOPICS.forEach(function (tp) { nav.appendChild(h('button', { 'data-id': tp.id, text: tp.icon + ' ' + tp[App.lang], onclick: function () { show(tp.id); } })); });

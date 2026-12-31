@@ -157,7 +157,7 @@
     var tb = h('table', { class: 'tt', style: 'direction:ltr' });
     tb.appendChild(h('tr', null, h('th', { text: t('ct_sub') }), h('th', { text: t('ct_pts') }), h('th', { text: t('ct_verdict') }), h('th', { text: '' })));
     r.subtasks.forEach(function (s) {
-      tb.appendChild(h('tr', { class: s.verdict === 'AC' ? 'pass' : 'fail', 'data-sub': s.n }, h('td', null, s.n + ' · ', h('bdi', { text: tx(s.label) })), h('td', { text: s.got + '/' + s.pts }), verdictCell(s.verdict),
+      tb.appendChild(h('tr', { class: s.verdict === 'AC' ? 'pass' : 'fail', 'data-sub': s.n }, h('td', null, fnum(s.n) + ' · ', h('bdi', { text: tx(s.label) })), h('td', { text: fnum(s.got) + '/' + fnum(s.pts) }), verdictCell(s.verdict),
         h('td', { text: s.verdict === 'AC' ? s.passed + '/' + s.tests : '#' + s.firstBad })));
     });
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
@@ -183,7 +183,7 @@
     tb.appendChild(h('tr', null, h('th', { text: t('ct_samples') + ' · ' + t('ct_in') }), h('th', { text: t('ct_exp') })));
     p.samples.forEach(function (s) { tb.appendChild(h('tr', null, h('td', { text: s.input.join(' ') }), h('td', { text: s.expectOut.join(' ') }))); });
     box.appendChild(h('div', { style: 'overflow-x:auto' }, tb));
-    var sub = h('ul', { class: 'dim' }); p.subtasks.forEach(function (s, i) { sub.appendChild(h('li', null, h('bdi', { text: tx(s.label) }), ' — ' + s.pts + ' ' + t('ct_pts'))); });
+    var sub = h('ul', { class: 'dim' }); p.subtasks.forEach(function (s, i) { sub.appendChild(h('li', null, h('bdi', { text: tx(s.label) }), ' — ' + fnum(s.pts) + ' ' + t('ct_pts'))); });
     box.appendChild(sub);
     var lang = langOf(p.id), ta = h('textarea', { class: 'asmbox', 'data-ct-code': '1', 'aria-label': 'code', spellcheck: 'false', rows: 16 });
     App.save.contestMini = App.save.contestMini || {};

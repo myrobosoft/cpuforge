@@ -8,7 +8,9 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const st = async () => { const e = p.locator('.ar-stats'); return { f: +await e.getAttribute('data-ar-frame'), s: +await e.getAttribute('data-ar-score'), x: +await e.getAttribute('data-ar-px'), y: +await e.getAttribute('data-ar-py'), d: await e.getAttribute('data-ar-done') }; };
   await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=arcade'); await p.waitForSelector('[data-ar-canvas]');
   let s = await st(); must(s.f === 0 && s.x === 1 && s.y === 1, 'initial state ' + JSON.stringify(s));
+  await p.evaluate(() => { window.__sfx = []; const o = App.sfx; App.sfx = (n, a) => { window.__sfx.push(n); return o(n, a); }; });
   await p.click('[data-ar-dir="right"]'); s = await st(); must(s.f === 1 && s.x === 2 && s.s === 10, 'one frame right ' + JSON.stringify(s));
+  must((await p.evaluate(() => window.__sfx)).includes('click'), 'collecting a dot makes a sound');
   await p.click('[data-ar-dir="right"]'); await p.click('[data-ar-dir="down"]'); s = await st(); must(s.f === 3, 'three frames');
   await p.click('[data-ar-back]'); await p.click('[data-ar-back]'); s = await st(); must(s.f === 1 && s.x === 2 && s.y === 1, 'rewind two frames ' + JSON.stringify(s));
   await p.click('[data-ar-step]'); s = await st(); must(s.f === 2, 'next frame without input');
@@ -20,6 +22,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   await p.click('[data-ar-reset]'); await p.selectOption('[data-ar-speed]', '15'); await p.click('[data-ar-play]');
   await p.waitForFunction(() => document.querySelector('.ar-stats').getAttribute('data-ar-done') === 'caught', null, { timeout: 15000 });
   s = await st(); must(s.d === 'caught', 'caught while idle');
+  must((await p.evaluate(() => window.__sfx)).includes('fail'), 'being caught makes a sound');
   // character editing: toggle a pixel, preset, colour; persists
   await p.click('[data-px="p0:0:0"]'); await p.click('[data-ar-preset="2"]');
   await p.fill('[data-ar-col="p"]', '#ff00ff');

@@ -25,7 +25,7 @@
   var SLOTS = { gates: [14, 14, 92, 46], adder: [114, 14, 62, 46], control: [184, 14, 122, 46], memory: [14, 68, 92, 92], cpu: [114, 68, 92, 92], blocks: [214, 68, 92, 42], game: [214, 118, 92, 42] };
   var TAGS = { gates: 'NAND', adder: 'A+B', control: 'MUX =', memory: 'FLIP-FLOP', cpu: 'CPU', blocks: 'ALU RAM', game: 'PONG ▮●▮' };
   function board(p) {
-    var s = '<svg class="st-board" viewBox="0 0 320 174" role="img" aria-label="' + t('st_board') + ': ' + t('st_parts', p.built, p.parts.length) + '" dir="ltr">' +
+    var s = '<svg class="st-board" viewBox="0 0 320 174" role="img" aria-label="' + t('st_board') + ': ' + t('st_parts', App.num(p.built), App.num(p.parts.length)) + '" dir="ltr">' +
       '<rect class="pcb" x="2" y="2" width="316" height="170" rx="10"/><path class="trace" d="M60 60V68 M145 60V68 M245 60V68 M106 37H114 M176 37H184 M106 114H114 M206 89H214 M206 139H214"/>';
     p.parts.forEach(function (x) {
       var id = x.chapter.id, r = SLOTS[id], cls = x.built ? 'built' : x.done ? 'partly' : 'empty';
@@ -37,7 +37,7 @@
   }
   function mount(main) {
     var p = progress(), lang = App.lang, box = h('div', { class: 'st' });
-    box.appendChild(h('div', { class: 'panel' }, board(p), h('b', { 'data-st-count': String(p.built), text: t('st_parts', p.built, p.parts.length) }),
+    box.appendChild(h('div', { class: 'panel' }, board(p), h('b', { 'data-st-count': String(p.built), text: t('st_parts', App.num(p.built), App.num(p.parts.length)) }),
       p.finished ? h('p', { 'data-st-done': '1', class: 'msg ok', text: t('st_done') })
         : h('button', { class: 'primary big', 'data-st-next': p.current.chapter.tab + ':' + p.current.next, text: t('st_go', p.current.next + ' · ' + mission(p.current.chapter.tab, p.current.next).title[lang]), onclick: function () { open(p.current.chapter.tab, p.current.next); } }),
       h('p', { class: 'dim', text: t('st_intro') })));

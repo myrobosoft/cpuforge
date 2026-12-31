@@ -70,9 +70,9 @@
     var list = h('div', { class: 'panel mlist' }, all.map(function (l, i) {
       var n = a.stars[l.id] || 0;
       return h('button', { class: 'mitem' + (l === les ? ' on' : '') + (n === 3 ? ' full' : n ? ' done' : ''), 'data-as': l.id, onclick: function () { go(l.id); } },
-        h('span', { text: (l.race ? '🏁 ' : (i + 1) + '. ') + l.title[ui] }), h('span', { class: 'mstars', text: n ? '★'.repeat(n) : '' }));
+        h('span', { text: (l.race ? '🏁 ' : App.num(i + 1) + '. ') + l.title[ui] }), h('span', { class: 'mstars', text: n ? '★'.repeat(n) : '' }));
     }));
-    var work = h('div', { class: 'panel as-work' }, h('h3', { text: (les.race ? '🏁 ' : (ix + 1) + '. ') + les.title[ui] }));
+    var work = h('div', { class: 'panel as-work' }, h('h3', { text: (les.race ? '🏁 ' : App.num(ix + 1) + '. ') + les.title[ui] }));
     les.text[ui].forEach(function (p) { work.appendChild(h('p', { text: p })); });
     if (les.demo) { work.appendChild(h('h4', { text: t('as_example') })); var demo = runner(lang, function () { return les.demo; }, les.input, 'demo'); work.appendChild(h('pre', { class: 'as-code as-src', dir: 'ltr', text: les.demo })); work.appendChild(demo);
       demo.addEventListener('click', function () { var src = work.querySelector('.as-src'); if (src) src.remove(); }); }

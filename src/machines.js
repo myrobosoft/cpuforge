@@ -49,7 +49,7 @@
     avr: '  in r16, PINB\n  in r17, PINB\n  mul r16, r17        ; 16-bit result in r1:r0 (2 cycles)\n  out PORTB, r0\n  out PORTB, r1\n  sleep\n',
     arm: '  swi 2\n  mov r1, r0\n  swi 2\n  mul r2, r0, r1      @ 32-bit result\n  and r0, r2, #255\n  swi 1\n  mov r0, r2, lsr #8\n  swi 1\n  swi 0\n',
     cpu: null });
-  mk('M6', L2('Sum an array in RAM', 'جمع آرایه در RAM'), L2('The RAM holds a byte N followed by N bytes (AVR: from 0x0100, ARM: from 0x4000, your CPU: from address 0). Output their sum modulo 256.', 'RAM یک بایت N و بعد N بایت دارد (AVR: از ۰x۰۱۰۰، ARM: از ۰x۴۰۰۰، CPU تو: از آدرس ۰). مجموعشان به پیمانهٔ ۲۵۶ را خروجی بده.'), arrTests, { input: [], mem: [10, 250, 3, 77, 90, 14, 200, 66, 5, 1, 100] }, {
+  mk('M6', L2('Sum an array in RAM', 'جمع آرایه در RAM'), L2('The RAM holds a byte N followed by N bytes (AVR: from 0x0100, ARM: from 0x4000, your CPU: from address 0). Output their sum modulo 256.', 'RAM یک بایت N و بعد N بایت دارد (AVR: از 0x0100، ARM: از 0x4000، CPU تو: از آدرس ۰). مجموعشان به پیمانهٔ ۲۵۶ را خروجی بده.'), arrTests, { input: [], mem: [10, 250, 3, 77, 90, 14, 200, 66, 5, 1, 100] }, {
     avr: '  ldi r26, 0x00       ; X = 0x0100\n  ldi r27, 0x01\n  ld r16, X+          ; N (pointer moves on)\n  clr r17\nloop:\n  ld r18, X+\n  add r17, r18\n  dec r16\n  brne loop\n  out PORTB, r17\n  sleep\n',
     arm: '  mov r1, #0x4000\n  ldrb r2, [r1], #1   @ N, then advance the pointer (post-index)\n  mov r3, #0\nloop:\n  ldrb r0, [r1], #1\n  add r3, r3, r0\n  subs r2, r2, #1\n  bne loop\n  and r0, r3, #255\n  swi 1\n  swi 0\n',
     cpu: '  LD R0, [0]\n  LDI R1, 1\n  LDI R2, 0\nloop:\n  LDX R3, [R1]\n  ADD R2, R3\n  INC R1\n  DEC R0\n  JNZ loop\n  OUT R2\n  HLT\n' });

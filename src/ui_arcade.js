@@ -71,8 +71,9 @@
     var g = S.game; if (!g.ok || g.done || g.m.halted) { stop(); return; }
     S.snaps.push(g.snapshot()); if (S.snaps.length > 300) S.snaps.shift();
     if (joy === 4) S.face = -1; else if (joy === 8) S.face = 1;
+    var had = g.score;
     g.stepFrame(joy);
-    if (g.done) stop();
+    if (g.done) { stop(); App.sfx(g.done === 'win' ? 'win' : 'fail', 3); } else if (g.score > had) App.sfx('click'); // pellet, caught, all eaten
   }
 
   // ---- drawing -------------------------------------------------------------
@@ -111,8 +112,8 @@
     box.appendChild(h('div', { class: 'ar-stats', 'data-ar-frame': g.frame, 'data-ar-score': g.score, 'data-ar-px': g.state.px, 'data-ar-py': g.state.py, 'data-ar-done': g.done || '' },
       h('span', null, t('ar_frame') + ': ', h('b', { text: fnum(g.frame) })), h('span', null, t('ar_score') + ': ', h('b', { text: fnum(g.score) })),
       h('span', null, t('ar_cyc') + ': ', h('b', { text: fnum(g.cyclesLast) })),
-      h('span', null, t('ar_fps') + ': ', h('b', { text: fnum(Math.round(fps / 1000)) + 'k' })),
-      h('span', { class: 'dim', text: g.cfg.name + ' · ' + fnum(g.cost.gates) + ' gates · ' + g.cost.mhz.toFixed(0) + ' MHz' })));
+      h('span', null, t('ar_fps') + ': ', h('b', { text: App.ltr(Math.round(fps / 1000) + 'k') })),
+      h('span', { class: 'dim', text: App.ltr(g.cfg.name + ' · ' + g.cost.gates + ' gates · ' + g.cost.mhz.toFixed(0) + ' MHz') })));
     if (fps && fps < 30) box.appendChild(h('div', { class: 'msg bad', text: t('ar_lag') }));
     if (g.warn === 'protocol') box.appendChild(h('div', { class: 'msg bad', text: t('ar_proto') }));
     if (g.warn === 'frame-limit') box.appendChild(h('div', { class: 'msg bad', text: t('ar_slow') }));

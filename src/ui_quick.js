@@ -45,10 +45,10 @@
 
   function paint() {
     var r = S.run, E = S.els; if (!E) return;
-    E.time.textContent = r ? Math.ceil(r.left / 1000) : Q.TIME / 1000;
-    E.score.textContent = r ? r.score : 0;
-    E.streak.textContent = r ? r.streak : 0;
-    E.best.textContent = best();
+    E.time.textContent = App.num(r ? Math.ceil(r.left / 1000) : Q.TIME / 1000);
+    E.score.textContent = App.num(r ? r.score : 0);
+    E.streak.textContent = App.num(r ? r.streak : 0);
+    E.best.textContent = App.num(best());
     E.bar.style.width = (r ? r.left / Q.TIME * 100 : 100) + '%';
   }
   function board() {
@@ -57,11 +57,11 @@
       var n = r ? Q.stars(r.score) : 0;
       E.area.appendChild(h('div', { class: 'qk-card', 'data-qk-card': r ? 'over' : 'ready' },
         r ? h('h3', { text: t('qk_over') }) : null,
-        r ? h('div', { class: 'qk-big', 'data-qk-final': r.score, text: r.score + '  ' + '★★★'.slice(0, n) + '☆☆☆'.slice(n) }) : h('p', { text: t('qk_how') }),
+        r ? h('div', { class: 'qk-big', 'data-qk-final': r.score, text: App.num(r.score) + '  ' + '★★★'.slice(0, n) + '☆☆☆'.slice(n) }) : h('p', { text: t('qk_how') }),
         r && S.record ? h('p', { class: 'qk-rec', text: '🏆 ' + t('qk_record') }) : null,
-        r ? h('p', { text: t('qk_tally', r.right, r.wrong) }) : null,
+        r ? h('p', { text: t('qk_tally', App.num(r.right), App.num(r.wrong)) }) : null,
         h('button', { class: 'primary big', 'data-qk-start': '1', text: t(r ? 'qk_again' : 'qk_start'), onclick: begin }),
-        h('p', { class: 'dim', text: t('qk_stars', Q.STARS[0], Q.STARS[1], Q.STARS[2]) })));
+        h('p', { class: 'dim', text: t('qk_stars', App.num(Q.STARS[0]), App.num(Q.STARS[1]), App.num(Q.STARS[2])) })));
       return;
     }
     var pic = h('div', { class: 'qk-pic', 'data-qk-q': r.q.level }); pic.innerHTML = draw(r.q); E.area.appendChild(pic);

@@ -2,6 +2,18 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.91.2 — Help fits the phone, Maze Bot has sound, Persian digits / راهنما روی گوشی، صدای Maze Bot و رقم‌های فارسی
+
+- On a phone the help topics are now one scrolling row, so the text gets most of the window.
+- Help text updated: "Export" and "Open all missions" are in ⚙ Settings; labs are called by their menu names.
+- Maze Bot makes sounds (dot, win, caught).
+- Persian mode shows Persian digits in scores, streak, parts built and lesson numbers; hex values stay `0x…`.
+
+- روی گوشی، موضوع‌های راهنما حالا در یک ردیف کشویی‌اند و متن بیشترِ پنجره را دارد.
+- متن راهنما به‌روز شد: «خروجی» و «باز کردن همهٔ مأموریت‌ها» در ⚙ تنظیمات‌اند و آزمایشگاه‌ها با نام منو آمده‌اند.
+- بازی Maze Bot صدا دارد (نقطه، بردن، گیر افتادن).
+- در حالت فارسی امتیاز، رشتهٔ روزها، قطعه‌های ساخته‌شده و شمارهٔ درس‌ها با رقم فارسی است؛ عددهای هگز `0x…` می‌مانند.
+
 ## v2.91.1 — CHIP-8 sound / صدای CHIP-8
 
 - The CHIP-8 sound timer now beeps; River Patrol makes a sound when you fire, hit, take fuel and crash. The sound switch in ⚙ silences it.

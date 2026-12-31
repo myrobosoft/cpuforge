@@ -211,7 +211,7 @@
     var D = window.Daily, day = App.today(), cur = App.dailyProblem(day);
     if (!cur || cur.id !== id || D.doneToday(App.save.daily, day)) return;
     App.save.daily = D.complete(App.save.daily, day, id); App.persist();
-    setTimeout(function () { App.toast('🔥 ' + t('dl_done').replace('{n}', App.save.daily.streak)); }, 700);
+    setTimeout(function () { App.toast('🔥 ' + t('dl_done').replace('{n}', App.num(App.save.daily.streak))); }, 700);
     if (App.checkAch) setTimeout(App.checkAch, 100);
   };
   function dailyCard() {
@@ -221,7 +221,7 @@
     return h('div', { class: 'panel daily' + (done ? ' done' : ''), 'data-daily': p.id + ':' + (done ? 1 : 0) },
       h('div', { class: 'row', style: 'justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center' },
         h('h3', { style: 'margin:0', text: '📅 ' + t('dl_title') }),
-        h('span', { 'data-dl-streak': live, text: '🔥 ' + t('dl_streak').replace('{n}', live) + (S && S.best ? ' · ' + t('dl_best').replace('{n}', S.best) : '') })),
+        h('span', { 'data-dl-streak': live, text: '🔥 ' + t('dl_streak').replace('{n}', App.num(live)) + (S && S.best ? ' · ' + t('dl_best').replace('{n}', App.num(S.best)) : '') })),
       h('p', { style: 'margin:6px 0', text: p.id + ' · ' + p.title[App.lang] }),
       h('div', { class: 'row wrap', style: 'gap:8px;align-items:center' },
         h('button', { class: done ? '' : 'primary', 'data-dl-go': p.id, text: (done ? t('dl_again') : t('dl_go')) + ' →', onclick: function () { App.save.ctOpen = p.id; App.persist(); setTab('contest'); } }),
@@ -282,7 +282,7 @@
         nx.free ? h('span', { class: 'dim', text: t('rm_free') }) : null)));
     var sp = App.story.progress();
     el.appendChild(h('button', { class: 'panel storycard', 'data-story-card': String(sp.built), onclick: function () { App.sfx('click'); setTab('story'); } },
-      h('span', { class: 'micon', 'aria-hidden': 'true', text: '🖥' }), h('b', { text: t('st_title') }), h('span', { class: 'mstars', text: t('st_parts', sp.built, sp.parts.length) })));
+      h('span', { class: 'micon', 'aria-hidden': 'true', text: '🖥' }), h('b', { text: t('st_title') }), h('span', { class: 'mstars', text: t('st_parts', App.num(sp.built), App.num(sp.parts.length)) })));
     el.appendChild(menuGrid());
     var dc = App.save.calm ? null : dailyCard(); if (dc) el.appendChild(dc);
     var pc = App.save.calm ? null : profileCard(); if (pc) el.appendChild(pc);

@@ -253,7 +253,7 @@
   var MINI = {
     arch: 'mini',
     intro: {
-      en: 'Mini is a tiny C-like language that the game compiles into assembly for <b>your own</b> CPU (choose it in the contest and console tabs). It is for writing programs faster, and for seeing what a compiler costs you.',
+      en: 'Mini is a tiny C-like language that the game compiles into assembly for <b>your own</b> CPU (choose it in Contest and My Console). It is for writing programs faster, and for seeing what a compiler costs you.',
       fa: 'Mini یک زبان کوچک شبیه C است که بازی آن را به اسمبلیِ <b>CPU خودت</b> ترجمه می‌کند (در تب مسابقه و کنسول انتخابش کن). برای نوشتن سریع‌تر برنامه است و برای دیدن این‌که یک کامپایلر چقدر خرج دارد.'
     },
     notes: [
@@ -284,8 +284,8 @@
   var CAVR = {
     arch: 'cavr',
     intro: {
-      en: 'The Machines tab can compile <b>C</b> for the AVR <b>and the ARM</b>: choose <i>Language → C</i> next to the chip. The same C file runs on both, so you can compare the two chips with one program. Press <i>Assemble</i> and the game shows the assembly your C turned into, with your C lines as comments, so you see what each line costs. It is a small subset of C on purpose.',
-      fa: 'تب ماشین‌ها می‌تواند <b>C</b> را برای AVR <b>و ARM</b> کامپایل کند: کنار تراشه «زبان ← C» را انتخاب کن. همان فایل C روی هر دو تراشه اجرا می‌شود، پس با یک برنامه دو تراشه را مقایسه می‌کنی. «اسمبل» را بزن تا بازی اسمبلی ساخته‌شده از C تو را نشان دهد، با خط‌های C به‌صورت توضیح، تا ببینی هر خط چقدر هزینه دارد. عمداً زیرمجموعهٔ کوچکی از C است.'
+      en: 'The AVR / ARM lab can compile <b>C</b> for the AVR <b>and the ARM</b>: choose <i>Language → C</i> next to the chip. The same C file runs on both, so you can compare the two chips with one program. Press <i>Assemble</i> and the game shows the assembly your C turned into, with your C lines as comments, so you see what each line costs. It is a small subset of C on purpose.',
+      fa: 'آزمایشگاه AVR / ARM می‌تواند <b>C</b> را برای AVR <b>و ARM</b> کامپایل کند: کنار تراشه «زبان ← C» را انتخاب کن. همان فایل C روی هر دو تراشه اجرا می‌شود، پس با یک برنامه دو تراشه را مقایسه می‌کنی. «اسمبل» را بزن تا بازی اسمبلی ساخته‌شده از C تو را نشان دهد، با خط‌های C به‌صورت توضیح، تا ببینی هر خط چقدر هزینه دارد. عمداً زیرمجموعهٔ کوچکی از C است.'
     },
     notes: [
       { en: '<b>What you can write</b>: <code>uint8_t</code> (also <code>unsigned char</code>, <code>byte</code>) variables and arrays <code>uint8_t a[8] = {1,2,3};</code> · <code>if/else</code>, <code>while</code>, <code>do/while</code>, <code>for</code>, <code>break</code>, <code>continue</code>, <code>return</code> · <code>= += -= *= /= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code>, <code>x++</code>, <code>x--</code> · <code>+ - * / % &amp; | ^ ~ ! &lt;&lt; &gt;&gt; == != &lt; &lt;= &gt; &gt;= &amp;&amp; || ?:</code> with the real C precedence · functions with parameters · <code>#define NAME 10</code>, <code>#include</code> (ignored), <code>0x1F</code>, <code>0b101</code>, <code>\'A\'</code>.',
@@ -323,8 +323,8 @@
   var PYS = {
     arch: 'py',
     intro: {
-      en: 'The Machines tab can compile a small <b>Python</b> for the AVR <b>and the ARM</b>: choose <i>Language → Python</i> next to the chip. It is the same idea as C: your program is turned into assembly before it runs, and the game shows you that assembly, so you can see what one Python line costs. The same file runs on both chips.',
-      fa: 'تب ماشین‌ها می‌تواند یک <b>پایتون</b> کوچک را برای AVR <b>و ARM</b> کامپایل کند: کنار تراشه «زبان ← پایتون» را انتخاب کن. ایده مثل C است: برنامه‌ات پیش از اجرا به اسمبلی تبدیل می‌شود و بازی همان اسمبلی را نشان می‌دهد، پس می‌بینی هر خط پایتون چه هزینه‌ای دارد. همان فایل روی هر دو تراشه اجرا می‌شود.'
+      en: 'The AVR / ARM lab can compile a small <b>Python</b> for the AVR <b>and the ARM</b>: choose <i>Language → Python</i> next to the chip. It is the same idea as C: your program is turned into assembly before it runs, and the game shows you that assembly, so you can see what one Python line costs. The same file runs on both chips.',
+      fa: 'آزمایشگاه AVR / ARM می‌تواند یک <b>پایتون</b> کوچک را برای AVR <b>و ARM</b> کامپایل کند: کنار تراشه «زبان ← پایتون» را انتخاب کن. ایده مثل C است: برنامه‌ات پیش از اجرا به اسمبلی تبدیل می‌شود و بازی همان اسمبلی را نشان می‌دهد، پس می‌بینی هر خط پایتون چه هزینه‌ای دارد. همان فایل روی هر دو تراشه اجرا می‌شود.'
     },
     notes: [
       { en: '<b>What you can write</b>: assignments <code>x = 5</code>, <code>a[i] = v</code>, <code>x, y = y, x</code> and <code>+= -= *= //= %= &amp;= |= ^= &lt;&lt;= &gt;&gt;=</code> · <code>if / elif / else</code>, <code>while</code>, <code>for i in range(...)</code> (1, 2 or 3 arguments), <code>break</code>, <code>continue</code>, <code>pass</code> · functions <code>def f(a, b):</code> with <code>return</code> and <code>global x</code> · lists with a fixed size: <code>a = [1, 2, 3]</code> or <code>a = [0] * 8</code>, <code>a[i]</code>, <code>len(a)</code> · <code>+ - * // % &amp; | ^ ~ &lt;&lt; &gt;&gt;</code>, comparisons (also chained: <code>0 &lt; x &lt; 9</code>), <code>and or not</code>, <code>a if c else b</code>, <code>min(a, b)</code>, <code>max(a, b)</code>. Indent with 4 spaces (no tabs).',
@@ -341,7 +341,7 @@
     groups: [],
     samples: [
       { id: 'sum', title: { en: 'Sum 1 … N', fa: 'جمع ۱ تا N' },
-        why: { en: 'Machine task 1 in Python. Press Run, then open the generated assembly in the Machines tab and compare it with the C version.', fa: 'مأموریت ۱ ماشین‌ها با پایتون. اجرا کن و بعد در تب ماشین‌ها اسمبلی ساخته‌شده را با نسخهٔ C مقایسه کن.' },
+        why: { en: 'Machine task 1 in Python. Press Run, then open the generated assembly in the AVR / ARM lab and compare it with the C version.', fa: 'مأموریت ۱ ماشین‌ها با پایتون. اجرا کن و بعد در آزمایشگاه AVR / ARM اسمبلی ساخته‌شده را با نسخهٔ C مقایسه کن.' },
         input: [10], expect: { out: [55] },
         code: 'n = read()\ntotal = 0\nwhile n:\n    total += n\n    n -= 1\nwrite(total)' },
       { id: 'func', title: { en: 'Functions: sum of squares', fa: 'تابع: جمع مربع‌ها' },

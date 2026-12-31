@@ -352,6 +352,7 @@
     return f;
   };
   // isolates a left-to-right run (numbers, code) so it keeps its order inside a Persian sentence
+  App.num = function (n) { return App.lang === 'fa' ? String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }) : String(n); };
   App.ltr = function (s) { return '\u2066' + s + '\u2069'; };
   // A line made of Persian labels and numbers must read right to left, with each number/code run kept in its own
   // left-to-right island. (Forcing the whole line left to right scrambles it: lists come out backwards.)
