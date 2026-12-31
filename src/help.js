@@ -471,8 +471,29 @@
       '<h3>آنچه سنجیده نشده</h3><p>هنوز کسی نسنجیده که بازیکن‌ها از این بازی چقدر یاد می‌گیرند. ستاره و عنوان و راهنما انتخاب‌های طراحی‌اند، نه روش‌های آموزشی ثابت‌شده. اگر با یک کلاس استفاده می‌کنی، یک آزمون کوتاه قبل و بعد از بازی از هر ادعای اینجا بهتر است.</p>'));
   }
 
+  function topicIcons() {
+    return html(L(
+      '<h3>Program a robot with pictures</h3><p>No typing and no reading of code: tap the big pictures to make a list of orders, then press <b>Run</b>. The robot must collect every star.</p>' +
+      '<ul><li><b>⬆ ↺ ↻ ⤴</b> forward, turn left, turn right, jump over one square of water. Left and right are the robot’s own left and right.</li>' +
+      '<li><b>🔁 Repeat</b> does what is inside it several times. Tap the number to change it.</li>' +
+      '<li><b>🟣 My command</b>: fill its box once, then use it wherever you like (programmers call it a function).</li>' +
+      '<li><b>❓ If</b> looks around and chooses; <b>🔂 Until done</b> keeps going until no star is left.</li>' +
+      '<li>New orders go into the box with the coloured border: tap a box to choose it. Tap an order to remove it.</li></ul>' +
+      '<p><b>★</b> solved, <b>★★★</b> solved with as few orders as the best answer we know. Open “the same program in words” to see how it looks in a written language; when you are comfortable, go on to <b>Python and C school</b>.</p>' +
+      '<h3>For a parent or teacher</h3><p>Sit next to a young child for the first levels and ask: “Where is the robot looking? What happens if it turns?” Let them guess, press Run and see. A wrong answer costs nothing.</p>',
+      '<h3>با تصویر به ربات برنامه بده</h3><p>نه تایپ لازم است و نه خواندن کد: با زدن نمادهای بزرگ فهرستی از دستورها بساز و <b>اجرا</b> را بزن. ربات باید همهٔ ستاره‌ها را جمع کند.</p>' +
+      '<ul><li><b>⬆ ↺ ↻ ⤴</b> جلو، چرخش به چپ، چرخش به راست، پرش از روی یک خانهٔ آب. چپ و راست، چپ و راستِ خودِ ربات است.</li>' +
+      '<li><b>🔁 تکرار</b> هرچه داخلش باشد چند بار انجام می‌دهد. برای عوض کردن عدد، روی آن بزن.</li>' +
+      '<li><b>🟣 دستور خودم</b>: جعبه‌اش را یک بار پر کن و هرجا خواستی استفاده کن (برنامه‌نویس‌ها به آن تابع می‌گویند).</li>' +
+      '<li><b>❓ اگر</b> اطراف را نگاه می‌کند و انتخاب می‌کند؛ <b>🔂 تا تمام شود</b> آن‌قدر ادامه می‌دهد که ستاره‌ای نماند.</li>' +
+      '<li>دستور تازه داخل جعبه‌ای می‌رود که دورش رنگی است: برای انتخاب جعبه روی آن بزن. برای برداشتن یک دستور، روی خودش بزن.</li></ul>' +
+      '<p><b>★</b> حل شد، <b>★★★</b> با کمترین دستوری که می‌شناسیم حل شد. «همین برنامه به زبان نوشتاری» را باز کن تا ببینی در زبان واقعی چه شکلی است؛ وقتی راحت شدی، برو سراغ <b>آموزش پایتون و C</b>.</p>' +
+      '<h3>برای پدر، مادر یا معلم</h3><p>مرحله‌های اول کنار بچه بنشین و بپرس: «ربات به کدام طرف نگاه می‌کند؟ اگر بچرخد چه می‌شود؟» بگذار حدس بزند، اجرا کند و ببیند. جواب غلط هیچ هزینه‌ای ندارد.</p>'));
+  }
+
   var TOPICS = [
     { id: 'start', icon: '🚀', en: 'Quick start', fa: 'شروع سریع', build: topicStart },
+    { id: 'icons', icon: '🧸', en: 'Code with pictures', fa: 'کدنویسی با نماد', build: topicIcons },
     { id: 'logic', icon: '🔌', en: 'Logic Lab', fa: 'آزمایشگاه منطق', build: topicLogic },
     { id: 'design', icon: '🛠', en: 'Designing your CPU', fa: 'طراحی CPU', build: topicDesign },
     { id: 'asm', icon: '⌨', en: 'Assembly reference', fa: 'مرجع اسمبلی', build: topicAsm },
@@ -495,6 +516,7 @@
 
   function contextTopic() {
     if (App.tab === 'logic') return 'logic';
+    if (App.tab === 'icons') return 'icons';
     if (App.tab === 'cpu') return App.save.cpuSub === 'program' ? 'asm' : 'design';
     if (App.tab === 'mach') return (App.save.mach && App.save.mach.lang === 'py') ? 'py' : (App.save.mach && (App.save.mach.lang === 'c' || (App.save.mach.lang === undefined && App.save.mach.clang))) ? 'cavr' : (App.save.mach && App.save.mach.arch === 'arm') ? 'arm' : 'avr';
     if (App.tab === 'robot') return (App.save.robot && App.save.robot.arch === 'arm') ? 'arm' : 'avr';

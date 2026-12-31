@@ -2,6 +2,16 @@
 
 Version sections are generated from README.md (`node tools/release-notes.js --changelog > CHANGELOG.md`); newest first.
 
+## v2.92.0 — Code with pictures, for first-time programmers / کدنویسی با نماد برای کودکان و تازه‌کارها
+
+- A new game in the Software section: tap picture buttons to program a little robot. No typing.
+- 18 levels in four chapters: one step after another, repeat, "my command" (functions), and "if / until done".
+- Stars for short programs, a hint and one answer for every level, and the same program shown as Python-like text.
+
+- بازی تازه در بخش نرم‌افزار: با زدن دکمه‌های تصویری به یک ربات کوچک برنامه می‌دهی؛ تایپ لازم نیست.
+- ۱۸ مرحله در چهار فصل: قدم‌به‌قدم، تکرار، «دستور خودم» (تابع) و «اگر / تا تمام شود».
+- ستاره برای برنامهٔ کوتاه، راهنمایی و یک جواب برای هر مرحله، و نمایش همان برنامه به شکل متنِ شبیه پایتون.
+
 ## v2.91.2 — Help fits the phone, Maze Bot has sound, Persian digits / راهنما روی گوشی، صدای Maze Bot و رقم‌های فارسی
 
 - On a phone the help topics are now one scrolling row, so the text gets most of the window.

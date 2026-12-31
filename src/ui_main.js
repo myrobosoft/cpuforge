@@ -20,7 +20,7 @@
   function sumStars(o) { var s = 0, k; o = o || {}; for (k in o) s += +o[k] || 0; return s; }
   App.WORLDS = [
     { id: 'hw', icon: '🔌', tabs: ['logic', 'quick', 'cpu', 'mach'] },
-    { id: 'sw', icon: '💻', tabs: ['codeschool', 'asmschool', 'chal', 'contest', 'bughunt', 'chip8'] },
+    { id: 'sw', icon: '💻', tabs: ['icons', 'codeschool', 'asmschool', 'chal', 'contest', 'bughunt', 'chip8'] },
     { id: 'ctl', icon: '🤖', tabs: ['plc', 'robot', 'cluster'] },
     { id: 'mk', icon: '🎮', tabs: ['arcade', 'gfx', 'console', 'computer'] }
   ];
@@ -30,6 +30,7 @@
     var S = App.save;
     switch (tab) {
       case 'quick': return S.quick && S.quick.stars || 0;
+      case 'icons': return sumStars(S.icons && S.icons.stars);
       case 'asmschool': return sumStars(S.asmschool && S.asmschool.stars);
       case 'codeschool': return sumStars(S.codeschool && S.codeschool.stars);
       case 'bughunt': return sumStars(S.bugs && S.bugs.stars);
@@ -359,7 +360,7 @@
     return el;
   }
   var NEEDS_ASM = ['cpu', 'chal', 'contest', 'bughunt', 'arcade', 'gfx', 'console'];
-  var LAB_ICON = { codeschool: '🐍', asmschool: '🎓', bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
+  var LAB_ICON = { icons: '🧸', codeschool: '🐍', asmschool: '🎓', bughunt: '🐞', quick: '⚡', logic: '🔌', cpu: '🧠', mach: '📟', chal: '🧩', contest: '🏁', chip8: '👾', plc: '🏭', robot: '🤖', cluster: '🕸', arcade: '🕹', gfx: '🖼', console: '🎮', computer: '🖥' };
   App.addStr({
     sound: { en: 'Sound', fa: 'صدا' },
     about_lab: { en: 'About this lab', fa: 'این بخش چیست؟' },
@@ -457,6 +458,7 @@
     if (App.tab === 'roadmap') roadmap(main);
     else if (App.tab === 'logic') App.logicLab.mount(main);
     else if (App.tab === 'quick') App.quickLab.mount(main);
+    else if (App.tab === 'icons') App.iconLab.mount(main);
     else if (App.tab === 'story') App.story.mount(main);
     else if (App.tab === 'asmschool') App.asmSchool.mount(main);
     else if (App.tab === 'codeschool') App.codeSchool.mount(main);
@@ -501,8 +503,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');
-    App.tab = ['roadmap', 'story', 'codeschool', 'asmschool', 'bughunt', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
-    var q = /[?&]tab=(roadmap|story|codeschool|asmschool|bughunt|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
+    App.tab = ['roadmap', 'story', 'icons', 'codeschool', 'asmschool', 'bughunt', 'logic', 'quick', 'cpu', 'chal', 'contest', 'arcade', 'chip8', 'gfx', 'mach', 'plc', 'robot', 'cluster', 'console', 'computer'].indexOf(App.save.tab) >= 0 ? App.save.tab : 'roadmap';
+    var q = /[?&]tab=(roadmap|story|icons|codeschool|asmschool|bughunt|logic|quick|cpu|chal|contest|arcade|chip8|gfx|mach|plc|robot|cluster|console|computer)/.exec(location.search);
     if (q) App.tab = q[1];
     // a shared circuit link: "...#c=CODE" (works at start-up and when pasted into an already open tab)
     function openShare() {

@@ -652,6 +652,42 @@ button.errline { padding: 2px 10px; text-decoration: underline; }
 @media (min-width: 1151px) and (max-height: 860px) {
   textarea[data-pl-code], textarea[data-rb-code], textarea[data-mc-code] { height: 34vh; min-height: 11em; }
 }
+/* code with pictures */
+.ic-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.ic-chap { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; }
+.ic-chname { font-size: .78rem; color: var(--dim); white-space: nowrap; }
+.ic-lv { min-width: 44px; padding: 3px 4px; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.ic-lv small { color: #ffd257; font-size: .66rem; }
+.ic-lv.on { border-color: var(--accent); background: #12384a; }
+.ic-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.ic-name { margin: 0 0 4px; } .ic-intro { margin: 0 0 8px; color: var(--dim); }
+.ic-board { display: flex; justify-content: center; }
+.ic-svg { width: 100%; height: auto; max-height: 46vh; }
+.ic-floor { fill: #2a3b52; } .ic-rock { fill: #151d29; } .ic-water { fill: #14548a; } .ic-wave { fill: none; stroke: #7cc7f2; stroke-width: 2.5; }
+.ic-star { fill: #ffd257; } [data-ic-star].gone { display: none; }
+.ic-bot { transition: transform .2s; } .ic-bot rect { fill: #4fc3e8; } .ic-bot circle { fill: #08121c; } .ic-bot path { fill: #ffd257; } .ic-bot rect.ic-wheel { fill: #8b9bb0; }
+.ic-oops .ic-bot rect:first-child { fill: #ff7b72; } .ic-wet .ic-bot { opacity: .45; }
+.ic-ctl { margin-top: 8px; justify-content: center; }
+.ic-msg:empty { display: none; } .ic-msg { margin-top: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.ic-msg.ok { border-color: #3fb968; } .ic-msg.no { border-color: #ff7b72; }
+.ic-tip { margin-top: 8px; }
+.ic-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.ic-key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 4px; font-size: .78rem; line-height: 1.25; white-space: normal; }
+.ic-ico { font-size: 1.7rem; line-height: 1.1; }
+.ic-key.rep, .ic-block.rep { border-color: #d9a441; } .ic-key.mine, .ic-op.mine { border-color: #b58cff; } .ic-key.until, .ic-block.until { border-color: #3fb968; } .ic-key.cond, .ic-block.cond { border-color: #f08a5d; }
+.ic-title { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0 4px; }
+.ic-list { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; padding: 6px; min-height: 56px; border: 2px dashed var(--line); border-radius: 10px; cursor: pointer; }
+.ic-list.sel { border-color: var(--accent); background: rgba(79, 195, 232, .08); }
+.ic-op { width: 44px; height: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
+.ic-block { border: 2px solid var(--line); border-radius: 10px; padding: 4px; display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.ic-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: .84rem; }
+.ic-head button { padding: 2px 8px; min-height: 32px; }
+.ic-lab { align-self: center; font-size: .8rem; color: var(--dim); }
+.ic-empty { align-self: center; color: var(--dim); font-size: 1.3rem; padding: 0 8px; }
+.ic-now { outline: 3px solid #ffd257; outline-offset: 1px; }
+.ic-code { background: #0b1017; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; text-align: left; overflow-x: auto; font: 13px var(--mono); }
+.ic-how { font-size: .84rem; }
+@media (max-width: 760px) { .ic-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; } .ic-svg { max-height: 36vh; } }
 /* @no-light */
 .st-wrap { direction: ltr; } .st-board { width: 100%; height: auto; display: block; margin-bottom: 8px; }
 .st-board .pcb { fill: #0d2a1f; stroke: #2f6b4f; stroke-width: 2; } .st-board .trace { stroke: #3d7a5c; stroke-width: 2.5; fill: none; }
