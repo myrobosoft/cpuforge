@@ -7,7 +7,7 @@ const ROOT = require('path').resolve(__dirname, '..', '..'); const { chromium, d
   const lit = () => p.evaluate(() => { const c = document.querySelector('[data-c8-canvas]'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 1] > 150) n++; return n; });
   const cyc = async () => +await p.locator('[data-c8-state]').getAttribute('data-c8-state');
   await p.goto('file://' + ROOT + '/dist/index.html?lang=fa&tab=chip8'); await p.waitForSelector('[data-c8-canvas]');
-  must(await p.locator('[data-c8-rom] option').count() === 4, 'four ROMs (bounce, paint, dodge, tetris)');
+  must(await p.locator('[data-c8-rom] option').count() === 5, 'five ROMs (bounce, paint, dodge, tetris, river)');
   await p.click('[data-c8-step]'); must(await lit() > 100, 'bounce draws the ball');
   const c1 = await cyc(); await p.click('[data-c8-instr]'); must(await cyc() === c1 + 1, 'one instruction');
   const lit1 = await lit(); await p.click('[data-c8-step]'); await p.click('[data-c8-step]'); await p.click('[data-c8-back]'); await p.click('[data-c8-back]');
